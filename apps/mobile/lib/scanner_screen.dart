@@ -1,3 +1,4 @@
+import 'package:riderbiz_mobile/theme/riderbiz_gradient_surfaces.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -61,7 +62,7 @@ class _SyntheticScannerScreenState extends State<SyntheticScannerScreen> {
             right: 24,
             bottom: 40,
             left: 24,
-            child: Card(
+            child: RiderBizGradientCard(
               child: Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(

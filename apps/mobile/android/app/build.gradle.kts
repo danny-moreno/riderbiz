@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.riderbiz.riderbiz_mobile"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = maxOf(flutter.compileSdkVersion, 36)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -19,7 +19,7 @@ android {
         applicationId = "com.example.riderbiz.riderbiz_mobile"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = maxOf(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
@@ -34,6 +34,12 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // R8 needs this: the ML Kit text plugin references optional language models
+            // (Chinese, Devanagari, Japanese, Korean) that this app does not bundle.
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
@@ -46,4 +52,14 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// RIDERBIZ_DOCUMENT_SCANNER_BEGIN
+dependencies {
+    implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
+}
+// RIDERBIZ_DOCUMENT_SCANNER_END
+
+dependencies {
+    implementation("com.google.zxing:core:3.5.3")
 }

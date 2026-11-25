@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Elige una foto para personalizar tu perfil de RiderBiz.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -67,7 +69,7 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>RiderBiz utiliza la cámara para leer códigos sintéticos durante la validación técnica.</string>
+	<string>RiderBiz utiliza la cámara para leer texto y códigos de etiquetas sintéticas durante la validación técnica.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>RiderBiz utiliza tu ubicación únicamente durante esta prueba técnica y no almacena las coordenadas.</string>
 </dict>

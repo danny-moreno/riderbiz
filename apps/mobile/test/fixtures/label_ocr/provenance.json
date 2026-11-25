@@ -1,0 +1,18 @@
+{
+  "source_library_file_id": "libfile_36f10b55d8d48191b91238f6d55278aa",
+  "source_filename": "RiderBiz_GLS_etiquetas_sinteticas_v1.pdf",
+  "source_sha256": "c0342433fa84d93180dc7c1024c5dbac93d36e9578eb634c12be7bf79d7f20d1",
+  "extraction": "PyMuPDF get_text() default text order, complete page, no manual substitutions",
+  "fixtures": [
+    {
+      "name": "gls_synthetic_000003.txt",
+      "page": 1,
+      "sha256": "4e962f147a9675f68604a906ff227b806e87384313b890099cee974ebe95297d"
+    },
+    {
+      "name": "gls_synthetic_000004.txt",
+      "page": 2,
+      "sha256": "c94fe7f1bb4700f421b849341a50dda7eb1d6f9254551b282487661a1337625d"
+    }
+  ]
+}

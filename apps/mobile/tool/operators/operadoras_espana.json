@@ -1,0 +1,776 @@
+{
+ "title": "Operadoras de última milla en España",
+ "version": "0.6",
+ "date": "2026-11-22",
+ "changes": [
+  "0.1 (2026-11-14): directorio preliminar con 47 marcas.",
+  "0.2 (2026-11-21): añadidos DPD, Mondial Relay y la sección de remitentes no transportistas; fuente única del catálogo de reconocimiento de RiderBiz.",
+  "0.3 (2026-11-21): reconocimiento de Ecoscooting, «ePAQ24» de Correos Express y logotipo «CAI NIAO» a partir de etiquetas reales.",
+  "0.4 (2026-11-21): GLS también por su producto «BusinessParcel» y su dominio «gls-group», impresos en sus etiquetas.",
+  "0.5 (2026-11-22): solo operadores de última milla. Cainiao se lee como Ecoscooting (su red de reparto en España desde 2022) y DPD como SEUR; ninguno de los dos se ofrece ya para dar de alta. «PILOT – CORREOS STD» (pegatina del software del remitente) no cuenta como operador. DHL se gestiona como dos operadores de última milla con tarifas propias, DHL Express y DHL Parcel (DHL eCommerce); la etiqueta «DHL» se acepta para el que tenga dado de alta el repartidor.",
+  "0.6 (2026-11-22): RB-OPS-001 v1.1 aplicada con el registro UE de relaciones (RB-OPS-001-A). En España «Mondial Relay» se lee como InPost (la red usa la marca InPost en España y Portugal desde julio de 2022) y «TNT» como FedEx (TNT integrada en FedEx). Ninguno de los dos se ofrece ya para dar de alta. Las demás relaciones de la UE quedan documentadas en el Drive y no cambian la lectura. Ecoscooting también por «SCOOTING» o su lema «URBAN DELIVERY HEROES», y ePAQ24 tolera la Q leída como O o 0. Cainiao también por su número de seguimiento «LP» de 14 a 18 cifras y su campo «Claim weight»; con otro operador de última milla impreso, Cainiao es solo el origen («Correos (Cainiao)»)."
+ ],
+ "rule": "RiderBiz trabaja solo con operadores de última milla (decisión de Danny, 22/11/2026): el operador de un paquete es siempre quien lo entrega y cobra. Un remitente, almacén o plataforma nunca se asigna como operador. Una red que en España entrega a través de otro operador se lee como ese operador de última milla. El reconocimiento en la app usa solo el nombre exacto impreso, nunca el parecido. Las tarifas se añaden desde Añadir operador (Preparación) o desde el aviso del lector. Las relaciones entre operadores, marcas de origen y plataformas de toda la UE se registran en RB-OPS-001-A (Drive, 00_PROJECT_GOVERNANCE); en la app solo se aplican las de España con fuente verificable y relación fija.",
+ "appBrands": [
+  {
+   "id": "amazon",
+   "label": "Amazon",
+   "textPattern": "\\bAMAZON\\b",
+   "commerce": true
+  },
+  {
+   "id": "dhl",
+   "label": "DHL",
+   "textPattern": "\\bDHL\\b",
+   "commerce": false
+  },
+  {
+   "id": "ctt_express",
+   "label": "CTT Express",
+   "textPattern": "\\bCTT\\s+EXPRESS\\b",
+   "commerce": false
+  },
+  {
+   "id": "gls",
+   "label": "GLS",
+   "textPattern": "\\bGLS\\b|\\bBUSINESS\\s?PARCEL\\b|\\bGLS-GROUP\\b",
+   "commerce": false
+  },
+  {
+   "id": "correos_express",
+   "label": "Correos Express",
+   "textPattern": "\\bCORREOS\\s+EXPRESS\\b|\\bE-?PA[QO0]\\s?24\\b",
+   "commerce": false
+  },
+  {
+   "id": "correos",
+   "label": "Correos",
+   "textPattern": "\\bCORREOS\\b",
+   "commerce": false
+  },
+  {
+   "id": "seur",
+   "label": "SEUR",
+   "textPattern": "\\bSEUR\\b",
+   "commerce": false
+  },
+  {
+   "id": "mrw",
+   "label": "MRW",
+   "textPattern": "\\bMRW\\b",
+   "commerce": false
+  },
+  {
+   "id": "ups",
+   "label": "UPS",
+   "textPattern": "\\bUPS\\b",
+   "commerce": false
+  },
+  {
+   "id": "dpd",
+   "label": "DPD",
+   "textPattern": "\\bDPD\\b",
+   "commerce": false,
+   "lastMile": "seur"
+  },
+  {
+   "id": "fedex",
+   "label": "FedEx",
+   "textPattern": "\\bFEDEX\\b",
+   "commerce": false
+  },
+  {
+   "id": "tnt",
+   "label": "TNT",
+   "textPattern": "\\bTNT\\b",
+   "commerce": false,
+   "lastMile": "fedex"
+  },
+  {
+   "id": "inpost",
+   "label": "InPost",
+   "textPattern": "\\bINPOST\\b",
+   "commerce": false
+  },
+  {
+   "id": "nacex",
+   "label": "NACEX",
+   "textPattern": "\\bNACEX\\b",
+   "commerce": false
+  },
+  {
+   "id": "tipsa",
+   "label": "TIPSA",
+   "textPattern": "\\bTIPSA\\b",
+   "commerce": false
+  },
+  {
+   "id": "ontime",
+   "label": "Ontime",
+   "textPattern": "\\bONTIME\\b",
+   "commerce": false
+  },
+  {
+   "id": "paack",
+   "label": "Paack",
+   "textPattern": "\\bPAACK\\b",
+   "commerce": false
+  },
+  {
+   "id": "envialia",
+   "label": "Envialia",
+   "textPattern": "\\bENVIALIA\\b",
+   "commerce": false
+  },
+  {
+   "id": "zeleris",
+   "label": "Zeleris",
+   "textPattern": "\\bZELERIS\\b",
+   "commerce": false
+  },
+  {
+   "id": "cainiao",
+   "label": "Cainiao",
+   "textPattern": "\\bCAI\\s?NI(?:A|Λ|/\\\\)O\\b|\\bLP\\d{14,18}\\b|\\bCLAIM\\s+WEIGHT\\b",
+   "commerce": false,
+   "lastMile": "ecoscooting"
+  },
+  {
+   "id": "citibox",
+   "label": "Citibox",
+   "textPattern": "\\bCITIBOX\\b",
+   "commerce": false
+  },
+  {
+   "id": "mondial_relay",
+   "label": "Mondial Relay",
+   "textPattern": "\\bMONDIAL\\s+RELAY\\b",
+   "commerce": false,
+   "lastMile": "inpost"
+  },
+  {
+   "id": "asendia",
+   "label": "Asendia",
+   "textPattern": "\\bASENDIA\\b",
+   "commerce": false
+  },
+  {
+   "id": "redur",
+   "label": "Redur",
+   "textPattern": "\\bREDUR\\b",
+   "commerce": false
+  },
+  {
+   "id": "ecoscooting",
+   "label": "Ecoscooting",
+   "textPattern": "\\bECO\\s?SC[O0]{1,2}T[I1L]NG\\b|\\bSC[O0]{2}T[I1L]NG\\b|\\bURBAN\\s+DELIVERY\\s+HEROES\\b",
+   "commerce": false
+  }
+ ],
+ "entries": [
+  {
+   "id": "dhl_express",
+   "name": "DHL Express",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Última milla urgente (red propia DHL Express)",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-22",
+   "appBrand": "dhl"
+  },
+  {
+   "id": "dhl_parcel",
+   "name": "DHL Parcel",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Última milla e-commerce: DHL eCommerce (antes DHL Parcel Iberia)",
+   "source": "https://www.alimarket.es/logistica/noticia_amp/377071/dhl-parcel-pasa-a-ser-dhl-ecommerce-tambien-en-iberia",
+   "checked": "2026-11-22",
+   "appBrand": "dhl"
+  },
+  {
+   "id": "fedex",
+   "name": "FedEx Express",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Integradoras",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "fedex"
+  },
+  {
+   "id": "ups",
+   "name": "UPS",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Integradoras",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "ups"
+  },
+  {
+   "id": "correos",
+   "name": "Correos",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Operador público",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "correos"
+  },
+  {
+   "id": "correos_express",
+   "name": "Correos Express",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Operador público",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "correos_express"
+  },
+  {
+   "id": "ctt_express",
+   "name": "CTT Express",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Redes urgentes",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "ctt_express"
+  },
+  {
+   "id": "gls",
+   "name": "GLS",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Redes urgentes",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "gls"
+  },
+  {
+   "id": "mrw",
+   "name": "MRW",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Redes urgentes",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "mrw"
+  },
+  {
+   "id": "nacex",
+   "name": "NACEX",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Redes urgentes",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "nacex"
+  },
+  {
+   "id": "ontime",
+   "name": "Ontime",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Redes urgentes",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "ontime"
+  },
+  {
+   "id": "seur",
+   "name": "SEUR",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Redes urgentes",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "seur"
+  },
+  {
+   "id": "tipsa",
+   "name": "TIPSA",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Redes urgentes",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "tipsa"
+  },
+  {
+   "id": "amazon",
+   "name": "Amazon Road Transport",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Última milla",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "amazon"
+  },
+  {
+   "id": "ara_vinc",
+   "name": "Ara Vinc",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Última milla",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "cainiao",
+   "name": "Cainiao",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Red de origen (Alibaba); en España entrega con Ecoscooting",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-22",
+   "appBrand": "cainiao",
+   "lastMile": "ecoscooting"
+  },
+  {
+   "id": "citibox",
+   "name": "Citibox / Celeritas",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Última milla",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "citibox"
+  },
+  {
+   "id": "citylogin",
+   "name": "Citylogin",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Última milla",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "inpost",
+   "name": "InPost Spain",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Última milla",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "inpost"
+  },
+  {
+   "id": "instapack",
+   "name": "Instapack",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Última milla",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "paack",
+   "name": "Paack",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Última milla",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "paack"
+  },
+  {
+   "id": "akropost",
+   "name": "Akropost",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Otros CEP",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "asendia",
+   "name": "Asendia",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Otros CEP",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "asendia"
+  },
+  {
+   "id": "hispapost",
+   "name": "Hispapost",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Otros CEP",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "spring_gds",
+   "name": "Spring GDS",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Otros CEP",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "zeleris",
+   "name": "Zeleris",
+   "kind": "carrier",
+   "section": "Núcleo CNMC 2025",
+   "classification": "Otros CEP",
+   "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
+   "checked": "2026-11-14",
+   "appBrand": "zeleris"
+  },
+  {
+   "id": "envialia",
+   "name": "Envialia",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Paquetería urgente",
+   "source": "https://www.envialia.com/condiciones-servicio/",
+   "checked": "2026-11-14",
+   "appBrand": "envialia"
+  },
+  {
+   "id": "ecoscooting",
+   "name": "Ecoscooting",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "E-commerce / domicilio y puntos",
+   "source": "https://www.ecoscooting.com/?lang=es",
+   "checked": "2026-11-14",
+   "appBrand": "ecoscooting"
+  },
+  {
+   "id": "koiki",
+   "name": "Koiki",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Última milla sostenible",
+   "source": "https://koiki.es/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "revoolt",
+   "name": "Revoolt",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Última milla sostenible",
+   "source": "https://www.revoolt.me/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "shargo",
+   "name": "Shargo",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Reparto urbano",
+   "source": "https://www.shargo.io/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "method",
+   "name": "Method Advanced Logistics",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Flotas dedicadas / voluminosos",
+   "source": "https://method-logistics.com/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "delcom",
+   "name": "Délcom",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Paquetería / voluminosos",
+   "source": "https://delcom.es/servicios/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "mensos",
+   "name": "Mensos",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Mensajería sostenible",
+   "source": "https://mensos.es/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "mensakas",
+   "name": "Mensakas",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Ciclologística",
+   "source": "https://mensakas.com/ultimamilla/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "eraman",
+   "name": "Eraman",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Reparto en bicicletas de carga",
+   "source": "https://eraman.coop/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "ziclo_p",
+   "name": "Ziclo-P / CicloLab",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Ciclologística / paquetería",
+   "source": "https://ciclolabpamplona.com/mensajeria/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "txita",
+   "name": "Txita",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Ciclologística",
+   "source": "https://www.txita.com/distribucion-ultima-milla/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "e_log",
+   "name": "e-log",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Última milla insular",
+   "source": "https://e-log.es/e-log-ultima-milla/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "balearic_scs",
+   "name": "Balearic Supply Chain Solutions",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Última milla insular",
+   "source": "https://www.balearicscs.com/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "atlax",
+   "name": "Atlax Logistics",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Paquetería / logística insular",
+   "source": "https://atlaxlogistics.es/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "tamdis",
+   "name": "Tamdis",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Entrega domiciliaria de voluminosos",
+   "source": "https://www.tamdisbyjp.com/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "boyaca",
+   "name": "Boyacá",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Distribución / última milla",
+   "source": "https://boyaca.es/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "ader",
+   "name": "ADER",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Transporte dedicado / domiciliario",
+   "source": "https://aderonline.com/sectores/soluciones-de-transporte-dedicado-para-ultima-milla-e-commerce/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "redur",
+   "name": "Redur",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Paquetería B2B / B2C",
+   "source": "https://redur.es/servicios/servicio-domestico/",
+   "checked": "2026-11-14",
+   "appBrand": "redur"
+  },
+  {
+   "id": "logiexpress",
+   "name": "Logiexpress",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Paquetería / red TIPSA",
+   "source": "https://grupo-logi.com/logiexpress/sobre-logi-express/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "logistics_express",
+   "name": "Logistics Express",
+   "kind": "carrier",
+   "section": "Oferta de reparto documentada",
+   "classification": "Distribución / última milla",
+   "source": "https://logisticsexpress.es/distribucion-y-ultima-milla/",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "dpd",
+   "name": "DPD",
+   "kind": "carrier",
+   "section": "Añadido en la auditoría",
+   "classification": "Red del grupo DPD (La Poste); en España opera con SEUR",
+   "source": "https://www.shippypro.com/blog/es/empresas-de-reparto-espana",
+   "checked": "2026-11-21",
+   "appBrand": "dpd",
+   "lastMile": "seur"
+  },
+  {
+   "id": "mondial_relay",
+   "name": "Mondial Relay",
+   "kind": "carrier",
+   "section": "Añadido en la auditoría",
+   "classification": "Grupo InPost; en España y Portugal opera con la marca InPost desde julio de 2022",
+   "source": "https://inpost.pl/en/news-inpost-under-its-own-brand-spain-and-portugal",
+   "checked": "2026-11-22",
+   "appBrand": "mondial_relay",
+   "lastMile": "inpost"
+  },
+  {
+   "id": "tnt",
+   "name": "TNT",
+   "kind": "carrier",
+   "section": "Añadido en la auditoría",
+   "classification": "Marca integrada en FedEx; en España la entrega FedEx",
+   "source": "https://www.fedex.com/es-es/online/shipping/help/tnt-is-now-fedex.html",
+   "checked": "2026-11-22",
+   "appBrand": "tnt",
+   "lastMile": "fedex"
+  },
+  {
+   "id": "logisfashion",
+   "name": "Logisfashion",
+   "kind": "shipper",
+   "section": "Remitentes y plataformas en etiquetas (no transportistas)",
+   "classification": "Operador logístico de moda y e-commerce visto como remitente en etiquetas; el reparto lo hace un transportista. Papel por verificar.",
+   "source": null,
+   "checked": "2026-11-21",
+   "appBrand": null
+  },
+  {
+   "id": "sendcloud",
+   "name": "Sendcloud",
+   "kind": "shipper",
+   "section": "Remitentes y plataformas en etiquetas (no transportistas)",
+   "classification": "Plataforma de envíos: genera etiquetas de varios transportistas.",
+   "source": "https://www.sendcloud.com/es/transportistas/gls/",
+   "checked": "2026-11-21",
+   "appBrand": null
+  },
+  {
+   "id": "packlink",
+   "name": "Packlink",
+   "kind": "shipper",
+   "section": "Remitentes y plataformas en etiquetas (no transportistas)",
+   "classification": "Plataforma de envíos: genera etiquetas de varios transportistas.",
+   "source": null,
+   "checked": "2026-11-21",
+   "appBrand": null
+  },
+  {
+   "id": "sending",
+   "name": "Sending (absorbida por InPost)",
+   "kind": "historical",
+   "section": "Nombres históricos",
+   "classification": "No activo confirmado",
+   "source": "https://www.alimarket.es/logistica/noticia/400607/sigue-el-ajuste-en-el-reparto-de-ultima-milla-para-el-ecommerce",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "stuart",
+   "name": "Stuart España",
+   "kind": "historical",
+   "section": "Nombres históricos",
+   "classification": "No activo confirmado",
+   "source": "https://www.alimarket.es/logistica/noticia/400607/sigue-el-ajuste-en-el-reparto-de-ultima-milla-para-el-ecommerce",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "deelivers",
+   "name": "Deelivers",
+   "kind": "historical",
+   "section": "Nombres históricos",
+   "classification": "No activo confirmado",
+   "source": "https://www.alimarket.es/logistica/noticia/400607/sigue-el-ajuste-en-el-reparto-de-ultima-milla-para-el-ecommerce",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "geever",
+   "name": "Geever",
+   "kind": "historical",
+   "section": "Nombres históricos",
+   "classification": "No activo confirmado",
+   "source": "https://www.alimarket.es/logistica/noticia/400607/sigue-el-ajuste-en-el-reparto-de-ultima-milla-para-el-ecommerce",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "urb_it",
+   "name": "Urb-it España",
+   "kind": "historical",
+   "section": "Nombres históricos",
+   "classification": "No activo confirmado",
+   "source": "https://www.alimarket.es/logistica/noticia/400607/sigue-el-ajuste-en-el-reparto-de-ultima-milla-para-el-ecommerce",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "beeasy",
+   "name": "Beeasy",
+   "kind": "historical",
+   "section": "Nombres históricos",
+   "classification": "No activo confirmado",
+   "source": "https://www.alimarket.es/logistica/noticia/400607/sigue-el-ajuste-en-el-reparto-de-ultima-milla-para-el-ecommerce",
+   "checked": "2026-11-14",
+   "appBrand": null
+  },
+  {
+   "id": "mission",
+   "name": "Mission Box",
+   "kind": "historical",
+   "section": "Nombres históricos",
+   "classification": "No activo confirmado",
+   "source": "https://www.alimarket.es/logistica/noticia/400607/sigue-el-ajuste-en-el-reparto-de-ultima-milla-para-el-ecommerce",
+   "checked": "2026-11-14",
+   "appBrand": null
+  }
+ ]
+}

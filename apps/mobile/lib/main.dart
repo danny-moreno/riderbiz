@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:riderbiz_mobile/theme/riderbiz_theme.dart';
-
-import 'package:riderbiz_mobile/features/dashboard/dashboard_screen.dart';
+import 'features/onboarding/riderbiz_native_app.dart';
+import 'features/startup/native_build.dart';
+import 'features/postal/persistent_postal_scope.dart';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,16 +11,15 @@ import 'package:riderbiz_mobile/location_validation_service.dart';
 import 'package:riderbiz_mobile/features/route_optimization/route_validation_screen.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   final store = LocalPackageStore();
-  const approvedUi = bool.fromEnvironment('APPROVED_UI');
+  const approvedUi = bool.fromEnvironment('APPROVED_UI', defaultValue: true);
   if (approvedUi) {
+    traceNativeStage('starting');
     runApp(
-      MaterialApp(
-        title: 'RiderBiz',
-        theme: riderBizTheme(),
-        home: DashboardScreen(
-          validationBuilder: (_) => PackageValidationScreen(store: store),
-        ),
+      RiderBizNativeApp(
+        localReview: const bool.fromEnvironment('LOCAL_UI_REVIEW'),
+        validationBuilder: (_) => PackageValidationScreen(store: store),
       ),
     );
   } else {
@@ -210,6 +209,15 @@ class _PackageValidationScreenState extends State<PackageValidationScreen> {
       appBar: AppBar(
         title: const Text('RiderBiz · Validación local'),
         actions: [
+          IconButton(
+            tooltip: 'Localidades del recorrido',
+            icon: const Icon(Icons.location_city_outlined),
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => const PostalSettingsScreen(),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'Probar ruta sintética',
             icon: const Icon(Icons.route),

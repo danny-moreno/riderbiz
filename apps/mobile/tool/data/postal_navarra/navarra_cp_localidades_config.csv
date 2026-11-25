@@ -1,0 +1,980 @@
+﻿pais,provincia,codigo_postal,codigo_municipio_gdp,municipio_cast,municipio_eusk,codigo_entidad_gdp,localidad_cast,localidad_eusk,numero_portales
+ES,Navarra,31001,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,1243
+ES,Navarra,31002,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,409
+ES,Navarra,31003,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,309
+ES,Navarra,31004,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,491
+ES,Navarra,31005,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,552
+ES,Navarra,31006,23,Aranguren,Aranguren,960,Mutilva / Mutiloa,Mutilva / Mutiloa,1
+ES,Navarra,31006,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,1216
+ES,Navarra,31007,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,545
+ES,Navarra,31008,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,782
+ES,Navarra,31009,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,289
+ES,Navarra,31010,901,Barañáin / Barañain,Barañáin / Barañain,942,Barañáin / Barañain,Barañáin / Barañain,768
+ES,Navarra,31010,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,101
+ES,Navarra,31011,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,545
+ES,Navarra,31012,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,1113
+ES,Navarra,31013,16,Ansoáin / Antsoain,Ansoáin / Antsoain,40,Ansoáin / Antsoain,Ansoáin / Antsoain,745
+ES,Navarra,31013,902,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,39,Aizoáin / Aitzoain,Aizoáin / Aitzoain,128
+ES,Navarra,31013,902,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,42,Artica / Artika,Artica / Artika,446
+ES,Navarra,31013,902,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,44,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,10
+ES,Navarra,31013,903,Berriozar,Berriozar,46,Berriozar,Berriozar,800
+ES,Navarra,31013,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,130
+ES,Navarra,31014,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,1152
+ES,Navarra,31015,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,1526
+ES,Navarra,31016,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,854
+ES,Navarra,31100,206,Puente la Reina / Gares,Puente la Reina / Gares,756,Puente la Reina / Gares,Puente la Reina / Gares,1044
+ES,Navarra,31100,206,Puente la Reina / Gares,Puente la Reina / Gares,757,Señorío de Sarría,Señorío de Sarría,28
+ES,Navarra,31109,39,Artazu,Artazu,134,Artazu,Artazu,108
+ES,Navarra,31110,109,Galar,Galar,397,Esquíroz,Esquíroz,4
+ES,Navarra,31110,88,Valle de Elorz / Elortzibar,Valle de Elorz / Elortzibar,304,Noáin / Noain,Noáin / Noain,1376
+ES,Navarra,31119,88,Valle de Elorz / Elortzibar,Valle de Elorz / Elortzibar,302,Guerendiáin,Guerendiáin,14
+ES,Navarra,31119,88,Valle de Elorz / Elortzibar,Valle de Elorz / Elortzibar,303,Imárcoain,Imárcoain,216
+ES,Navarra,31119,88,Valle de Elorz / Elortzibar,Valle de Elorz / Elortzibar,307,Torres,Torres,168
+ES,Navarra,31119,88,Valle de Elorz / Elortzibar,Valle de Elorz / Elortzibar,305,Óriz,Óriz,126
+ES,Navarra,31130,161,Mañeru,Mañeru,641,Mañeru,Mañeru,281
+ES,Navarra,31131,74,Cirauqui / Zirauki,Cirauqui / Zirauki,246,Cirauqui / Zirauki,Cirauqui / Zirauki,406
+ES,Navarra,31132,257,Villatuerta,Villatuerta,893,Villatuerta,Villatuerta,727
+ES,Navarra,31133,147,Legarda,Legarda,556,Basongaitz,Basongaitz,7
+ES,Navarra,31133,147,Legarda,Legarda,557,Legarda,Legarda,105
+ES,Navarra,31133,246,Uterga,Uterga,868,Uterga,Uterga,147
+ES,Navarra,31140,38,Artajona,Artajona,133,Artajona,Artajona,1002
+ES,Navarra,31150,167,Mendigorria,Mendigorria,651,Mendigorria,Mendigorria,560
+ES,Navarra,31151,183,Obanos,Obanos,683,Obanos,Obanos,635
+ES,Navarra,31152,180,Muruzábal,Muruzábal,677,Muruzábal,Muruzábal,238
+ES,Navarra,31153,7,Adiós,Adiós,12,Adiós,Adiós,107
+ES,Navarra,31153,89,Enériz / Eneritz,Enériz / Eneritz,311,Enériz / Eneritz,Enériz / Eneritz,241
+ES,Navarra,31154,18,Añorbe,Añorbe,59,Añorbe,Añorbe,390
+ES,Navarra,31154,229,Tirapu,Tirapu,797,Tirapu,Tirapu,68
+ES,Navarra,31154,234,Úcar,Úcar,804,Úcar,Úcar,170
+ES,Navarra,31160,906,Orkoien,Orkoien,725,Orkoien,Orkoien,1080
+ES,Navarra,31170,193,Cendea de Olza / Oltza Zendea,Cendea de Olza / Oltza Zendea,717,Arazuri,Arazuri,340
+ES,Navarra,31170,131,Iza / Itza,Iza / Itza,488,Iza,Iza,57
+ES,Navarra,31171,193,Cendea de Olza / Oltza Zendea,Cendea de Olza / Oltza Zendea,717,Arazuri,Arazuri,2
+ES,Navarra,31171,193,Cendea de Olza / Oltza Zendea,Cendea de Olza / Oltza Zendea,719,Asiáin,Asiáin,119
+ES,Navarra,31171,193,Cendea de Olza / Oltza Zendea,Cendea de Olza / Oltza Zendea,720,Ibero,Ibero,2
+ES,Navarra,31171,193,Cendea de Olza / Oltza Zendea,Cendea de Olza / Oltza Zendea,723,Lizasoáin,Lizasoáin,59
+ES,Navarra,31171,193,Cendea de Olza / Oltza Zendea,Cendea de Olza / Oltza Zendea,724,Olza,Olza,58
+ES,Navarra,31171,193,Cendea de Olza / Oltza Zendea,Cendea de Olza / Oltza Zendea,726,Ororbia,Ororbia,368
+ES,Navarra,31172,131,Iza / Itza,Iza / Itza,490,Lete,Lete,25
+ES,Navarra,31172,118,Val de Goñi / Goñerri,Val de Goñi / Goñerri,422,Aizpún,Aizpún,23
+ES,Navarra,31172,118,Val de Goñi / Goñerri,Val de Goñi / Goñerri,423,Azanza,Azanza,37
+ES,Navarra,31172,118,Val de Goñi / Goñerri,Val de Goñi / Goñerri,424,Goñi,Goñi,38
+ES,Navarra,31172,118,Val de Goñi / Goñerri,Val de Goñi / Goñerri,425,Munárriz,Munárriz,103
+ES,Navarra,31172,118,Val de Goñi / Goñerri,Val de Goñi / Goñerri,426,Urdánoz,Urdánoz,42
+ES,Navarra,31172,194,Valle de Ollo / Ollaran,Valle de Ollo / Ollaran,727,Anotz,Anotz,38
+ES,Navarra,31172,194,Valle de Ollo / Ollaran,Valle de Ollo / Ollaran,728,Arteta,Arteta,36
+ES,Navarra,31172,194,Valle de Ollo / Ollaran,Valle de Ollo / Ollaran,734,Beasoain,Beasoain,21
+ES,Navarra,31172,194,Valle de Ollo / Ollaran,Valle de Ollo / Ollaran,735,Egillor,Egillor,74
+ES,Navarra,31172,194,Valle de Ollo / Ollaran,Valle de Ollo / Ollaran,729,Iltzarbe,Iltzarbe,43
+ES,Navarra,31172,194,Valle de Ollo / Ollaran,Valle de Ollo / Ollaran,730,Ollo,Ollo,52
+ES,Navarra,31172,194,Valle de Ollo / Ollaran,Valle de Ollo / Ollaran,731,Saldise,Saldise,19
+ES,Navarra,31172,194,Valle de Ollo / Ollaran,Valle de Ollo / Ollaran,732,Senosiain,Senosiain,47
+ES,Navarra,31172,194,Valle de Ollo / Ollaran,Valle de Ollo / Ollaran,733,Ultzurrun,Ultzurrun,54
+ES,Navarra,31173,193,Cendea de Olza / Oltza Zendea,Cendea de Olza / Oltza Zendea,717,Arazuri,Arazuri,6
+ES,Navarra,31173,193,Cendea de Olza / Oltza Zendea,Cendea de Olza / Oltza Zendea,718,Artázcoz,Artázcoz,43
+ES,Navarra,31173,193,Cendea de Olza / Oltza Zendea,Cendea de Olza / Oltza Zendea,720,Ibero,Ibero,153
+ES,Navarra,31173,193,Cendea de Olza / Oltza Zendea,Cendea de Olza / Oltza Zendea,721,Izcue,Izcue,60
+ES,Navarra,31173,193,Cendea de Olza / Oltza Zendea,Cendea de Olza / Oltza Zendea,722,Izu,Izu,65
+ES,Navarra,31174,52,Belascoáin,Belascoáin,208,Belascoáin,Belascoáin,178
+ES,Navarra,31174,253,Bidaurreta,Bidaurreta,888,Bidaurreta,Bidaurreta,129
+ES,Navarra,31174,75,Ciriza / Ziritza,Ciriza / Ziritza,247,Ciriza / Ziritza,Ciriza / Ziritza,108
+ES,Navarra,31174,75,Ciriza / Ziritza,Ciriza / Ziritza,248,Elío,Elío,3
+ES,Navarra,31174,76,Cizur,Cizur,249,Astráin,Astráin,1
+ES,Navarra,31174,76,Cizur,Cizur,255,Larraya,Larraya,35
+ES,Navarra,31174,83,Echarri / Etxarri,Echarri / Etxarri,277,Echarri / Etxarri,Echarri / Etxarri,59
+ES,Navarra,31174,85,Etxauri,Etxauri,280,Etxauri,Etxauri,360
+ES,Navarra,31174,85,Etxauri,Etxauri,281,Otazu,Otazu,6
+ES,Navarra,31174,121,Guirguillano,Guirguillano,445,Arguiñáriz,Arguiñáriz,16
+ES,Navarra,31174,262,Zabalza / Zabaltza,Zabalza / Zabaltza,927,Arraiza,Arraiza,86
+ES,Navarra,31174,262,Zabalza / Zabaltza,Zabalza / Zabaltza,928,Ubani,Ubani,65
+ES,Navarra,31174,262,Zabalza / Zabaltza,Zabalza / Zabaltza,929,Zabalza,Zabalza,49
+ES,Navarra,31175,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,430,Arguiñano,Arguiñano,4
+ES,Navarra,31175,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,438,Izurzu,Izurzu,32
+ES,Navarra,31175,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,441,Muniáin de Guesálaz,Muniáin de Guesálaz,45
+ES,Navarra,31175,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,443,Vidaurre,Vidaurre,1
+ES,Navarra,31175,214,Salinas de Oro / Jaitz,Salinas de Oro / Jaitz,778,Salinas de Oro / Jaitz,Salinas de Oro / Jaitz,105
+ES,Navarra,31176,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,430,Arguiñano,Arguiñano,100
+ES,Navarra,31176,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,431,Arzoz,Arzoz,1
+ES,Navarra,31176,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,433,Garísoain,Garísoain,1
+ES,Navarra,31176,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,434,Guembe,Guembe,40
+ES,Navarra,31176,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,435,Irujo,Irujo,13
+ES,Navarra,31176,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,437,Iturgoyen,Iturgoyen,104
+ES,Navarra,31176,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,440,Muez,Muez,64
+ES,Navarra,31176,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,443,Vidaurre,Vidaurre,67
+ES,Navarra,31176,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,915,Riezu / Errezu,Riezu / Errezu,103
+ES,Navarra,31176,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,918,Villanueva de Yerri / Hiriberri Deierri,Villanueva de Yerri / Hiriberri Deierri,111
+ES,Navarra,31177,154,Lezaun,Lezaun,591,Lezaun,Lezaun,263
+ES,Navarra,31177,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,901,Alloz / Allotz,Alloz / Allotz,2
+ES,Navarra,31177,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,903,Arandigoyen / Arandigoien,Arandigoyen / Arandigoien,2
+ES,Navarra,31177,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,904,Arizala / Aritzala,Arizala / Aritzala,92
+ES,Navarra,31177,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,905,Arizaleta / Aritzaleta,Arizaleta / Aritzaleta,55
+ES,Navarra,31177,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,921,Azcona / Aizkoa,Azcona / Aizkoa,112
+ES,Navarra,31177,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,922,Casetas de Ciriza / Ziritzako etxeak,Casetas de Ciriza / Ziritzako etxeak,41
+ES,Navarra,31177,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,909,Ibiricu de Yerri / Ibiriku Deierri,Ibiricu de Yerri / Ibiriku Deierri,47
+ES,Navarra,31177,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,910,Iruñela,Iruñela,44
+ES,Navarra,31177,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,916,Ugar,Ugar,76
+ES,Navarra,31178,2,Abárzuza / Abartzuza,Abárzuza / Abartzuza,2,Abárzuza / Abartzuza,Abárzuza / Abartzuza,342
+ES,Navarra,31179,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,901,Alloz / Allotz,Alloz / Allotz,2
+ES,Navarra,31179,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,906,Bearin,Bearin,133
+ES,Navarra,31179,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,959,Muru,Muru,1
+ES,Navarra,31180,907,Zizur Mayor / Zizur Nagusia,Zizur Mayor / Zizur Nagusia,250,Zizur Mayor / Zizur Nagusia,Zizur Mayor / Zizur Nagusia,2087
+ES,Navarra,31190,76,Cizur,Cizur,249,Astráin,Astráin,160
+ES,Navarra,31190,76,Cizur,Cizur,251,Cizur Menor,Cizur Menor,604
+ES,Navarra,31190,76,Cizur,Cizur,253,Gazólaz,Gazólaz,65
+ES,Navarra,31190,76,Cizur,Cizur,256,Muru-Astráin,Muru-Astráin,82
+ES,Navarra,31190,76,Cizur,Cizur,257,Paternáin,Paternáin,192
+ES,Navarra,31190,76,Cizur,Cizur,258,Sagüés,Sagüés,29
+ES,Navarra,31190,76,Cizur,Cizur,259,Undiano / Undio,Undiano / Undio,111
+ES,Navarra,31190,76,Cizur,Cizur,260,Zariquiegui,Zariquiegui,96
+ES,Navarra,31191,905,Beriáin,Beriáin,402,Beriáin,Beriáin,890
+ES,Navarra,31191,109,Galar,Galar,393,Arlegui,Arlegui,58
+ES,Navarra,31191,109,Galar,Galar,394,Barbatáin,Barbatáin,102
+ES,Navarra,31191,109,Galar,Galar,395,Cordovilla,Cordovilla,362
+ES,Navarra,31191,109,Galar,Galar,396,Esparza,Esparza,209
+ES,Navarra,31191,109,Galar,Galar,397,Esquíroz,Esquíroz,411
+ES,Navarra,31191,109,Galar,Galar,398,Galar,Galar,107
+ES,Navarra,31191,109,Galar,Galar,399,Olaz-Subiza,Olaz-Subiza,50
+ES,Navarra,31191,109,Galar,Galar,400,Salinas de Pamplona,Salinas de Pamplona,157
+ES,Navarra,31191,109,Galar,Galar,401,Subiza,Subiza,116
+ES,Navarra,31191,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,1
+ES,Navarra,31191,88,Valle de Elorz / Elortzibar,Valle de Elorz / Elortzibar,304,Noáin / Noain,Noáin / Noain,8
+ES,Navarra,31192,23,Aranguren,Aranguren,73,Aranguren,Aranguren,82
+ES,Navarra,31192,23,Aranguren,Aranguren,74,Góngora / Gongora,Góngora / Gongora,10
+ES,Navarra,31192,23,Aranguren,Aranguren,75,Ilundáin / Ilundain,Ilundáin / Ilundain,8
+ES,Navarra,31192,23,Aranguren,Aranguren,76,Labiano,Labiano,136
+ES,Navarra,31192,23,Aranguren,Aranguren,77,Laquidáin / Lakidain,Laquidáin / Lakidain,17
+ES,Navarra,31192,23,Aranguren,Aranguren,960,Mutilva / Mutiloa,Mutilva / Mutiloa,2591
+ES,Navarra,31192,23,Aranguren,Aranguren,80,Tajonar / Taxoare,Tajonar / Taxoare,295
+ES,Navarra,31192,23,Aranguren,Aranguren,81,Zolina,Zolina,51
+ES,Navarra,31192,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,283,Ardanaz de Egüés,Ardanaz de Egüés,47
+ES,Navarra,31192,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,285,Badostáin,Badostáin,208
+ES,Navarra,31193,40,Atetz,Atetz,142,Amalain / Amaláin,Amalain / Amaláin,2
+ES,Navarra,31193,40,Atetz,Atetz,143,Eguarats,Eguarats,41
+ES,Navarra,31193,136,Juslapeña / Txulapain,Juslapeña / Txulapain,512,Belzunce / Beltzuntze,Belzunce / Beltzuntze,41
+ES,Navarra,31193,136,Juslapeña / Txulapain,Juslapeña / Txulapain,513,Beorburu,Beorburu,19
+ES,Navarra,31193,136,Juslapeña / Txulapain,Juslapeña / Txulapain,514,Garciriáin / Gartziriain,Garciriáin / Gartziriain,21
+ES,Navarra,31193,136,Juslapeña / Txulapain,Juslapeña / Txulapain,515,Larráyoz,Larráyoz,27
+ES,Navarra,31193,136,Juslapeña / Txulapain,Juslapeña / Txulapain,516,Marcaláin,Marcaláin,43
+ES,Navarra,31193,136,Juslapeña / Txulapain,Juslapeña / Txulapain,517,Navaz,Navaz,37
+ES,Navarra,31193,136,Juslapeña / Txulapain,Juslapeña / Txulapain,518,Nuin,Nuin,41
+ES,Navarra,31193,136,Juslapeña / Txulapain,Juslapeña / Txulapain,519,Ollacarizqueta / Ollakarizketa,Ollacarizqueta / Ollakarizketa,56
+ES,Navarra,31193,136,Juslapeña / Txulapain,Juslapeña / Txulapain,520,Osácar,Osácar,19
+ES,Navarra,31193,136,Juslapeña / Txulapain,Juslapeña / Txulapain,523,Usi,Usi,26
+ES,Navarra,31194,101,Ezcabarte,Ezcabarte,369,Adériz,Adériz,6
+ES,Navarra,31194,101,Ezcabarte,Ezcabarte,380,Arre,Arre,346
+ES,Navarra,31194,101,Ezcabarte,Ezcabarte,371,Azoz / Azotz,Azoz / Azotz,70
+ES,Navarra,31194,101,Ezcabarte,Ezcabarte,372,Cildoz / Zildotz,Cildoz / Zildotz,45
+ES,Navarra,31194,101,Ezcabarte,Ezcabarte,373,Eusa,Eusa,36
+ES,Navarra,31194,101,Ezcabarte,Ezcabarte,374,Ezcaba,Ezcaba,8
+ES,Navarra,31194,101,Ezcabarte,Ezcabarte,375,Garrués,Garrués,9
+ES,Navarra,31194,101,Ezcabarte,Ezcabarte,376,Makirriain,Makirriain,47
+ES,Navarra,31194,101,Ezcabarte,Ezcabarte,377,Oricáin,Oricáin,146
+ES,Navarra,31194,101,Ezcabarte,Ezcabarte,378,Orrio,Orrio,27
+ES,Navarra,31194,101,Ezcabarte,Ezcabarte,379,Sorauren,Sorauren,139
+ES,Navarra,31194,101,Ezcabarte,Ezcabarte,381,Trinidad de Arre,Trinidad de Arre,3
+ES,Navarra,31194,136,Juslapeña / Txulapain,Juslapeña / Txulapain,522,Unzu,Unzu,29
+ES,Navarra,31195,902,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,39,Aizoáin / Aitzoain,Aizoáin / Aitzoain,389
+ES,Navarra,31195,902,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,41,Añezkar,Añezkar,117
+ES,Navarra,31195,902,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,43,Ballariain,Ballariain,52
+ES,Navarra,31195,902,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,44,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,319
+ES,Navarra,31195,902,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,45,Berriosuso / Berriogoiti,Berriosuso / Berriogoiti,392
+ES,Navarra,31195,902,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,47,Elcarte,Elcarte,50
+ES,Navarra,31195,902,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,48,Larragueta / Larrageta,Larragueta / Larrageta,51
+ES,Navarra,31195,902,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,49,Loza / Lotza,Loza / Lotza,54
+ES,Navarra,31195,902,Berrioplano / Berriobeiti,Berrioplano / Berriobeiti,50,Oteiza / Oteitza,Oteiza / Oteitza,33
+ES,Navarra,31200,97,Estella-Lizarra,Estella-Lizarra,337,Estella-Lizarra,Estella-Lizarra,2496
+ES,Navarra,31208,41,Ayegui / Aiegi,Ayegui / Aiegi,146,Ayegui / Aiegi,Ayegui / Aiegi,733
+ES,Navarra,31210,29,Los Arcos,Los Arcos,124,Los Arcos,Los Arcos,843
+ES,Navarra,31219,166,Mendaza,Mendaza,650,Ubago,Ubago,80
+ES,Navarra,31219,170,Mirafuentes,Mirafuentes,663,Mirafuentes,Mirafuentes,107
+ES,Navarra,31219,175,Mues,Mues,669,Cábrega,Cábrega,6
+ES,Navarra,31219,175,Mues,Mues,670,Mues,Mues,237
+ES,Navarra,31219,204,Piedramillera,Piedramillera,754,Piedramillera,Piedramillera,203
+ES,Navarra,31219,225,Sorlada,Sorlada,791,Sorlada,Sorlada,124
+ES,Navarra,31219,230,Torralba del Río,Torralba del Río,798,Otiñano,Otiñano,45
+ES,Navarra,31220,219,Sansol,Sansol,784,Sansol,Sansol,106
+ES,Navarra,31227,63,Cabredo,Cabredo,230,Cabredo,Cabredo,162
+ES,Navarra,31227,116,Genevilla,Genevilla,414,Genevilla,Genevilla,185
+ES,Navarra,31227,141,Lapoblación,Lapoblación,532,Lapoblación,Lapoblación,113
+ES,Navarra,31227,141,Lapoblación,Lapoblación,533,Meano,Meano,177
+ES,Navarra,31227,162,Marañón,Marañón,642,Marañón,Marañón,112
+ES,Navarra,31228,8,Aguilar de Codés,Aguilar de Codés,14,Aguilar de Codés,Aguilar de Codés,217
+ES,Navarra,31228,35,Armañanzas,Armañanzas,130,Armañanzas,Armañanzas,196
+ES,Navarra,31228,43,Azuelo,Azuelo,149,Azuelo,Azuelo,112
+ES,Navarra,31228,96,Espronceda,Espronceda,336,Espronceda,Espronceda,223
+ES,Navarra,31228,230,Torralba del Río,Torralba del Río,800,Torralba del Río,Torralba del Río,151
+ES,Navarra,31229,47,Bargota,Bargota,153,Bargota,Bargota,331
+ES,Navarra,31229,79,Desojo,Desojo,263,Desojo,Desojo,178
+ES,Navarra,31229,61,El Busto,El Busto,228,El Busto,El Busto,82
+ES,Navarra,31229,231,Torres del Río,Torres del Río,801,Torres del Río,Torres del Río,201
+ES,Navarra,31230,251,Viana,Viana,885,Recajo,Recajo,40
+ES,Navarra,31230,251,Viana,Viana,886,Viana,Viana,1252
+ES,Navarra,31239,26,Aras,Aras,101,Aras,Aras,286
+ES,Navarra,31240,41,Ayegui / Aiegi,Ayegui / Aiegi,146,Ayegui / Aiegi,Ayegui / Aiegi,652
+ES,Navarra,31241,11,Allín / Allin,Allín / Allin,19,Arbeiza,Arbeiza,210
+ES,Navarra,31241,11,Allín / Allin,Allín / Allin,26,Zubielqui,Zubielqui,123
+ES,Navarra,31241,125,Igúzquiza,Igúzquiza,463,Igúzquiza,Igúzquiza,152
+ES,Navarra,31241,125,Igúzquiza,Igúzquiza,464,Labeaga,Labeaga,24
+ES,Navarra,31241,125,Igúzquiza,Igúzquiza,462,Ázqueta,Ázqueta,48
+ES,Navarra,31241,168,Metauten,Metauten,654,Arteaga,Arteaga,21
+ES,Navarra,31241,168,Metauten,Metauten,655,Ganuza,Ganuza,45
+ES,Navarra,31241,168,Metauten,Metauten,656,Metauten,Metauten,44
+ES,Navarra,31241,168,Metauten,Metauten,657,Ollobarren,Ollobarren,39
+ES,Navarra,31241,168,Metauten,Metauten,658,Ollogoyen,Ollogoyen,29
+ES,Navarra,31241,168,Metauten,Metauten,659,Zufía,Zufía,71
+ES,Navarra,31242,255,Villamayor de Monjardín,Villamayor de Monjardín,890,Villamayor de Monjardín,Villamayor de Monjardín,91
+ES,Navarra,31243,36,Arróniz,Arróniz,131,Arróniz,Arróniz,879
+ES,Navarra,31243,46,Barbarin,Barbarin,152,Barbarin,Barbarin,83
+ES,Navarra,31243,125,Igúzquiza,Igúzquiza,463,Igúzquiza,Igúzquiza,1
+ES,Navarra,31243,125,Igúzquiza,Igúzquiza,465,Urbiola,Urbiola,38
+ES,Navarra,31243,160,Luquin,Luquin,640,Luquin,Luquin,157
+ES,Navarra,31250,200,Oteiza,Oteiza,745,Oteiza,Oteiza,626
+ES,Navarra,31251,142,Larraga,Larraga,534,Larraga,Larraga,1442
+ES,Navarra,31252,53,Berbinzana,Berbinzana,209,Berbinzana,Berbinzana,531
+ES,Navarra,31253,171,Miranda de Arga,Miranda de Arga,664,Miranda de Arga,Miranda de Arga,704
+ES,Navarra,31254,171,Miranda de Arga,Miranda de Arga,664,Miranda de Arga,Miranda de Arga,18
+ES,Navarra,31260,152,Lerín,Lerín,579,Lerín,Lerín,1268
+ES,Navarra,31261,15,Andosilla,Andosilla,38,Andosilla,Andosilla,1337
+ES,Navarra,31262,12,Allo,Allo,27,Allo,Allo,990
+ES,Navarra,31263,30,Arellano,Arellano,125,Arellano,Arellano,169
+ES,Navarra,31263,80,Dicastillo,Dicastillo,264,Dicastillo,Dicastillo,661
+ES,Navarra,31264,5,Aberin,Aberin,7,Aberin,Aberin,99
+ES,Navarra,31264,5,Aberin,Aberin,8,Arínzano,Arínzano,5
+ES,Navarra,31264,5,Aberin,Aberin,9,Caserío de Echávarri,Caserío de Echávarri,4
+ES,Navarra,31264,5,Aberin,Aberin,10,Muniáin de la Solana,Muniáin de la Solana,252
+ES,Navarra,31264,174,Morentin,Morentin,668,Morentin,Morentin,156
+ES,Navarra,31270,143,Larraona,Larraona,535,Larraona,Larraona,103
+ES,Navarra,31271,21,Aranarache / Aranaratxe,Aranarache / Aranaratxe,67,Aranarache / Aranaratxe,Aranarache / Aranaratxe,88
+ES,Navarra,31271,100,Eulate,Eulate,368,Eulate,Eulate,291
+ES,Navarra,31272,13,Améscoa Baja,Améscoa Baja,28,Artaza,Artaza,150
+ES,Navarra,31272,13,Améscoa Baja,Améscoa Baja,29,Baquedano / Bakedao,Baquedano / Bakedao,149
+ES,Navarra,31272,13,Améscoa Baja,Améscoa Baja,30,Baríndano,Baríndano,112
+ES,Navarra,31272,13,Améscoa Baja,Améscoa Baja,31,Ecala,Ecala,91
+ES,Navarra,31272,13,Améscoa Baja,Améscoa Baja,32,Gollano,Gollano,46
+ES,Navarra,31272,13,Améscoa Baja,Améscoa Baja,33,San Martín de Améscoa,San Martín de Améscoa,144
+ES,Navarra,31272,13,Améscoa Baja,Améscoa Baja,34,Urra,Urra,10
+ES,Navarra,31272,13,Améscoa Baja,Améscoa Baja,35,Zudaire,Zudaire,212
+ES,Navarra,31280,1,Abáigar,Abáigar,1,Abáigar,Abáigar,115
+ES,Navarra,31280,14,Ancín / Antzin,Ancín / Antzin,37,Mendilibarri,Mendilibarri,31
+ES,Navarra,31280,177,Murieta,Murieta,672,Murieta,Murieta,350
+ES,Navarra,31281,14,Ancín / Antzin,Ancín / Antzin,36,Ancín / Antzin,Ancín / Antzin,370
+ES,Navarra,31281,99,Etayo,Etayo,366,Etayo,Etayo,67
+ES,Navarra,31281,99,Etayo,Etayo,367,Learza,Learza,3
+ES,Navarra,31281,148,Legaria,Legaria,558,Legaria,Legaria,135
+ES,Navarra,31281,184,Oco,Oco,684,Oco,Oco,58
+ES,Navarra,31281,190,Olejua,Olejua,708,Olejua,Olejua,44
+ES,Navarra,31282,166,Mendaza,Mendaza,647,Acedo,Acedo,136
+ES,Navarra,31282,166,Mendaza,Mendaza,648,Asarta,Asarta,72
+ES,Navarra,31282,166,Mendaza,Mendaza,649,Mendaza,Mendaza,162
+ES,Navarra,31282,182,Nazar,Nazar,682,Nazar,Nazar,106
+ES,Navarra,31283,139,Lana,Lana,526,Galbarra,Galbarra,94
+ES,Navarra,31283,139,Lana,Lana,527,Gastiáin,Gastiáin,126
+ES,Navarra,31283,139,Lana,Lana,528,Narcué,Narcué,53
+ES,Navarra,31283,139,Lana,Lana,529,Ulibarri,Ulibarri,89
+ES,Navarra,31283,139,Lana,Lana,530,Viloria,Viloria,140
+ES,Navarra,31284,265,Zúñiga,Zúñiga,941,Zúñiga,Zúñiga,154
+ES,Navarra,31290,11,Allín / Allin,Allín / Allin,17,Amillano,Amillano,41
+ES,Navarra,31290,11,Allín / Allin,Allín / Allin,18,Aramendía,Aramendía,86
+ES,Navarra,31290,11,Allín / Allin,Allín / Allin,20,Artavia,Artavia,144
+ES,Navarra,31290,11,Allín / Allin,Allín / Allin,21,Echávarri,Echávarri,124
+ES,Navarra,31290,11,Allín / Allin,Allín / Allin,22,Eulz,Eulz,118
+ES,Navarra,31290,11,Allín / Allin,Allín / Allin,23,Galdeano,Galdeano,140
+ES,Navarra,31290,11,Allín / Allin,Allín / Allin,24,Larrión,Larrión,137
+ES,Navarra,31290,11,Allín / Allin,Allín / Allin,25,Muneta,Muneta,72
+ES,Navarra,31290,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,903,Arandigoyen / Arandigoien,Arandigoyen / Arandigoien,1
+ES,Navarra,31290,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,905,Arizaleta / Aritzaleta,Arizaleta / Aritzaleta,2
+ES,Navarra,31290,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,907,Eraul,Eraul,98
+ES,Navarra,31291,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,430,Arguiñano,Arguiñano,1
+ES,Navarra,31291,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,431,Arzoz,Arzoz,65
+ES,Navarra,31291,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,432,Esténoz,Esténoz,36
+ES,Navarra,31291,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,433,Garísoain,Garísoain,71
+ES,Navarra,31291,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,436,Irurre,Irurre,47
+ES,Navarra,31291,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,439,Lerate,Lerate,235
+ES,Navarra,31291,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,442,Muzqui,Muzqui,28
+ES,Navarra,31291,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,443,Vidaurre,Vidaurre,1
+ES,Navarra,31291,120,Guesálaz / Gesalatz,Guesálaz / Gesalatz,444,Viguria,Viguria,15
+ES,Navarra,31291,121,Guirguillano,Guirguillano,446,Echarren de Guirguillano,Echarren de Guirguillano,49
+ES,Navarra,31291,121,Guirguillano,Guirguillano,447,Guirguillano,Guirguillano,50
+ES,Navarra,31292,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,901,Alloz / Allotz,Alloz / Allotz,86
+ES,Navarra,31292,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,903,Arandigoyen / Arandigoien,Arandigoyen / Arandigoien,83
+ES,Navarra,31292,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,904,Arizala / Aritzala,Arizala / Aritzala,1
+ES,Navarra,31292,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,908,Grocin / Gorozin,Grocin / Gorozin,44
+ES,Navarra,31292,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,909,Ibiricu de Yerri / Ibiriku Deierri,Ibiricu de Yerri / Ibiriku Deierri,1
+ES,Navarra,31292,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,912,Lorca / Lorka,Lorca / Lorka,122
+ES,Navarra,31292,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,911,Lácar / Lakar,Lácar / Lakar,80
+ES,Navarra,31292,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,913,Murillo de Yerri / Murelu Deierri,Murillo de Yerri / Murelu Deierri,48
+ES,Navarra,31292,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,914,Murugarren,Murugarren,71
+ES,Navarra,31292,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,920,Zurucuáin / Zurukuain,Zurucuáin / Zurukuain,86
+ES,Navarra,31292,260,Valle de Yerri / Deierri,Valle de Yerri / Deierri,919,Zábal / Zabal,Zábal / Zabal,65
+ES,Navarra,31293,224,Sesma,Sesma,790,Sesma,Sesma,1099
+ES,Navarra,31300,191,Olite / Erriberri,Olite / Erriberri,709,Olite / Erriberri,Olite / Erriberri,1
+ES,Navarra,31300,227,Tafalla,Tafalla,793,Tafalla,Tafalla,1946
+ES,Navarra,31310,67,Carcastillo,Carcastillo,235,Carcastillo,Carcastillo,1456
+ES,Navarra,31310,67,Carcastillo,Carcastillo,236,Figarol,Figarol,3
+ES,Navarra,31310,67,Carcastillo,Carcastillo,237,La Oliva,La Oliva,1
+ES,Navarra,31311,67,Carcastillo,Carcastillo,236,Figarol,Figarol,198
+ES,Navarra,31311,67,Carcastillo,Carcastillo,237,La Oliva,La Oliva,1
+ES,Navarra,31312,69,Cáseda,Cáseda,240,San Isidro del Pinar,San Isidro del Pinar,35
+ES,Navarra,31313,179,Murillo el Fruto,Murillo el Fruto,676,Murillo el Fruto,Murillo el Fruto,601
+ES,Navarra,31314,220,Santacara,Santacara,785,Santacara,Santacara,793
+ES,Navarra,31315,178,Murillo el Cuende,Murillo el Cuende,674,Rada,Rada,1
+ES,Navarra,31315,178,Murillo el Cuende,Murillo el Cuende,675,Traibuenas,Traibuenas,52
+ES,Navarra,31320,169,Milagro,Milagro,662,Milagro,Milagro,1811
+ES,Navarra,31330,254,Villafranca,Villafranca,889,Villafranca,Villafranca,1389
+ES,Navarra,31340,163,Marcilla,Marcilla,948,La Azucarera,La Azucarera,35
+ES,Navarra,31340,163,Marcilla,Marcilla,643,Marcilla,Marcilla,967
+ES,Navarra,31350,202,Peralta / Azkoien,Peralta / Azkoien,750,Peralta / Azkoien,Peralta / Azkoien,1984
+ES,Navarra,31360,107,Funes,Funes,389,Funes,Funes,1055
+ES,Navarra,31370,104,Falces,Falces,385,Falces,Falces,1211
+ES,Navarra,31380,65,Caparroso,Caparroso,232,Caparroso,Caparroso,1506
+ES,Navarra,31381,65,Caparroso,Caparroso,232,Caparroso,Caparroso,5
+ES,Navarra,31382,164,Mélida,Mélida,644,Mélida,Mélida,906
+ES,Navarra,31383,178,Murillo el Cuende,Murillo el Cuende,674,Rada,Rada,348
+ES,Navarra,31390,191,Olite / Erriberri,Olite / Erriberri,709,Olite / Erriberri,Olite / Erriberri,1724
+ES,Navarra,31390,227,Tafalla,Tafalla,793,Tafalla,Tafalla,1
+ES,Navarra,31391,178,Murillo el Cuende,Murillo el Cuende,673,Murillo el Cuende,Murillo el Cuende,85
+ES,Navarra,31391,178,Murillo el Cuende,Murillo el Cuende,674,Rada,Rada,1
+ES,Navarra,31392,205,Pitillas,Pitillas,755,Pitillas,Pitillas,506
+ES,Navarra,31393,51,Beire,Beire,207,Beire,Beire,351
+ES,Navarra,31394,207,Pueyo / Puiu,Pueyo / Puiu,759,Pueyo / Puiu,Pueyo / Puiu,326
+ES,Navarra,31395,45,Barásoain,Barásoain,151,Barásoain,Barásoain,330
+ES,Navarra,31395,114,Garínoain,Garínoain,412,Garínoain,Garínoain,308
+ES,Navarra,31395,150,Leoz / Leotz,Leoz / Leotz,565,Amatriain,Amatriain,17
+ES,Navarra,31395,150,Leoz / Leotz,Leoz / Leotz,566,Amunarrizqueta,Amunarrizqueta,8
+ES,Navarra,31395,150,Leoz / Leotz,Leoz / Leotz,567,Artariain,Artariain,41
+ES,Navarra,31395,150,Leoz / Leotz,Leoz / Leotz,568,Benegorri,Benegorri,9
+ES,Navarra,31395,150,Leoz / Leotz,Leoz / Leotz,569,Bézquiz,Bézquiz,11
+ES,Navarra,31395,150,Leoz / Leotz,Leoz / Leotz,570,Iratxeta,Iratxeta,52
+ES,Navarra,31395,150,Leoz / Leotz,Leoz / Leotz,571,Iriberri,Iriberri,1
+ES,Navarra,31395,150,Leoz / Leotz,Leoz / Leotz,572,Leoz,Leoz,25
+ES,Navarra,31395,150,Leoz / Leotz,Leoz / Leotz,573,Maquirriain,Maquirriain,33
+ES,Navarra,31395,150,Leoz / Leotz,Leoz / Leotz,574,Olleta,Olleta,60
+ES,Navarra,31395,150,Leoz / Leotz,Leoz / Leotz,576,Sansomain,Sansomain,4
+ES,Navarra,31395,150,Leoz / Leotz,Leoz / Leotz,575,Sánsoain,Sánsoain,24
+ES,Navarra,31395,150,Leoz / Leotz,Leoz / Leotz,577,Uzquita,Uzquita,5
+ES,Navarra,31395,192,Olóriz / Oloritz,Olóriz / Oloritz,715,Eristain,Eristain,6
+ES,Navarra,31395,192,Olóriz / Oloritz,Olóriz / Oloritz,712,Mendívil,Mendívil,43
+ES,Navarra,31395,192,Olóriz / Oloritz,Olóriz / Oloritz,713,Olóriz,Olóriz,2
+ES,Navarra,31395,192,Olóriz / Oloritz,Olóriz / Oloritz,716,Solchaga,Solchaga,44
+ES,Navarra,31395,197,Orísoain,Orísoain,741,Orísoain,Orísoain,88
+ES,Navarra,31396,192,Olóriz / Oloritz,Olóriz / Oloritz,710,Bariáin,Bariáin,20
+ES,Navarra,31396,192,Olóriz / Oloritz,Olóriz / Oloritz,711,Echagüe,Echagüe,36
+ES,Navarra,31396,192,Olóriz / Oloritz,Olóriz / Oloritz,713,Olóriz,Olóriz,62
+ES,Navarra,31396,192,Olóriz / Oloritz,Olóriz / Oloritz,714,Oricin,Oricin,19
+ES,Navarra,31396,238,Unzué / Untzue,Unzué / Untzue,829,Carrascal,Carrascal,12
+ES,Navarra,31396,238,Unzué / Untzue,Unzué / Untzue,830,Unzué / Untzue,Unzué / Untzue,120
+ES,Navarra,31397,228,Tiebas-Muruarte de Reta,Tiebas-Muruarte de Reta,795,Campanas,Campanas,86
+ES,Navarra,31398,56,Biurrun-Olcoz,Biurrun-Olcoz,220,Biurrun,Biurrun,177
+ES,Navarra,31398,56,Biurrun-Olcoz,Biurrun-Olcoz,219,Olcoz,Olcoz,158
+ES,Navarra,31398,228,Tiebas-Muruarte de Reta,Tiebas-Muruarte de Reta,796,Muruarte de Reta,Muruarte de Reta,31
+ES,Navarra,31398,228,Tiebas-Muruarte de Reta,Tiebas-Muruarte de Reta,794,Tiebas,Tiebas,195
+ES,Navarra,31400,216,Sangüesa / Zangoza,Sangüesa / Zangoza,782,Sangüesa / Zangoza,Sangüesa / Zangoza,1181
+ES,Navarra,31409,135,Javier,Javier,510,Torre de Peña,Torre de Peña,5
+ES,Navarra,31409,216,Sangüesa / Zangoza,Sangüesa / Zangoza,780,Gabarderal,Gabarderal,75
+ES,Navarra,31409,216,Sangüesa / Zangoza,Sangüesa / Zangoza,781,Rocaforte,Rocaforte,114
+ES,Navarra,31410,261,Yesa,Yesa,923,Leire,Leire,6
+ES,Navarra,31410,261,Yesa,Yesa,924,Urbanización Lasaitasuna,Urbanización Lasaitasuna,69
+ES,Navarra,31410,261,Yesa,Yesa,926,Yesa,Yesa,395
+ES,Navarra,31411,135,Javier,Javier,509,Javier,Javier,55
+ES,Navarra,31412,59,Burgui / Burgi,Burgui / Burgi,226,Burgui / Burgi,Burgui / Burgi,305
+ES,Navarra,31413,252,Vidángoz / Bidankoze,Vidángoz / Bidankoze,887,Vidángoz / Bidankoze,Vidángoz / Bidankoze,107
+ES,Navarra,31414,113,Garde,Garde,411,Garde,Garde,199
+ES,Navarra,31415,210,Roncal / Erronkari,Roncal / Erronkari,773,Roncal / Erronkari,Roncal / Erronkari,242
+ES,Navarra,31416,245,Urzainqui / Urzainki,Urzainqui / Urzainki,867,Urzainqui / Urzainki,Urzainqui / Urzainki,99
+ES,Navarra,31417,128,Isaba / Izaba,Isaba / Izaba,475,Isaba / Izaba,Isaba / Izaba,475
+ES,Navarra,31418,247,Uztárroz / Uztarroze,Uztárroz / Uztarroze,869,Uztárroz / Uztarroze,Uztárroz / Uztarroze,235
+ES,Navarra,31420,243,Urroz-Villa,Urroz-Villa,865,Urroz-Villa,Urroz-Villa,209
+ES,Navarra,31421,132,Izagaondoa,Izagaondoa,496,Ardanaz de Izagaondoa,Ardanaz de Izagaondoa,46
+ES,Navarra,31421,132,Izagaondoa,Izagaondoa,498,Guerguitiáin,Guerguitiáin,7
+ES,Navarra,31421,132,Izagaondoa,Izagaondoa,499,Idoate,Idoate,22
+ES,Navarra,31421,132,Izagaondoa,Izagaondoa,500,Induráin,Induráin,35
+ES,Navarra,31421,132,Izagaondoa,Izagaondoa,501,Iriso,Iriso,11
+ES,Navarra,31421,132,Izagaondoa,Izagaondoa,502,Lizarraga de Izagaondoa,Lizarraga de Izagaondoa,31
+ES,Navarra,31421,132,Izagaondoa,Izagaondoa,503,Reta,Reta,26
+ES,Navarra,31421,132,Izagaondoa,Izagaondoa,504,Turrillas,Turrillas,28
+ES,Navarra,31421,132,Izagaondoa,Izagaondoa,505,Urbicáin,Urbicáin,11
+ES,Navarra,31421,132,Izagaondoa,Izagaondoa,506,Zuazu,Zuazu,27
+ES,Navarra,31421,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,599,Lérruz / Lerrutz,Lérruz / Lerrutz,1
+ES,Navarra,31422,237,Unciti,Unciti,822,Artaiz,Artaiz,35
+ES,Navarra,31422,237,Unciti,Unciti,823,Cemboráin,Cemboráin,34
+ES,Navarra,31422,237,Unciti,Unciti,824,Muguetajarra,Muguetajarra,5
+ES,Navarra,31422,237,Unciti,Unciti,825,Najurieta,Najurieta,26
+ES,Navarra,31422,237,Unciti,Unciti,826,Unciti,Unciti,73
+ES,Navarra,31422,237,Unciti,Unciti,827,Zabalceta,Zabalceta,18
+ES,Navarra,31422,237,Unciti,Unciti,828,Zoroquiáin,Zoroquiáin,12
+ES,Navarra,31430,19,Aoiz / Agoitz,Aoiz / Agoitz,60,Aoiz / Agoitz,Aoiz / Agoitz,899
+ES,Navarra,31438,28,Arce / Artzi,Arce / Artzi,103,Arce / Artzi,Arce / Artzi,6
+ES,Navarra,31438,28,Arce / Artzi,Arce / Artzi,104,Arrieta,Arrieta,53
+ES,Navarra,31438,28,Arce / Artzi,Arce / Artzi,108,Espoz / Espotz,Espoz / Espotz,5
+ES,Navarra,31438,28,Arce / Artzi,Arce / Artzi,110,Gurpegui / Gurpegi,Gurpegui / Gurpegi,8
+ES,Navarra,31438,28,Arce / Artzi,Arce / Artzi,113,Lusarreta,Lusarreta,13
+ES,Navarra,31438,28,Arce / Artzi,Arce / Artzi,115,Nagore,Nagore,74
+ES,Navarra,31438,28,Arce / Artzi,Arce / Artzi,116,Osa / Otsa,Osa / Otsa,6
+ES,Navarra,31438,28,Arce / Artzi,Arce / Artzi,117,Saragüeta / Saragueta,Saragüeta / Saragueta,36
+ES,Navarra,31438,28,Arce / Artzi,Arce / Artzi,119,Urdíroz / Urdirotz,Urdíroz / Urdirotz,15
+ES,Navarra,31438,28,Arce / Artzi,Arce / Artzi,122,Villanueva de Arce / Hiriberri-Artzibar,Villanueva de Arce / Hiriberri-Artzibar,34
+ES,Navarra,31438,28,Arce / Artzi,Arce / Artzi,123,Zandueta,Zandueta,10
+ES,Navarra,31438,28,Arce / Artzi,Arce / Artzi,961,Zazpe,Zazpe,3
+ES,Navarra,31438,28,Arce / Artzi,Arce / Artzi,120,Úriz / Uritz,Úriz / Uritz,40
+ES,Navarra,31439,28,Arce / Artzi,Arce / Artzi,106,Azparren,Azparren,50
+ES,Navarra,31439,28,Arce / Artzi,Arce / Artzi,107,Equiza / Ekiza,Equiza / Ekiza,6
+ES,Navarra,31439,28,Arce / Artzi,Arce / Artzi,109,Gorraiz de Arce / Gorraitz-Artzibar,Gorraiz de Arce / Gorraitz-Artzibar,10
+ES,Navarra,31439,28,Arce / Artzi,Arce / Artzi,111,Imízcoz / Imizkotz,Imízcoz / Imizkotz,8
+ES,Navarra,31439,28,Arce / Artzi,Arce / Artzi,112,Lacabe / Lakabe,Lacabe / Lakabe,16
+ES,Navarra,31439,28,Arce / Artzi,Arce / Artzi,121,Usoz / Usotz,Usoz / Usotz,8
+ES,Navarra,31439,199,Oroz-Betelu / Orotz-Betelu,Oroz-Betelu / Orotz-Betelu,743,Olaldea,Olaldea,49
+ES,Navarra,31439,199,Oroz-Betelu / Orotz-Betelu,Oroz-Betelu / Orotz-Betelu,744,Oroz-Betelu / Orotz-Betelu,Oroz-Betelu / Orotz-Betelu,125
+ES,Navarra,31440,159,Lumbier,Lumbier,639,Lumbier,Lumbier,697
+ES,Navarra,31448,241,Urraúl Alto,Urraúl Alto,838,Adoáin,Adoáin,20
+ES,Navarra,31448,241,Urraúl Alto,Urraúl Alto,840,Aristu,Aristu,4
+ES,Navarra,31448,241,Urraúl Alto,Urraúl Alto,841,Ayechu,Ayechu,19
+ES,Navarra,31448,241,Urraúl Alto,Urraúl Alto,842,Elcoaz,Elcoaz,13
+ES,Navarra,31448,241,Urraúl Alto,Urraúl Alto,843,Epároz,Epároz,19
+ES,Navarra,31448,241,Urraúl Alto,Urraúl Alto,846,Imirizaldu,Imirizaldu,36
+ES,Navarra,31448,241,Urraúl Alto,Urraúl Alto,847,Irurozqui,Irurozqui,38
+ES,Navarra,31448,241,Urraúl Alto,Urraúl Alto,848,Jacoisti,Jacoisti,4
+ES,Navarra,31448,241,Urraúl Alto,Urraúl Alto,849,Larequi,Larequi,4
+ES,Navarra,31448,241,Urraúl Alto,Urraúl Alto,851,Ongoz,Ongoz,20
+ES,Navarra,31448,241,Urraúl Alto,Urraúl Alto,852,Ozcoidi,Ozcoidi,12
+ES,Navarra,31448,241,Urraúl Alto,Urraúl Alto,853,Santa Fe,Santa Fe,2
+ES,Navarra,31448,241,Urraúl Alto,Urraúl Alto,854,Zabalza,Zabalza,30
+ES,Navarra,31448,242,Urraúl Bajo,Urraúl Bajo,860,Nardués-Andurra,Nardués-Andurra,12
+ES,Navarra,31448,242,Urraúl Bajo,Urraúl Bajo,861,Rípodas,Rípodas,24
+ES,Navarra,31448,242,Urraúl Bajo,Urraúl Bajo,862,San Vicente,San Vicente,26
+ES,Navarra,31448,242,Urraúl Bajo,Urraúl Bajo,863,Sansoáin,Sansoáin,23
+ES,Navarra,31449,242,Urraúl Bajo,Urraúl Bajo,855,Aldunate,Aldunate,21
+ES,Navarra,31449,242,Urraúl Bajo,Urraúl Bajo,859,Nardués-Aldunate,Nardués-Aldunate,20
+ES,Navarra,31449,242,Urraúl Bajo,Urraúl Bajo,864,Tabar,Tabar,73
+ES,Navarra,31450,181,Navascués / Nabaskoze,Navascués / Nabaskoze,678,Aspurz,Aspurz,1
+ES,Navarra,31450,181,Navascués / Nabaskoze,Navascués / Nabaskoze,679,Navascués,Navascués,187
+ES,Navarra,31451,111,Gallués / Galoze,Gallués / Galoze,406,Gallués / Galoze,Gallués / Galoze,23
+ES,Navarra,31451,111,Gallués / Galoze,Gallués / Galoze,407,Iciz / Izize,Iciz / Izize,36
+ES,Navarra,31451,111,Gallués / Galoze,Gallués / Galoze,408,Izal / Itzalle,Izal / Itzalle,51
+ES,Navarra,31451,111,Gallués / Galoze,Gallués / Galoze,409,Uscarrés / Uskartze,Uscarrés / Uskartze,82
+ES,Navarra,31451,181,Navascués / Nabaskoze,Navascués / Nabaskoze,681,Ustés,Ustés,67
+ES,Navarra,31451,198,Oronz / Orontze,Oronz / Orontze,742,Oronz / Orontze,Oronz / Orontze,46
+ES,Navarra,31451,222,Sarriés / Sartze,Sarriés / Sartze,787,Ibilcieta / Ibiltzieta,Ibilcieta / Ibiltzieta,46
+ES,Navarra,31451,222,Sarriés / Sartze,Sarriés / Sartze,788,Sarriés / Sartze,Sarriés / Sartze,37
+ES,Navarra,31452,119,Güesa / Gorza,Güesa / Gorza,427,Güesa / Gorza,Güesa / Gorza,63
+ES,Navarra,31452,119,Güesa / Gorza,Güesa / Gorza,428,Igal / Igari,Igal / Igari,52
+ES,Navarra,31453,95,Esparza de Salazar / Espartza Zaraitzu,Esparza de Salazar / Espartza Zaraitzu,335,Esparza de Salazar / Espartza Zaraitzu,Esparza de Salazar / Espartza Zaraitzu,126
+ES,Navarra,31454,71,Castillonuevo / Gazteluberri,Castillonuevo / Gazteluberri,243,Castillonuevo / Gazteluberri,Castillonuevo / Gazteluberri,54
+ES,Navarra,31454,181,Navascués / Nabaskoze,Navascués / Nabaskoze,678,Aspurz,Aspurz,97
+ES,Navarra,31454,209,Romanzado / Erromantzatua,Romanzado / Erromantzatua,762,Arboniés / Arbontze,Arboniés / Arbontze,53
+ES,Navarra,31454,209,Romanzado / Erromantzatua,Romanzado / Erromantzatua,769,Berroya / Berroia,Berroya / Berroia,4
+ES,Navarra,31454,209,Romanzado / Erromantzatua,Romanzado / Erromantzatua,763,Bigüézal,Bigüézal,70
+ES,Navarra,31454,209,Romanzado / Erromantzatua,Romanzado / Erromantzatua,764,Domeño,Domeño,86
+ES,Navarra,31454,209,Romanzado / Erromantzatua,Romanzado / Erromantzatua,765,Iso / Isu,Iso / Isu,5
+ES,Navarra,31454,209,Romanzado / Erromantzatua,Romanzado / Erromantzatua,770,Murillo Berroya / Murillo Berroia,Murillo Berroya / Murillo Berroia,23
+ES,Navarra,31454,209,Romanzado / Erromantzatua,Romanzado / Erromantzatua,766,Napal,Napal,16
+ES,Navarra,31454,209,Romanzado / Erromantzatua,Romanzado / Erromantzatua,767,Orradre,Orradre,8
+ES,Navarra,31454,209,Romanzado / Erromantzatua,Romanzado / Erromantzatua,768,Usún / Usun,Usún / Usun,30
+ES,Navarra,31460,9,Aibar / Oibar,Aibar / Oibar,15,Aibar / Oibar,Aibar / Oibar,640
+ES,Navarra,31460,146,Leache / Leatxe,Leache / Leatxe,555,Leache / Leatxe,Leache / Leatxe,118
+ES,Navarra,31470,88,Valle de Elorz / Elortzibar,Valle de Elorz / Elortzibar,300,Elorz / Elortz,Elorz / Elortz,160
+ES,Navarra,31470,88,Valle de Elorz / Elortzibar,Valle de Elorz / Elortzibar,301,Ezperun,Ezperun,3
+ES,Navarra,31470,88,Valle de Elorz / Elortzibar,Valle de Elorz / Elortzibar,306,Otano,Otano,22
+ES,Navarra,31470,88,Valle de Elorz / Elortzibar,Valle de Elorz / Elortzibar,308,Yárnoz,Yárnoz,15
+ES,Navarra,31470,88,Valle de Elorz / Elortzibar,Valle de Elorz / Elortzibar,309,Zabalegui,Zabalegui,47
+ES,Navarra,31470,88,Valle de Elorz / Elortzibar,Valle de Elorz / Elortzibar,310,Zulueta,Zulueta,214
+ES,Navarra,31471,172,Monreal / Elo,Monreal / Elo,666,Monreal / Elo,Monreal / Elo,305
+ES,Navarra,31472,124,Ibargoiti,Ibargoiti,458,Salinas de Ibargoiti / Getze Ibargoiti,Salinas de Ibargoiti / Getze Ibargoiti,103
+ES,Navarra,31472,124,Ibargoiti,Ibargoiti,461,Zabalza de Ibargoiti,Zabalza de Ibargoiti,11
+ES,Navarra,31472,237,Unciti,Unciti,821,Alzórriz,Alzórriz,43
+ES,Navarra,31473,124,Ibargoiti,Ibargoiti,453,Abínzano,Abínzano,25
+ES,Navarra,31473,124,Ibargoiti,Ibargoiti,454,Celigüeta,Celigüeta,3
+ES,Navarra,31473,124,Ibargoiti,Ibargoiti,455,Idocin,Idocin,46
+ES,Navarra,31473,124,Ibargoiti,Ibargoiti,456,Izco,Izco,50
+ES,Navarra,31473,124,Ibargoiti,Ibargoiti,457,Lecáun,Lecáun,5
+ES,Navarra,31473,124,Ibargoiti,Ibargoiti,459,Sengáriz,Sengáriz,11
+ES,Navarra,31473,124,Ibargoiti,Ibargoiti,460,Vesolla,Vesolla,2
+ES,Navarra,31480,242,Urraúl Bajo,Urraúl Bajo,857,Artieda,Artieda,64
+ES,Navarra,31480,242,Urraúl Bajo,Urraúl Bajo,858,Grez,Grez,16
+ES,Navarra,31481,28,Arce / Artzi,Arce / Artzi,962,Olozi,Olozi,2
+ES,Navarra,31481,28,Arce / Artzi,Arce / Artzi,118,Uli Alto / Uliberri,Uli Alto / Uliberri,3
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,614,Akotain,Akotain,3
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,615,Aos,Aos,59
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,616,Artajo / Artaxo,Artajo / Artaxo,51
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,617,Ayanz / Aiantz,Ayanz / Aiantz,3
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,618,Ekai de Lónguida / Ekai-Longida,Ekai de Lónguida / Ekai-Longida,76
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,619,Erdozáin / Erdotzain,Erdozáin / Erdotzain,14
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,624,Larrángoz / Larrangotz,Larrángoz / Larrangotz,7
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,625,Liberri,Liberri,2
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,626,Meoz / Meotz,Meoz / Meotz,25
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,627,Mugueta / Mugeta,Mugueta / Mugeta,4
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,628,Murillo de Lónguida / Murelu-Longida,Murillo de Lónguida / Murelu-Longida,36
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,629,Olaberri,Olaberri,8
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,630,Oleta,Oleta,2
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,633,Uli Bajo / Ulibeiti,Uli Bajo / Ulibeiti,9
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,634,Villanueva de Lónguida / Hiriberri-Longida,Villanueva de Lónguida / Hiriberri-Longida,59
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,635,Villaveta / Billabeta,Villaveta / Billabeta,31
+ES,Navarra,31481,158,Lónguida / Longida,Lónguida / Longida,637,Zuasti de Lónguida / Zuasti-Longida,Zuasti de Lónguida / Zuasti-Longida,2
+ES,Navarra,31482,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,601,Lizoain,Lizoain,68
+ES,Navarra,31482,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,599,Lérruz / Lerrutz,Lérruz / Lerrutz,34
+ES,Navarra,31482,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,604,Redín / Erredin,Redín / Erredin,20
+ES,Navarra,31483,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,594,Beortegui / Beortegi,Beortegui / Beortegi,19
+ES,Navarra,31483,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,597,Janáriz / Janaritz,Janáriz / Janaritz,9
+ES,Navarra,31483,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,600,Leyún / Leiun,Leyún / Leiun,8
+ES,Navarra,31483,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,599,Lérruz / Lerrutz,Lérruz / Lerrutz,1
+ES,Navarra,31483,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,603,Oscáriz / Ozkaritz,Oscáriz / Ozkaritz,33
+ES,Navarra,31484,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,601,Lizoain,Lizoain,3
+ES,Navarra,31484,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,606,Urricelqui / Urritzelki,Urricelqui / Urritzelki,23
+ES,Navarra,31484,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,608,Zalba,Zalba,17
+ES,Navarra,31484,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,609,Zaldaiz / Zaldaitz,Zaldaiz / Zaldaitz,5
+ES,Navarra,31484,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,610,Zunzarren / Zuntzarren,Zunzarren / Zuntzarren,26
+ES,Navarra,31485,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,602,Mendióroz / Mendiorotz,Mendióroz / Mendiorotz,36
+ES,Navarra,31485,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,605,Uroz / Urotz,Uroz / Urotz,34
+ES,Navarra,31485,156,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,Lizoain-Arriasgoiti / Lizoainibar-Arriasgoiti,607,Yelz / Iheltz,Yelz / Iheltz,25
+ES,Navarra,31486,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,282,Alzuza,Alzuza,144
+ES,Navarra,31486,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,284,Azpa,Azpa,29
+ES,Navarra,31486,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,286,Echálaz,Echálaz,10
+ES,Navarra,31486,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,288,Egulbati,Egulbati,14
+ES,Navarra,31486,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,287,Egüés,Egüés,418
+ES,Navarra,31486,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,289,Elcano,Elcano,218
+ES,Navarra,31486,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,290,Elía,Elía,26
+ES,Navarra,31486,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,291,Eransus,Eransus,30
+ES,Navarra,31486,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,293,Ibiricu,Ibiricu,40
+ES,Navarra,31486,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,296,Sagaseta,Sagaseta,29
+ES,Navarra,31486,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,298,Ustárroz,Ustárroz,16
+ES,Navarra,31487,155,Liédena,Liédena,592,Liédena,Liédena,283
+ES,Navarra,31490,69,Cáseda,Cáseda,239,Cáseda,Cáseda,673
+ES,Navarra,31491,103,Ezprogui,Ezprogui,384,Moriones,Moriones,24
+ES,Navarra,31491,212,Sada,Sada,775,Sada,Sada,224
+ES,Navarra,31492,103,Ezprogui,Ezprogui,383,Ayesa,Ayesa,79
+ES,Navarra,31493,110,Gallipienzo / Galipentzu,Gallipienzo / Galipentzu,404,Gallipienzo / Galipentzu,Gallipienzo / Galipentzu,199
+ES,Navarra,31493,110,Gallipienzo / Galipentzu,Gallipienzo / Galipentzu,405,Gallipienzo Nuevo,Gallipienzo Nuevo,94
+ES,Navarra,31494,94,Eslava,Eslava,334,Eslava,Eslava,169
+ES,Navarra,31494,151,Lerga,Lerga,578,Lerga,Lerga,183
+ES,Navarra,31495,217,San Martín de Unx,San Martín de Unx,783,San Martín de Unx,San Martín de Unx,468
+ES,Navarra,31496,235,Ujué / Uxue,Ujué / Uxue,805,Ujué / Uxue,Ujué / Uxue,370
+ES,Navarra,31500,232,Tudela,Tudela,802,Tudela,Tudela,5612
+ES,Navarra,31510,108,Fustiñana,Fustiñana,390,Fustiñana,Fustiñana,1365
+ES,Navarra,31511,62,Cabanillas,Cabanillas,229,Cabanillas,Cabanillas,822
+ES,Navarra,31512,106,Fontellas,Fontellas,387,El Bocal,El Bocal,7
+ES,Navarra,31512,106,Fontellas,Fontellas,388,Fontellas,Fontellas,623
+ES,Navarra,31513,32,Arguedas,Arguedas,127,Arguedas,Arguedas,1425
+ES,Navarra,31514,249,Valtierra,Valtierra,875,Valtierra,Valtierra,1310
+ES,Navarra,31515,64,Cadreita,Cadreita,231,Cadreita,Cadreita,1062
+ES,Navarra,31520,68,Cascante,Cascante,238,Cascante,Cascante,1850
+ES,Navarra,31521,176,Murchante,Murchante,671,Murchante,Murchante,2408
+ES,Navarra,31522,173,Monteagudo,Monteagudo,667,Monteagudo,Monteagudo,841
+ES,Navarra,31522,233,Tulebras,Tulebras,803,Tulebras,Tulebras,198
+ES,Navarra,31523,6,Ablitas,Ablitas,11,Ablitas,Ablitas,1873
+ES,Navarra,31523,48,Barillas,Barillas,154,Barillas,Barillas,240
+ES,Navarra,31530,78,Cortes,Cortes,262,Cortes,Cortes,1809
+ES,Navarra,31540,57,Buñuel,Buñuel,223,Buñuel,Buñuel,1347
+ES,Navarra,31550,208,Ribaforada,Ribaforada,760,Ribaforada,Ribaforada,1867
+ES,Navarra,31560,42,Azagra,Azagra,148,Azagra,Azagra,1525
+ES,Navarra,31570,215,San Adrián,San Adrián,779,San Adrián,San Adrián,1943
+ES,Navarra,31579,66,Cárcar,Cárcar,234,Cárcar,Cárcar,832
+ES,Navarra,31580,157,Lodosa,Lodosa,613,Lodosa,Lodosa,1931
+ES,Navarra,31587,165,Mendavia,Mendavia,646,Mendavia,Mendavia,2116
+ES,Navarra,31588,145,Lazagurría,Lazagurría,554,Lazagurría,Lazagurría,252
+ES,Navarra,31589,223,Sartaguda,Sartaguda,789,Sartaguda,Sartaguda,1047
+ES,Navarra,31590,70,Castejón,Castejón,241,Castejón,Castejón,1586
+ES,Navarra,31591,77,Corella,Corella,261,Corella,Corella,2335
+ES,Navarra,31592,72,Cintruénigo,Cintruénigo,244,Cintruénigo,Cintruénigo,3470
+ES,Navarra,31593,105,Fitero,Fitero,386,Fitero,Fitero,1229
+ES,Navarra,31600,60,Burlada / Burlata,Burlada / Burlata,227,Burlada / Burlata,Burlada / Burlata,1053
+ES,Navarra,31600,122,Huarte / Uharte,Huarte / Uharte,448,Huarte / Uharte,Huarte / Uharte,8
+ES,Navarra,31600,201,Pamplona / Iruña,Pamplona / Iruña,747,Pamplona / Iruña,Pamplona / Iruña,2
+ES,Navarra,31610,258,Villava / Atarrabia,Villava / Atarrabia,894,Villava / Atarrabia,Villava / Atarrabia,793
+ES,Navarra,31620,60,Burlada / Burlata,Burlada / Burlata,227,Burlada / Burlata,Burlada / Burlata,11
+ES,Navarra,31620,122,Huarte / Uharte,Huarte / Uharte,448,Huarte / Uharte,Huarte / Uharte,1363
+ES,Navarra,31620,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,292,Gorraiz,Gorraiz,1017
+ES,Navarra,31620,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,295,Olaz,Olaz,312
+ES,Navarra,31620,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,297,Sarriguren,Sarriguren,1
+ES,Navarra,31621,60,Burlada / Burlata,Burlada / Burlata,227,Burlada / Burlata,Burlada / Burlata,4
+ES,Navarra,31621,86,Valle de Egüés / Eguesibar,Valle de Egüés / Eguesibar,297,Sarriguren,Sarriguren,739
+ES,Navarra,31630,98,Esteribar,Esteribar,355,Olloki,Olloki,1
+ES,Navarra,31630,98,Esteribar,Esteribar,356,Osteritz,Osteritz,15
+ES,Navarra,31630,98,Esteribar,Esteribar,364,Zubiri,Zubiri,207
+ES,Navarra,31638,98,Esteribar,Esteribar,344,Eugi,Eugi,137
+ES,Navarra,31639,92,Erro,Erro,326,Zilbeti,Zilbeti,40
+ES,Navarra,31639,98,Esteribar,Esteribar,338,Agorreta,Agorreta,15
+ES,Navarra,31639,98,Esteribar,Esteribar,350,Iragi,Iragi,17
+ES,Navarra,31639,98,Esteribar,Esteribar,354,Leranotz,Leranotz,19
+ES,Navarra,31639,98,Esteribar,Esteribar,357,Saigots,Saigots,27
+ES,Navarra,31639,98,Esteribar,Esteribar,361,Urtasun,Urtasun,21
+ES,Navarra,31639,98,Esteribar,Esteribar,362,Usetxi,Usetxi,10
+ES,Navarra,31640,58,Auritz / Burguete,Auritz / Burguete,225,Auritz / Burguete,Auritz / Burguete,214
+ES,Navarra,31650,211,Orreaga / Roncesvalles,Orreaga / Roncesvalles,774,Orreaga / Roncesvalles,Orreaga / Roncesvalles,20
+ES,Navarra,31660,248,Luzaide / Valcarlos,Luzaide / Valcarlos,971,Aitzurre,Aitzurre,1
+ES,Navarra,31660,248,Luzaide / Valcarlos,Luzaide / Valcarlos,871,Gaindola,Gaindola,15
+ES,Navarra,31660,248,Luzaide / Valcarlos,Luzaide / Valcarlos,872,Gainekoleta,Gainekoleta,24
+ES,Navarra,31660,248,Luzaide / Valcarlos,Luzaide / Valcarlos,874,Luzaide / Valcarlos,Luzaide / Valcarlos,112
+ES,Navarra,31660,248,Luzaide / Valcarlos,Luzaide / Valcarlos,873,Pekotxeta,Pekotxeta,32
+ES,Navarra,31670,195,Orbaizeta,Orbaizeta,738,Orbaizeta,Orbaizeta,159
+ES,Navarra,31670,195,Orbaizeta,Orbaizeta,736,Orbaizetako Ola / Fábrica de Orbaizeta,Orbaizetako Ola / Fábrica de Orbaizeta,15
+ES,Navarra,31671,33,Aria,Aria,128,Aria,Aria,38
+ES,Navarra,31671,34,Aribe,Aribe,129,Aribe,Aribe,80
+ES,Navarra,31671,256,Hiriberri / Villanueva de Aezkoa,Hiriberri / Villanueva de Aezkoa,891,Hiriberri / Villanueva de Aezkoa,Hiriberri / Villanueva de Aezkoa,86
+ES,Navarra,31671,196,Orbara,Orbara,740,Orbara,Orbara,60
+ES,Navarra,31680,185,Ochagavía / Otsagabia,Ochagavía / Otsagabia,688,Ochagavía / Otsagabia,Ochagavía / Otsagabia,286
+ES,Navarra,31689,133,Izalzu / Itzaltzu,Izalzu / Itzaltzu,507,Izalzu / Itzaltzu,Izalzu / Itzaltzu,38
+ES,Navarra,31690,93,Ezcároz / Ezkaroze,Ezcároz / Ezkaroze,333,Ezcároz / Ezkaroze,Ezcároz / Ezkaroze,205
+ES,Navarra,31691,134,Jaurrieta,Jaurrieta,508,Jaurrieta,Jaurrieta,159
+ES,Navarra,31692,3,Abaurregaina / Abaurrea Alta,Abaurregaina / Abaurrea Alta,5,Abaurregaina / Abaurrea Alta,Abaurregaina / Abaurrea Alta,190
+ES,Navarra,31692,4,Abaurrepea / Abaurrea Baja,Abaurrepea / Abaurrea Baja,6,Abaurrepea / Abaurrea Baja,Abaurrepea / Abaurrea Baja,53
+ES,Navarra,31692,112,Garaioa,Garaioa,410,Garaioa,Garaioa,71
+ES,Navarra,31693,115,Garralda,Garralda,413,Garralda,Garralda,158
+ES,Navarra,31694,92,Erro,Erro,320,Aurizberri / Espinal,Aurizberri / Espinal,208
+ES,Navarra,31695,92,Erro,Erro,332,Bizkarreta-Gerendiain,Bizkarreta-Gerendiain,79
+ES,Navarra,31695,92,Erro,Erro,329,Mezkiritz,Mezkiritz,75
+ES,Navarra,31696,92,Erro,Erro,321,Lintzoain,Lintzoain,49
+ES,Navarra,31697,92,Erro,Erro,317,Aintzioa,Aintzioa,34
+ES,Navarra,31697,92,Erro,Erro,324,Ardaitz,Ardaitz,38
+ES,Navarra,31697,92,Erro,Erro,318,Erro,Erro,114
+ES,Navarra,31697,92,Erro,Erro,319,Esnotz,Esnotz,40
+ES,Navarra,31697,92,Erro,Erro,322,Loizu,Loizu,16
+ES,Navarra,31697,92,Erro,Erro,323,Orondritz,Orondritz,67
+ES,Navarra,31697,92,Erro,Erro,330,Ureta,Ureta,3
+ES,Navarra,31697,92,Erro,Erro,325,Urniza,Urniza,1
+ES,Navarra,31698,98,Esteribar,Esteribar,340,Akerreta,Akerreta,8
+ES,Navarra,31698,98,Esteribar,Esteribar,342,Errea,Errea,22
+ES,Navarra,31698,98,Esteribar,Esteribar,343,Ezkirotz,Ezkirotz,8
+ES,Navarra,31698,98,Esteribar,Esteribar,346,Idoi,Idoi,10
+ES,Navarra,31698,98,Esteribar,Esteribar,347,Ilarratz,Ilarratz,10
+ES,Navarra,31698,98,Esteribar,Esteribar,349,Inbuluzketa,Inbuluzketa,32
+ES,Navarra,31698,98,Esteribar,Esteribar,352,Irure,Irure,12
+ES,Navarra,31698,98,Esteribar,Esteribar,353,Larrasoaña,Larrasoaña,121
+ES,Navarra,31698,98,Esteribar,Esteribar,358,Sarasibar,Sarasibar,24
+ES,Navarra,31698,98,Esteribar,Esteribar,359,Setoain,Setoain,14
+ES,Navarra,31698,98,Esteribar,Esteribar,360,Urdaitz / Urdániz,Urdaitz / Urdániz,79
+ES,Navarra,31699,98,Esteribar,Esteribar,339,Antxoritz,Antxoritz,20
+ES,Navarra,31699,98,Esteribar,Esteribar,341,Arleta,Arleta,1
+ES,Navarra,31699,98,Esteribar,Esteribar,345,Gendulain,Gendulain,7
+ES,Navarra,31699,98,Esteribar,Esteribar,348,Ilurdotz,Ilurdotz,48
+ES,Navarra,31699,98,Esteribar,Esteribar,351,Irotz,Irotz,19
+ES,Navarra,31699,98,Esteribar,Esteribar,355,Olloki,Olloki,355
+ES,Navarra,31699,98,Esteribar,Esteribar,363,Zabaldika,Zabaldika,21
+ES,Navarra,31699,98,Esteribar,Esteribar,365,Zuriain,Zuriain,60
+ES,Navarra,31699,122,Huarte / Uharte,Huarte / Uharte,448,Huarte / Uharte,Huarte / Uharte,2
+ES,Navarra,31700,50,Baztan,Baztan,172,Antzanborda,Antzanborda,28
+ES,Navarra,31700,50,Baztan,Baztan,174,Arizkun,Arizkun,3
+ES,Navarra,31700,50,Baztan,Baztan,180,Beartzun,Beartzun,54
+ES,Navarra,31700,50,Baztan,Baztan,181,Berro,Berro,38
+ES,Navarra,31700,50,Baztan,Baztan,188,Elbete,Elbete,117
+ES,Navarra,31700,50,Baztan,Baztan,187,Elizondo,Elizondo,580
+ES,Navarra,31700,50,Baztan,Baztan,185,Etxaide,Etxaide,34
+ES,Navarra,31700,50,Baztan,Baztan,190,Gartzain,Gartzain,1
+ES,Navarra,31700,50,Baztan,Baztan,195,Lekaroz,Lekaroz,2
+ES,Navarra,31700,50,Baztan,Baztan,202,Pertalats,Pertalats,5
+ES,Navarra,31710,264,Zugarramurdi,Zugarramurdi,936,Azkar,Azkar,3
+ES,Navarra,31710,264,Zugarramurdi,Zugarramurdi,937,Etxartea,Etxartea,5
+ES,Navarra,31710,264,Zugarramurdi,Zugarramurdi,938,Madaria,Madaria,15
+ES,Navarra,31710,264,Zugarramurdi,Zugarramurdi,939,Olazur,Olazur,9
+ES,Navarra,31710,264,Zugarramurdi,Zugarramurdi,940,Zugarramurdi,Zugarramurdi,96
+ES,Navarra,31711,239,Urdazubi / Urdax,Urdazubi / Urdax,831,Alkerdi,Alkerdi,51
+ES,Navarra,31711,239,Urdazubi / Urdax,Urdazubi / Urdax,833,Landibar,Landibar,44
+ES,Navarra,31711,239,Urdazubi / Urdax,Urdazubi / Urdax,834,Leorlaz,Leorlaz,32
+ES,Navarra,31711,239,Urdazubi / Urdax,Urdazubi / Urdax,835,Telleria,Telleria,14
+ES,Navarra,31711,239,Urdazubi / Urdax,Urdazubi / Urdax,836,Urdazubi / Urdax,Urdazubi / Urdax,96
+ES,Navarra,31712,239,Urdazubi / Urdax,Urdazubi / Urdax,832,Dantxarinea,Dantxarinea,33
+ES,Navarra,31712,239,Urdazubi / Urdax,Urdazubi / Urdax,836,Urdazubi / Urdax,Urdazubi / Urdax,1
+ES,Navarra,31713,50,Baztan,Baztan,168,Aintzialde,Aintzialde,32
+ES,Navarra,31713,50,Baztan,Baztan,173,Apaioa,Apaioa,3
+ES,Navarra,31713,50,Baztan,Baztan,174,Arizkun,Arizkun,192
+ES,Navarra,31713,50,Baztan,Baztan,178,Arribiltoa,Arribiltoa,1
+ES,Navarra,31713,50,Baztan,Baztan,179,Azpilkueta,Azpilkueta,5
+ES,Navarra,31713,50,Baztan,Baztan,183,Bozate,Bozate,88
+ES,Navarra,31713,50,Baztan,Baztan,188,Elbete,Elbete,10
+ES,Navarra,31713,50,Baztan,Baztan,187,Elizondo,Elizondo,10
+ES,Navarra,31713,50,Baztan,Baztan,189,Erratzu,Erratzu,2
+ES,Navarra,31713,50,Baztan,Baztan,195,Lekaroz,Lekaroz,5
+ES,Navarra,31713,50,Baztan,Baztan,200,Ordoki,Ordoki,28
+ES,Navarra,31713,50,Baztan,Baztan,202,Pertalats,Pertalats,22
+ES,Navarra,31714,50,Baztan,Baztan,197,Amaiur / Maya,Amaiur / Maya,40
+ES,Navarra,31714,50,Baztan,Baztan,174,Arizkun,Arizkun,104
+ES,Navarra,31714,50,Baztan,Baztan,183,Bozate,Bozate,1
+ES,Navarra,31714,50,Baztan,Baztan,187,Elizondo,Elizondo,1
+ES,Navarra,31714,50,Baztan,Baztan,189,Erratzu,Erratzu,315
+ES,Navarra,31714,50,Baztan,Baztan,191,Gorostapalo,Gorostapalo,34
+ES,Navarra,31714,50,Baztan,Baztan,193,Iñarbil,Iñarbil,25
+ES,Navarra,31715,50,Baztan,Baztan,197,Amaiur / Maya,Amaiur / Maya,157
+ES,Navarra,31715,50,Baztan,Baztan,173,Apaioa,Apaioa,9
+ES,Navarra,31715,50,Baztan,Baztan,174,Arizkun,Arizkun,46
+ES,Navarra,31715,50,Baztan,Baztan,177,Arraioz,Arraioz,9
+ES,Navarra,31715,50,Baztan,Baztan,178,Arribiltoa,Arribiltoa,23
+ES,Navarra,31715,50,Baztan,Baztan,179,Azpilkueta,Azpilkueta,207
+ES,Navarra,31715,50,Baztan,Baztan,183,Bozate,Bozate,1
+ES,Navarra,31715,50,Baztan,Baztan,187,Elizondo,Elizondo,15
+ES,Navarra,31715,50,Baztan,Baztan,189,Erratzu,Erratzu,3
+ES,Navarra,31715,50,Baztan,Baztan,195,Lekaroz,Lekaroz,21
+ES,Navarra,31715,50,Baztan,Baztan,200,Ordoki,Ordoki,2
+ES,Navarra,31715,50,Baztan,Baztan,203,Urrasun,Urrasun,13
+ES,Navarra,31715,50,Baztan,Baztan,205,Zuaztoi,Zuaztoi,25
+ES,Navarra,31720,50,Baztan,Baztan,171,Aniz,Aniz,2
+ES,Navarra,31720,50,Baztan,Baztan,182,Berroeta,Berroeta,4
+ES,Navarra,31720,50,Baztan,Baztan,198,Mugairi,Mugairi,64
+ES,Navarra,31720,50,Baztan,Baztan,201,Oronoz,Oronoz,91
+ES,Navarra,31720,50,Baztan,Baztan,184,Ziga,Ziga,4
+ES,Navarra,31720,50,Baztan,Baztan,204,Zozaia,Zozaia,20
+ES,Navarra,31720,54,Bertizarana,Bertizarana,210,Bertiz,Bertiz,9
+ES,Navarra,31720,54,Bertizarana,Bertizarana,216,Oieregi,Oieregi,41
+ES,Navarra,31730,50,Baztan,Baztan,169,Aitzano,Aitzano,19
+ES,Navarra,31730,50,Baztan,Baztan,175,Ariztegi,Ariztegi,35
+ES,Navarra,31730,50,Baztan,Baztan,177,Arraioz,Arraioz,1
+ES,Navarra,31730,50,Baztan,Baztan,180,Beartzun,Beartzun,1
+ES,Navarra,31730,50,Baztan,Baztan,181,Berro,Berro,2
+ES,Navarra,31730,50,Baztan,Baztan,187,Elizondo,Elizondo,1
+ES,Navarra,31730,50,Baztan,Baztan,185,Etxaide,Etxaide,2
+ES,Navarra,31730,50,Baztan,Baztan,186,Etxerri,Etxerri,3
+ES,Navarra,31730,50,Baztan,Baztan,190,Gartzain,Gartzain,22
+ES,Navarra,31730,50,Baztan,Baztan,194,Irurita,Irurita,224
+ES,Navarra,31730,50,Baztan,Baztan,199,Oharriz,Oharriz,2
+ES,Navarra,31730,50,Baztan,Baztan,184,Ziga,Ziga,5
+ES,Navarra,31740,221,Doneztebe / Santesteban,Doneztebe / Santesteban,786,Doneztebe / Santesteban,Doneztebe / Santesteban,418
+ES,Navarra,31744,87,Elgorriaga,Elgorriaga,299,Elgorriaga,Elgorriaga,83
+ES,Navarra,31745,129,Ituren,Ituren,957,Ameztia,Ameztia,27
+ES,Navarra,31745,129,Ituren,Ituren,476,Aurtitz,Aurtitz,82
+ES,Navarra,31745,129,Ituren,Ituren,477,Ituren,Ituren,158
+ES,Navarra,31745,129,Ituren,Ituren,478,Latsaga,Latsaga,33
+ES,Navarra,31746,263,Zubieta,Zubieta,930,Ameztia,Ameztia,76
+ES,Navarra,31746,263,Zubieta,Zubieta,931,Aurkidi,Aurkidi,36
+ES,Navarra,31746,263,Zubieta,Zubieta,932,Azkota,Azkota,11
+ES,Navarra,31746,263,Zubieta,Zubieta,933,Mendrasa,Mendrasa,56
+ES,Navarra,31746,263,Zubieta,Zubieta,934,Sarekoa,Sarekoa,55
+ES,Navarra,31746,263,Zubieta,Zubieta,935,Zubieta,Zubieta,128
+ES,Navarra,31747,213,Saldias,Saldias,776,Saldias,Saldias,131
+ES,Navarra,31747,213,Saldias,Saldias,777,Urrutiña,Urrutiña,41
+ES,Navarra,31748,90,Eratsun,Eratsun,312,Eratsun,Eratsun,133
+ES,Navarra,31748,90,Eratsun,Eratsun,313,Urrutiña,Urrutiña,12
+ES,Navarra,31749,102,Ezkurra,Ezkurra,382,Ezkurra,Ezkurra,138
+ES,Navarra,31750,81,Donamaria,Donamaria,267,Donamaria,Donamaria,205
+ES,Navarra,31750,81,Donamaria,Donamaria,268,Gaztelu,Gaztelu,61
+ES,Navarra,31751,187,Oiz,Oiz,699,Oiz,Oiz,78
+ES,Navarra,31752,244,Urroz,Urroz,866,Urroz,Urroz,90
+ES,Navarra,31753,137,Beintza-Labaien,Beintza-Labaien,524,Beintza-Labaien,Beintza-Labaien,174
+ES,Navarra,31754,24,Arano,Arano,82,Arano,Arano,111
+ES,Navarra,31754,117,Goizueta,Goizueta,415,Aitasemegi,Aitasemegi,86
+ES,Navarra,31754,117,Goizueta,Goizueta,416,Alkainzuriain,Alkainzuriain,26
+ES,Navarra,31754,117,Goizueta,Goizueta,417,Alkasoaldea,Alkasoaldea,61
+ES,Navarra,31754,117,Goizueta,Goizueta,418,Artikutza,Artikutza,12
+ES,Navarra,31754,117,Goizueta,Goizueta,419,Berazkun,Berazkun,67
+ES,Navarra,31754,117,Goizueta,Goizueta,420,Goizueta,Goizueta,180
+ES,Navarra,31754,117,Goizueta,Goizueta,421,Tartazu,Tartazu,17
+ES,Navarra,31760,82,Etxalar,Etxalar,270,Etxalar,Etxalar,286
+ES,Navarra,31760,82,Etxalar,Etxalar,271,Gorosurreta,Gorosurreta,20
+ES,Navarra,31760,82,Etxalar,Etxalar,272,Lakain-Apezborro,Lakain-Apezborro,34
+ES,Navarra,31760,82,Etxalar,Etxalar,273,Larrapil-Sarriku,Larrapil-Sarriku,43
+ES,Navarra,31760,82,Etxalar,Etxalar,274,Lurriztiederra,Lurriztiederra,28
+ES,Navarra,31760,82,Etxalar,Etxalar,275,Orizki,Orizki,47
+ES,Navarra,31760,82,Etxalar,Etxalar,276,Urritzokieta,Urritzokieta,43
+ES,Navarra,31770,153,Lesaka,Lesaka,580,Alkaiaga,Alkaiaga,165
+ES,Navarra,31770,153,Lesaka,Lesaka,946,Auzoberri,Auzoberri,14
+ES,Navarra,31770,153,Lesaka,Lesaka,581,Biurrana,Biurrana,33
+ES,Navarra,31770,153,Lesaka,Lesaka,583,Endara,Endara,14
+ES,Navarra,31770,153,Lesaka,Lesaka,584,Endarlatsa,Endarlatsa,3
+ES,Navarra,31770,153,Lesaka,Lesaka,585,Frain,Frain,61
+ES,Navarra,31770,153,Lesaka,Lesaka,586,Izotzaldea,Izotzaldea,23
+ES,Navarra,31770,153,Lesaka,Lesaka,582,Katazpegi,Katazpegi,23
+ES,Navarra,31770,153,Lesaka,Lesaka,587,Lesaka,Lesaka,439
+ES,Navarra,31770,153,Lesaka,Lesaka,588,Nabaz,Nabaz,56
+ES,Navarra,31770,153,Lesaka,Lesaka,947,Otsango auzoa,Otsango auzoa,28
+ES,Navarra,31770,153,Lesaka,Lesaka,589,Zala,Zala,21
+ES,Navarra,31770,153,Lesaka,Lesaka,590,Zalain Zoko,Zalain Zoko,7
+ES,Navarra,31780,250,Bera,Bera,883,Bera,Bera,611
+ES,Navarra,31780,250,Bera,Bera,878,Dornaku,Dornaku,13
+ES,Navarra,31780,250,Bera,Bera,879,Eltzaurdia,Eltzaurdia,84
+ES,Navarra,31780,250,Bera,Bera,880,Garaitarreta,Garaitarreta,50
+ES,Navarra,31780,250,Bera,Bera,876,Kaule,Kaule,38
+ES,Navarra,31780,250,Bera,Bera,881,Suspela,Suspela,37
+ES,Navarra,31780,250,Bera,Bera,882,Suspelttiki,Suspelttiki,59
+ES,Navarra,31780,250,Bera,Bera,884,Zalain,Zalain,102
+ES,Navarra,31780,250,Bera,Bera,877,Zia,Zia,60
+ES,Navarra,31789,153,Lesaka,Lesaka,584,Endarlatsa,Endarlatsa,3
+ES,Navarra,31789,153,Lesaka,Lesaka,590,Zalain Zoko,Zalain Zoko,20
+ES,Navarra,31790,22,Arantza,Arantza,69,Aientsa,Aientsa,30
+ES,Navarra,31790,22,Arantza,Arantza,68,Arantza,Arantza,231
+ES,Navarra,31790,22,Arantza,Arantza,70,Azkilarrea,Azkilarrea,41
+ES,Navarra,31790,22,Arantza,Arantza,71,Bordalarrea,Bordalarrea,31
+ES,Navarra,31790,22,Arantza,Arantza,72,Eguzkialdea,Eguzkialdea,64
+ES,Navarra,31790,259,Igantzi,Igantzi,895,Berrizaun auzoa,Berrizaun auzoa,50
+ES,Navarra,31790,259,Igantzi,Igantzi,896,Frain auzoa,Frain auzoa,29
+ES,Navarra,31790,259,Igantzi,Igantzi,900,Igantzi,Igantzi,145
+ES,Navarra,31790,259,Igantzi,Igantzi,897,Irisarri auzoa,Irisarri auzoa,14
+ES,Navarra,31790,259,Igantzi,Igantzi,898,Piedadeko auzoa,Piedadeko auzoa,40
+ES,Navarra,31790,259,Igantzi,Igantzi,953,Sarrola auzoa,Sarrola auzoa,11
+ES,Navarra,31790,259,Igantzi,Igantzi,899,Unanua auzoa,Unanua auzoa,20
+ES,Navarra,31791,226,Sunbilla,Sunbilla,970,Aritzeder auzoa,Aritzeder auzoa,14
+ES,Navarra,31791,226,Sunbilla,Sunbilla,965,Askin auzoa,Askin auzoa,11
+ES,Navarra,31791,226,Sunbilla,Sunbilla,964,Añerdi auzoa,Añerdi auzoa,23
+ES,Navarra,31791,226,Sunbilla,Sunbilla,966,Bidasoa ekialde auzoa,Bidasoa ekialde auzoa,17
+ES,Navarra,31791,226,Sunbilla,Sunbilla,967,Bidasoa mendebalde auzoa,Bidasoa mendebalde auzoa,28
+ES,Navarra,31791,226,Sunbilla,Sunbilla,968,Meaka auzoa,Meaka auzoa,23
+ES,Navarra,31791,226,Sunbilla,Sunbilla,969,Mendaur auzoa,Mendaur auzoa,11
+ES,Navarra,31791,226,Sunbilla,Sunbilla,792,Sunbilla,Sunbilla,238
+ES,Navarra,31792,54,Bertizarana,Bertizarana,212,Legasa,Legasa,90
+ES,Navarra,31792,54,Bertizarana,Bertizarana,211,Zeberi,Zeberi,4
+ES,Navarra,31793,54,Bertizarana,Bertizarana,210,Bertiz,Bertiz,1
+ES,Navarra,31793,54,Bertizarana,Bertizarana,214,Narbarte,Narbarte,109
+ES,Navarra,31794,50,Baztan,Baztan,177,Arraioz,Arraioz,140
+ES,Navarra,31794,50,Baztan,Baztan,187,Elizondo,Elizondo,4
+ES,Navarra,31794,50,Baztan,Baztan,194,Irurita,Irurita,1
+ES,Navarra,31794,50,Baztan,Baztan,195,Lekaroz,Lekaroz,17
+ES,Navarra,31794,50,Baztan,Baztan,196,Mardea,Mardea,44
+ES,Navarra,31794,50,Baztan,Baztan,199,Oharriz,Oharriz,16
+ES,Navarra,31794,50,Baztan,Baztan,192,Uharte,Uharte,26
+ES,Navarra,31794,50,Baztan,Baztan,184,Ziga,Ziga,4
+ES,Navarra,31795,50,Baztan,Baztan,177,Arraioz,Arraioz,7
+ES,Navarra,31795,50,Baztan,Baztan,195,Lekaroz,Lekaroz,80
+ES,Navarra,31795,50,Baztan,Baztan,192,Uharte,Uharte,2
+ES,Navarra,31796,50,Baztan,Baztan,170,Almandoz,Almandoz,120
+ES,Navarra,31796,50,Baztan,Baztan,171,Aniz,Aniz,52
+ES,Navarra,31796,50,Baztan,Baztan,182,Berroeta,Berroeta,89
+ES,Navarra,31796,50,Baztan,Baztan,184,Ziga,Ziga,90
+ES,Navarra,31796,50,Baztan,Baztan,206,Zigaurre,Zigaurre,25
+ES,Navarra,31797,236,Ultzama,Ultzama,806,Alkotz,Alkotz,117
+ES,Navarra,31797,236,Ultzama,Ultzama,807,Arraitz-Orkin,Arraitz-Orkin,110
+ES,Navarra,31797,236,Ultzama,Ultzama,808,Auza,Auza,102
+ES,Navarra,31797,236,Ultzama,Ultzama,811,Eltzaburu,Eltzaburu,113
+ES,Navarra,31797,236,Ultzama,Ultzama,814,Ilarregi,Ilarregi,57
+ES,Navarra,31797,236,Ultzama,Ultzama,815,Iraizotz,Iraizotz,164
+ES,Navarra,31797,236,Ultzama,Ultzama,817,Larraintzar,Larraintzar,102
+ES,Navarra,31797,236,Ultzama,Ultzama,819,Lozen,Lozen,5
+ES,Navarra,31797,236,Ultzama,Ultzama,816,Suarbe,Suarbe,38
+ES,Navarra,31798,17,Anue,Anue,51,Aritzu,Aritzu,46
+ES,Navarra,31798,17,Anue,Anue,52,Burutain,Burutain,58
+ES,Navarra,31798,17,Anue,Anue,54,Egozkue,Egozkue,36
+ES,Navarra,31798,17,Anue,Anue,55,Etsain,Etsain,46
+ES,Navarra,31798,17,Anue,Anue,56,Etulain,Etulain,38
+ES,Navarra,31798,17,Anue,Anue,53,Etxaide,Etxaide,1
+ES,Navarra,31798,17,Anue,Anue,57,Leazkue,Leazkue,23
+ES,Navarra,31798,17,Anue,Anue,58,Olague,Olague,136
+ES,Navarra,31798,140,Lantz,Lantz,531,Lantz,Lantz,100
+ES,Navarra,31799,101,Ezcabarte,Ezcabarte,370,Anoz,Anoz,10
+ES,Navarra,31799,186,Odieta,Odieta,691,Anocíbar / Anotzibar,Anocíbar / Anotzibar,38
+ES,Navarra,31799,186,Odieta,Odieta,692,Ciáurriz / Ziaurritz,Ciáurriz / Ziaurritz,42
+ES,Navarra,31799,186,Odieta,Odieta,695,Guenduláin / Gendulain,Guenduláin / Gendulain,14
+ES,Navarra,31799,186,Odieta,Odieta,696,Latasa,Latasa,23
+ES,Navarra,31799,186,Odieta,Odieta,697,Ostiz / Ostitz,Ostiz / Ostitz,72
+ES,Navarra,31799,186,Odieta,Odieta,698,Ripa / Erripa,Ripa / Erripa,32
+ES,Navarra,31799,188,Oláibar,Oláibar,700,Beraiz,Beraiz,6
+ES,Navarra,31799,188,Oláibar,Oláibar,701,Endériz,Endériz,83
+ES,Navarra,31799,188,Oláibar,Oláibar,702,Olaiz,Olaiz,17
+ES,Navarra,31799,188,Oláibar,Oláibar,703,Olave / Olabe,Olave / Olabe,33
+ES,Navarra,31799,188,Oláibar,Oláibar,704,Osacáin,Osacáin,37
+ES,Navarra,31799,188,Oláibar,Oláibar,705,Osavide,Osavide,2
+ES,Navarra,31799,188,Oláibar,Oláibar,706,Zandio,Zandio,11
+ES,Navarra,31799,236,Ultzama,Ultzama,808,Auza,Auza,1
+ES,Navarra,31799,236,Ultzama,Ultzama,810,Eltso,Eltso,33
+ES,Navarra,31799,236,Ultzama,Ultzama,813,Gerendiain,Gerendiain,65
+ES,Navarra,31799,236,Ultzama,Ultzama,812,Gorrontz-Olano,Gorrontz-Olano,28
+ES,Navarra,31799,236,Ultzama,Ultzama,818,Lizaso,Lizaso,105
+ES,Navarra,31799,236,Ultzama,Ultzama,820,Urritzola-Galain,Urritzola-Galain,61
+ES,Navarra,31799,236,Ultzama,Ultzama,809,Zenotz,Zenotz,29
+ES,Navarra,31800,10,Altsasu / Alsasua,Altsasu / Alsasua,16,Altsasu / Alsasua,Altsasu / Alsasua,1466
+ES,Navarra,31809,189,Olazti / Olazagutía,Olazti / Olazagutía,707,Olazti / Olazagutía,Olazti / Olazagutía,509
+ES,Navarra,31809,73,Ziordia,Ziordia,245,Ziordia,Ziordia,310
+ES,Navarra,31810,44,Bakaiku,Bakaiku,150,Bakaiku,Bakaiku,176
+ES,Navarra,31810,130,Iturmendi,Iturmendi,479,Iturmendi,Iturmendi,263
+ES,Navarra,31810,240,Urdiain,Urdiain,837,Urdiain,Urdiain,401
+ES,Navarra,31820,84,Etxarri Aranatz,Etxarri Aranatz,278,Etxarri Aranatz,Etxarri Aranatz,873
+ES,Navarra,31820,84,Etxarri Aranatz,Etxarri Aranatz,279,Lizarragabengoa,Lizarragabengoa,25
+ES,Navarra,31829,91,Ergoiena,Ergoiena,315,Dorrao / Torrano,Dorrao / Torrano,106
+ES,Navarra,31829,91,Ergoiena,Ergoiena,314,Lizarraga,Lizarraga,138
+ES,Navarra,31829,91,Ergoiena,Ergoiena,316,Unanu,Unanu,97
+ES,Navarra,31830,138,Lakuntza,Lakuntza,525,Lakuntza,Lakuntza,509
+ES,Navarra,31839,27,Arbizu,Arbizu,102,Arbizu,Arbizu,542
+ES,Navarra,31840,37,Arruazu,Arruazu,132,Arruazu,Arruazu,98
+ES,Navarra,31840,123,Uharte Arakil,Uharte Arakil,451,San Migel,San Migel,1
+ES,Navarra,31840,123,Uharte Arakil,Uharte Arakil,450,Uharte Arakil,Uharte Arakil,374
+ES,Navarra,31849,25,Arakil,Arakil,94,Murgindueta,Murgindueta,2
+ES,Navarra,31849,127,Irañeta,Irañeta,474,Irañeta,Irañeta,102
+ES,Navarra,31850,25,Arakil,Arakil,98,Hiriberri Arakil,Hiriberri Arakil,142
+ES,Navarra,31850,25,Arakil,Arakil,99,Ihabar,Ihabar,102
+ES,Navarra,31850,25,Arakil,Arakil,96,Satrustegi,Satrustegi,44
+ES,Navarra,31860,904,Irurtzun,Irurtzun,92,Irurtzun,Irurtzun,471
+ES,Navarra,31866,49,Basaburua,Basaburua,155,Aizarotz,Aizarotz,43
+ES,Navarra,31866,49,Basaburua,Basaburua,156,Arrarats,Arrarats,41
+ES,Navarra,31866,49,Basaburua,Basaburua,157,Beruete,Beruete,102
+ES,Navarra,31866,49,Basaburua,Basaburua,165,Erbiti,Erbiti,24
+ES,Navarra,31866,49,Basaburua,Basaburua,158,Gartzaron,Gartzaron,39
+ES,Navarra,31866,49,Basaburua,Basaburua,160,Igoa,Igoa,51
+ES,Navarra,31866,49,Basaburua,Basaburua,161,Jauntsarats,Jauntsarats,28
+ES,Navarra,31866,49,Basaburua,Basaburua,166,Ola,Ola,13
+ES,Navarra,31866,49,Basaburua,Basaburua,167,Orokieta,Orokieta,25
+ES,Navarra,31867,25,Arakil,Arakil,86,Aizkorbe,Aizkorbe,15
+ES,Navarra,31867,40,Atetz,Atetz,135,Aroztegi / Aróstegui,Aroztegi / Aróstegui,41
+ES,Navarra,31867,40,Atetz,Atetz,138,Beratsain / Berasáin,Beratsain / Berasáin,28
+ES,Navarra,31867,40,Atetz,Atetz,140,Beuntza / Beunza,Beuntza / Beunza,41
+ES,Navarra,31867,40,Atetz,Atetz,141,Beuntza-Larrea / Beunza-Larrea,Beuntza-Larrea / Beunza-Larrea,5
+ES,Navarra,31867,40,Atetz,Atetz,144,Egillor / Eguíllor,Egillor / Eguíllor,6
+ES,Navarra,31867,40,Atetz,Atetz,145,Eritzegoiti / Erice,Eritzegoiti / Erice,19
+ES,Navarra,31867,40,Atetz,Atetz,139,Hiriberri / Iriberri,Hiriberri / Iriberri,3
+ES,Navarra,31867,40,Atetz,Atetz,137,Labaso,Labaso,2
+ES,Navarra,31867,40,Atetz,Atetz,136,Ziganda / Ciganda,Ziganda / Ciganda,15
+ES,Navarra,31867,126,Imotz,Imotz,470,Muskitz,Muskitz,40
+ES,Navarra,31867,131,Iza / Itza,Iza / Itza,480,Aguinaga de Iza,Aguinaga de Iza,14
+ES,Navarra,31867,131,Iza / Itza,Iza / Itza,487,Gulina,Gulina,30
+ES,Navarra,31867,131,Iza / Itza,Iza / Itza,485,Zia,Zia,22
+ES,Navarra,31867,186,Odieta,Odieta,693,Gascue / Gaskue,Gascue / Gaskue,26
+ES,Navarra,31867,186,Odieta,Odieta,694,Guelbenzu / Gelbentzu,Guelbenzu / Gelbentzu,26
+ES,Navarra,31867,186,Odieta,Odieta,697,Ostiz / Ostitz,Ostiz / Ostitz,1
+ES,Navarra,31868,25,Arakil,Arakil,86,Aizkorbe,Aizkorbe,2
+ES,Navarra,31868,25,Arakil,Arakil,90,Egiarreta,Egiarreta,55
+ES,Navarra,31868,25,Arakil,Arakil,87,Ekai,Ekai,37
+ES,Navarra,31868,25,Arakil,Arakil,91,Errotz,Errotz,60
+ES,Navarra,31868,25,Arakil,Arakil,88,Etxarren,Etxarren,67
+ES,Navarra,31868,25,Arakil,Arakil,89,Etxeberri,Etxeberri,33
+ES,Navarra,31868,25,Arakil,Arakil,99,Ihabar,Ihabar,1
+ES,Navarra,31868,25,Arakil,Arakil,93,Izurdiaga,Izurdiaga,99
+ES,Navarra,31868,25,Arakil,Arakil,97,Urritzola,Urritzola,28
+ES,Navarra,31868,25,Arakil,Arakil,100,Zuhatzu,Zuhatzu,28
+ES,Navarra,31868,131,Iza / Itza,Iza / Itza,484,Atondo,Atondo,42
+ES,Navarra,31869,49,Basaburua,Basaburua,163,Beramendi,Beramendi,29
+ES,Navarra,31869,49,Basaburua,Basaburua,162,Ihaben,Ihaben,42
+ES,Navarra,31869,49,Basaburua,Basaburua,159,Itsaso,Itsaso,39
+ES,Navarra,31869,49,Basaburua,Basaburua,164,Udabe,Udabe,29
+ES,Navarra,31869,126,Imotz,Imotz,467,Eraso,Eraso,36
+ES,Navarra,31869,126,Imotz,Imotz,466,Etxaleku,Etxaleku,86
+ES,Navarra,31869,126,Imotz,Imotz,468,Goldaratz,Goldaratz,60
+ES,Navarra,31869,126,Imotz,Imotz,469,Latasa,Latasa,56
+ES,Navarra,31869,126,Imotz,Imotz,471,Oskotz,Oskotz,74
+ES,Navarra,31869,126,Imotz,Imotz,472,Urritza,Urritza,38
+ES,Navarra,31869,126,Imotz,Imotz,473,Zarrantz,Zarrantz,21
+ES,Navarra,31870,908,Lekunberri,Lekunberri,546,Lekunberri,Lekunberri,695
+ES,Navarra,31876,31,Areso,Areso,126,Areso,Areso,179
+ES,Navarra,31877,144,Larraun,Larraun,536,Albiasu,Albiasu,19
+ES,Navarra,31877,144,Larraun,Larraun,543,Gorriti,Gorriti,41
+ES,Navarra,31877,144,Larraun,Larraun,544,Uitzi,Uitzi,82
+ES,Navarra,31878,144,Larraun,Larraun,537,Aldatz,Aldatz,64
+ES,Navarra,31878,144,Larraun,Larraun,539,Arruitz,Arruitz,48
+ES,Navarra,31878,144,Larraun,Larraun,542,Etxarri,Etxarri,73
+ES,Navarra,31878,144,Larraun,Larraun,548,Mugiro,Mugiro,64
+ES,Navarra,31879,144,Larraun,Larraun,538,Alli,Alli,31
+ES,Navarra,31879,144,Larraun,Larraun,540,Astitz,Astitz,37
+ES,Navarra,31879,144,Larraun,Larraun,541,Baraibar,Baraibar,51
+ES,Navarra,31879,144,Larraun,Larraun,545,Iribas,Iribas,32
+ES,Navarra,31879,144,Larraun,Larraun,547,Madotz,Madotz,27
+ES,Navarra,31879,144,Larraun,Larraun,549,Oderitz,Oderitz,31
+ES,Navarra,31880,149,Leitza,Leitza,559,Arkiskil,Arkiskil,75
+ES,Navarra,31880,149,Leitza,Leitza,560,Erasote,Erasote,49
+ES,Navarra,31880,149,Leitza,Leitza,561,Erreka,Erreka,30
+ES,Navarra,31880,149,Leitza,Leitza,562,Gorriztaran,Gorriztaran,108
+ES,Navarra,31880,149,Leitza,Leitza,563,Leitza,Leitza,1243
+ES,Navarra,31880,149,Leitza,Leitza,564,Sakulu,Sakulu,29
+ES,Navarra,31890,55,Betelu,Betelu,218,Betelu,Betelu,158
+ES,Navarra,31891,20,Araitz,Araitz,61,Arribe,Arribe,110
+ES,Navarra,31891,20,Araitz,Araitz,62,Atallu,Atallu,85
+ES,Navarra,31891,20,Araitz,Araitz,63,Azkarate,Azkarate,107
+ES,Navarra,31891,20,Araitz,Araitz,64,Gaintza,Gaintza,66
+ES,Navarra,31891,20,Araitz,Araitz,65,Intza,Intza,75
+ES,Navarra,31891,20,Araitz,Araitz,66,Uztegi,Uztegi,59
+ES,Navarra,31891,144,Larraun,Larraun,550,Azpirotz,Azpirotz,39
+ES,Navarra,31891,144,Larraun,Larraun,552,Errazkin,Errazkin,49
+ES,Navarra,31891,144,Larraun,Larraun,551,Lezaeta,Lezaeta,11
+ES,Navarra,31892,131,Iza / Itza,Iza / Itza,481,Aldaba,Aldaba,44
+ES,Navarra,31892,131,Iza / Itza,Iza / Itza,482,Aldaz,Aldaz,1
+ES,Navarra,31892,131,Iza / Itza,Iza / Itza,486,Erice,Erice,39
+ES,Navarra,31892,131,Iza / Itza,Iza / Itza,489,Larunbe,Larunbe,46
+ES,Navarra,31892,131,Iza / Itza,Iza / Itza,491,Ochovi,Ochovi,44
+ES,Navarra,31892,131,Iza / Itza,Iza / Itza,493,Sarasa,Sarasa,80
+ES,Navarra,31892,131,Iza / Itza,Iza / Itza,494,Sarasate,Sarasate,27
+ES,Navarra,31892,131,Iza / Itza,Iza / Itza,495,Zuasti,Zuasti,324
+ES,Navarra,31892,131,Iza / Itza,Iza / Itza,483,Áriz,Áriz,17
+ES,Navarra,31892,136,Juslapeña / Txulapain,Juslapeña / Txulapain,511,Arístregui / Aristregi,Arístregui / Aristregi,23
+ES,Navarra,31892,136,Juslapeña / Txulapain,Juslapeña / Txulapain,512,Belzunce / Beltzuntze,Belzunce / Beltzuntze,2
+ES,Navarra,31892,136,Juslapeña / Txulapain,Juslapeña / Txulapain,521,Osinaga,Osinaga,19
+ES,Navarra,50686,203,Petilla de Aragón,Petilla de Aragón,753,Petilla de Aragón,Petilla de Aragón,59

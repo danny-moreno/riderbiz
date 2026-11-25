@@ -365,6 +365,17 @@ class $OperatorTariffsTable extends OperatorTariffs
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL CHECK (unit_price_minor >= 0)',
   );
+  static const VerificationMeta _pickupUnitPriceMinorMeta =
+      const VerificationMeta('pickupUnitPriceMinor');
+  @override
+  late final GeneratedColumn<int> pickupUnitPriceMinor = GeneratedColumn<int>(
+    'pickup_unit_price_minor',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (pickup_unit_price_minor IS NULL OR pickup_unit_price_minor >= 0)',
+  );
   static const VerificationMeta _currencyMeta = const VerificationMeta(
     'currency',
   );
@@ -434,6 +445,7 @@ class $OperatorTariffsTable extends OperatorTariffs
     operatorId,
     version,
     unitPriceMinor,
+    pickupUnitPriceMinor,
     currency,
     validFrom,
     validUntil,
@@ -483,6 +495,15 @@ class $OperatorTariffsTable extends OperatorTariffs
       );
     } else if (isInserting) {
       context.missing(_unitPriceMinorMeta);
+    }
+    if (data.containsKey('pickup_unit_price_minor')) {
+      context.handle(
+        _pickupUnitPriceMinorMeta,
+        pickupUnitPriceMinor.isAcceptableOrUnknown(
+          data['pickup_unit_price_minor']!,
+          _pickupUnitPriceMinorMeta,
+        ),
+      );
     }
     if (data.containsKey('currency')) {
       context.handle(
@@ -549,6 +570,10 @@ class $OperatorTariffsTable extends OperatorTariffs
         DriftSqlType.int,
         data['${effectivePrefix}unit_price_minor'],
       )!,
+      pickupUnitPriceMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pickup_unit_price_minor'],
+      ),
       currency: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}currency'],
@@ -583,6 +608,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
   final String operatorId;
   final int version;
   final int unitPriceMinor;
+  final int? pickupUnitPriceMinor;
   final String currency;
   final DateTime validFrom;
   final DateTime? validUntil;
@@ -593,6 +619,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
     required this.operatorId,
     required this.version,
     required this.unitPriceMinor,
+    this.pickupUnitPriceMinor,
     required this.currency,
     required this.validFrom,
     this.validUntil,
@@ -606,6 +633,9 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
     map['operator_id'] = Variable<String>(operatorId);
     map['version'] = Variable<int>(version);
     map['unit_price_minor'] = Variable<int>(unitPriceMinor);
+    if (!nullToAbsent || pickupUnitPriceMinor != null) {
+      map['pickup_unit_price_minor'] = Variable<int>(pickupUnitPriceMinor);
+    }
     map['currency'] = Variable<String>(currency);
     map['valid_from'] = Variable<DateTime>(validFrom);
     if (!nullToAbsent || validUntil != null) {
@@ -622,6 +652,9 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
       operatorId: Value(operatorId),
       version: Value(version),
       unitPriceMinor: Value(unitPriceMinor),
+      pickupUnitPriceMinor: pickupUnitPriceMinor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pickupUnitPriceMinor),
       currency: Value(currency),
       validFrom: Value(validFrom),
       validUntil: validUntil == null && nullToAbsent
@@ -642,6 +675,9 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
       operatorId: serializer.fromJson<String>(json['operatorId']),
       version: serializer.fromJson<int>(json['version']),
       unitPriceMinor: serializer.fromJson<int>(json['unitPriceMinor']),
+      pickupUnitPriceMinor: serializer.fromJson<int?>(
+        json['pickupUnitPriceMinor'],
+      ),
       currency: serializer.fromJson<String>(json['currency']),
       validFrom: serializer.fromJson<DateTime>(json['validFrom']),
       validUntil: serializer.fromJson<DateTime?>(json['validUntil']),
@@ -657,6 +693,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
       'operatorId': serializer.toJson<String>(operatorId),
       'version': serializer.toJson<int>(version),
       'unitPriceMinor': serializer.toJson<int>(unitPriceMinor),
+      'pickupUnitPriceMinor': serializer.toJson<int?>(pickupUnitPriceMinor),
       'currency': serializer.toJson<String>(currency),
       'validFrom': serializer.toJson<DateTime>(validFrom),
       'validUntil': serializer.toJson<DateTime?>(validUntil),
@@ -670,6 +707,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
     String? operatorId,
     int? version,
     int? unitPriceMinor,
+    Value<int?> pickupUnitPriceMinor = const Value.absent(),
     String? currency,
     DateTime? validFrom,
     Value<DateTime?> validUntil = const Value.absent(),
@@ -680,6 +718,9 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
     operatorId: operatorId ?? this.operatorId,
     version: version ?? this.version,
     unitPriceMinor: unitPriceMinor ?? this.unitPriceMinor,
+    pickupUnitPriceMinor: pickupUnitPriceMinor.present
+        ? pickupUnitPriceMinor.value
+        : this.pickupUnitPriceMinor,
     currency: currency ?? this.currency,
     validFrom: validFrom ?? this.validFrom,
     validUntil: validUntil.present ? validUntil.value : this.validUntil,
@@ -696,6 +737,9 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
       unitPriceMinor: data.unitPriceMinor.present
           ? data.unitPriceMinor.value
           : this.unitPriceMinor,
+      pickupUnitPriceMinor: data.pickupUnitPriceMinor.present
+          ? data.pickupUnitPriceMinor.value
+          : this.pickupUnitPriceMinor,
       currency: data.currency.present ? data.currency.value : this.currency,
       validFrom: data.validFrom.present ? data.validFrom.value : this.validFrom,
       validUntil: data.validUntil.present
@@ -713,6 +757,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
           ..write('operatorId: $operatorId, ')
           ..write('version: $version, ')
           ..write('unitPriceMinor: $unitPriceMinor, ')
+          ..write('pickupUnitPriceMinor: $pickupUnitPriceMinor, ')
           ..write('currency: $currency, ')
           ..write('validFrom: $validFrom, ')
           ..write('validUntil: $validUntil, ')
@@ -728,6 +773,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
     operatorId,
     version,
     unitPriceMinor,
+    pickupUnitPriceMinor,
     currency,
     validFrom,
     validUntil,
@@ -742,6 +788,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
           other.operatorId == this.operatorId &&
           other.version == this.version &&
           other.unitPriceMinor == this.unitPriceMinor &&
+          other.pickupUnitPriceMinor == this.pickupUnitPriceMinor &&
           other.currency == this.currency &&
           other.validFrom == this.validFrom &&
           other.validUntil == this.validUntil &&
@@ -754,6 +801,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
   final Value<String> operatorId;
   final Value<int> version;
   final Value<int> unitPriceMinor;
+  final Value<int?> pickupUnitPriceMinor;
   final Value<String> currency;
   final Value<DateTime> validFrom;
   final Value<DateTime?> validUntil;
@@ -765,6 +813,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
     this.operatorId = const Value.absent(),
     this.version = const Value.absent(),
     this.unitPriceMinor = const Value.absent(),
+    this.pickupUnitPriceMinor = const Value.absent(),
     this.currency = const Value.absent(),
     this.validFrom = const Value.absent(),
     this.validUntil = const Value.absent(),
@@ -777,6 +826,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
     required String operatorId,
     required int version,
     required int unitPriceMinor,
+    this.pickupUnitPriceMinor = const Value.absent(),
     required String currency,
     required DateTime validFrom,
     this.validUntil = const Value.absent(),
@@ -795,6 +845,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
     Expression<String>? operatorId,
     Expression<int>? version,
     Expression<int>? unitPriceMinor,
+    Expression<int>? pickupUnitPriceMinor,
     Expression<String>? currency,
     Expression<DateTime>? validFrom,
     Expression<DateTime>? validUntil,
@@ -807,6 +858,8 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
       if (operatorId != null) 'operator_id': operatorId,
       if (version != null) 'version': version,
       if (unitPriceMinor != null) 'unit_price_minor': unitPriceMinor,
+      if (pickupUnitPriceMinor != null)
+        'pickup_unit_price_minor': pickupUnitPriceMinor,
       if (currency != null) 'currency': currency,
       if (validFrom != null) 'valid_from': validFrom,
       if (validUntil != null) 'valid_until': validUntil,
@@ -821,6 +874,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
     Value<String>? operatorId,
     Value<int>? version,
     Value<int>? unitPriceMinor,
+    Value<int?>? pickupUnitPriceMinor,
     Value<String>? currency,
     Value<DateTime>? validFrom,
     Value<DateTime?>? validUntil,
@@ -833,6 +887,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
       operatorId: operatorId ?? this.operatorId,
       version: version ?? this.version,
       unitPriceMinor: unitPriceMinor ?? this.unitPriceMinor,
+      pickupUnitPriceMinor: pickupUnitPriceMinor ?? this.pickupUnitPriceMinor,
       currency: currency ?? this.currency,
       validFrom: validFrom ?? this.validFrom,
       validUntil: validUntil ?? this.validUntil,
@@ -856,6 +911,11 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
     }
     if (unitPriceMinor.present) {
       map['unit_price_minor'] = Variable<int>(unitPriceMinor.value);
+    }
+    if (pickupUnitPriceMinor.present) {
+      map['pickup_unit_price_minor'] = Variable<int>(
+        pickupUnitPriceMinor.value,
+      );
     }
     if (currency.present) {
       map['currency'] = Variable<String>(currency.value);
@@ -885,6 +945,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
           ..write('operatorId: $operatorId, ')
           ..write('version: $version, ')
           ..write('unitPriceMinor: $unitPriceMinor, ')
+          ..write('pickupUnitPriceMinor: $pickupUnitPriceMinor, ')
           ..write('currency: $currency, ')
           ..write('validFrom: $validFrom, ')
           ..write('validUntil: $validUntil, ')
@@ -4244,6 +4305,7 @@ typedef $$OperatorTariffsTableCreateCompanionBuilder =
       required String operatorId,
       required int version,
       required int unitPriceMinor,
+      Value<int?> pickupUnitPriceMinor,
       required String currency,
       required DateTime validFrom,
       Value<DateTime?> validUntil,
@@ -4257,6 +4319,7 @@ typedef $$OperatorTariffsTableUpdateCompanionBuilder =
       Value<String> operatorId,
       Value<int> version,
       Value<int> unitPriceMinor,
+      Value<int?> pickupUnitPriceMinor,
       Value<String> currency,
       Value<DateTime> validFrom,
       Value<DateTime?> validUntil,
@@ -4339,6 +4402,11 @@ class $$OperatorTariffsTableFilterComposer
 
   ColumnFilters<int> get unitPriceMinor => $composableBuilder(
     column: $table.unitPriceMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pickupUnitPriceMinor => $composableBuilder(
+    column: $table.pickupUnitPriceMinor,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4440,6 +4508,11 @@ class $$OperatorTariffsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get pickupUnitPriceMinor => $composableBuilder(
+    column: $table.pickupUnitPriceMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get currency => $composableBuilder(
     column: $table.currency,
     builder: (column) => ColumnOrderings(column),
@@ -4506,6 +4579,11 @@ class $$OperatorTariffsTableAnnotationComposer
 
   GeneratedColumn<int> get unitPriceMinor => $composableBuilder(
     column: $table.unitPriceMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pickupUnitPriceMinor => $composableBuilder(
+    column: $table.pickupUnitPriceMinor,
     builder: (column) => column,
   );
 
@@ -4611,6 +4689,7 @@ class $$OperatorTariffsTableTableManager
                 Value<String> operatorId = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<int> unitPriceMinor = const Value.absent(),
+                Value<int?> pickupUnitPriceMinor = const Value.absent(),
                 Value<String> currency = const Value.absent(),
                 Value<DateTime> validFrom = const Value.absent(),
                 Value<DateTime?> validUntil = const Value.absent(),
@@ -4622,6 +4701,7 @@ class $$OperatorTariffsTableTableManager
                 operatorId: operatorId,
                 version: version,
                 unitPriceMinor: unitPriceMinor,
+                pickupUnitPriceMinor: pickupUnitPriceMinor,
                 currency: currency,
                 validFrom: validFrom,
                 validUntil: validUntil,
@@ -4635,6 +4715,7 @@ class $$OperatorTariffsTableTableManager
                 required String operatorId,
                 required int version,
                 required int unitPriceMinor,
+                Value<int?> pickupUnitPriceMinor = const Value.absent(),
                 required String currency,
                 required DateTime validFrom,
                 Value<DateTime?> validUntil = const Value.absent(),
@@ -4646,6 +4727,7 @@ class $$OperatorTariffsTableTableManager
                 operatorId: operatorId,
                 version: version,
                 unitPriceMinor: unitPriceMinor,
+                pickupUnitPriceMinor: pickupUnitPriceMinor,
                 currency: currency,
                 validFrom: validFrom,
                 validUntil: validUntil,

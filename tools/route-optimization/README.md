@@ -6,6 +6,37 @@ Ejecutar VROOM y OSRM localmente para RB-SPIKE-021, relacionado con la Issue #21
 
 Este entorno es exclusivamente de desarrollo y validación. No selecciona todavía un proveedor de producción.
 
+## Validación completa sin omisiones
+
+Desde la raíz del repositorio:
+
+```bash
+python3 tools/route-optimization/validate_complete.py
+```
+
+El validador resuelve dependencias, ejecuta análisis, comprueba OSRM y el
+ejecutable VROOM, y solicita una optimización real de dos tareas sintéticas.
+Si los servicios faltan, prepara el entorno Docker/Colima documentado y su mapa;
+no instala esas herramientas ni modifica el contexto global de Docker.
+No sobrescribe un mapa mientras haya servicios del proyecto en ejecución.
+
+Después ejecuta `flutter test --dart-define=RUN_LOCAL_VROOM=true` con concurrencia
+1 y timeout de prueba de dos minutos. Usa FVM cuando está disponible. Solo da
+la batería por completada si termina con éxito, con pruebas ejecutadas y
+**cero omitidas y cero fallidas**, contrastando la salida estructurada de Flutter.
+Los registros se guardan en `~/Desktop/registros`.
+
+Para abrir después la app en un dispositivo conectado, añade `--device ID`.
+La app no se abre si falla la preparación o la batería es incompleta.
+`--offline` usa dependencias ya cacheadas; `--no-pub` requiere tener una resolución
+de dependencias válida preparada. Las omisiones condicionales de los tests se
+conservan para ejecuciones rápidas explícitas sin servicios; no se cuentan como
+una validación completa.
+
+La imagen derivada verifica `vroom --version` durante su construcción. Compose
+fija `VROOM_LOG=/tmp/riderbiz-requests` para que los ficheros temporales utilicen
+el tmpfs previsto, en lugar de heredar `/conf` de la imagen del proveedor.
+
 ## Entorno comprobado
 
 - Mac ARM64 con 16 GiB de RAM.

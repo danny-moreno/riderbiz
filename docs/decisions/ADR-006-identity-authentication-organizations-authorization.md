@@ -158,3 +158,8 @@ Rechazada como método inicial: exige teléfono personal, genera coste y depende
 
 - Versión 1.0 (2026-09-03): decisión inicial sobre identidad, autenticación, organizaciones y autorización.
 - Versión 1.1 (2026-10-15): renumeración como ADR-006 e incorporación al registro canónico mediante la Issue #17.
+
+
+## Actualización de producto · 02/11/2026
+
+La instrucción del usuario sustituye el método email OTP del flujo de producto V1 por **contraseña y huella digital**; autenticación al abrir y gestión en **Administrar cuenta**. Facial y patrón quedan fuera de alcance. Se mantiene Supabase Auth administrado, el aislamiento por pertenencias y el almacenamiento seguro de tokens. No se crea un proveedor propio de contraseñas. El cambio está decidido; su conexión y validación física siguen pendientes. Véase `docs/product/RB-ACCOUNT-001-tarifas-equipo-acceso.md`. El texto anterior conserva la trazabilidad de la decisión original.

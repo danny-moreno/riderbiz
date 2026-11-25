@@ -1,3 +1,4 @@
+import 'package:riderbiz_mobile/theme/riderbiz_gradient_surfaces.dart';
 import 'package:flutter/material.dart';
 
 import 'route_optimization_models.dart';
@@ -375,7 +376,7 @@ class _RouteValidationScreenState extends State<RouteValidationScreen> {
               'Entregas sintéticas · tarifa ficticia de 0,01 € por paquete.',
             ),
             for (final stopId in accepted.stopOrder)
-              Card(
+              RiderBizGradientCard(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(

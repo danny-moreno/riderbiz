@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:riderbiz_mobile/theme/riderbiz_gradient_surfaces.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/local/riderbiz_database.dart' show RiderBizDatabase;
@@ -324,7 +325,7 @@ class _DailySessionScreenState extends State<DailySessionScreen> {
               }
               final tasks = [for (final id in stop.taskIds) tasksById[id]!];
               final pending = tasks.where((task) => task.isPending).length;
-              return Card(
+              return RiderBizGradientCard(
                 key: ValueKey('stop-$stopId'),
                 child: ExpansionTile(
                   title: Text(stopId),

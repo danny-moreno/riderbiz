@@ -30,6 +30,8 @@ Reglas obligatorias:
 | ADR-008 | Voz, manos libres y ejecución en segundo plano | PLANIFICADO | Requiere análisis técnico, seguridad vial y privacidad |
 | ADR-009 | Convivencia con aplicaciones de operadores | PLANIFICADO | Evaluar Android e iOS por separado |
 | ADR-010 | Sectorización del vehículo | PLANIFICADO | No exigir marca ni modelo salvo evidencia de valor |
+| ADR-011 | Geocodificación con CartoCiudad como segunda fuente | ACEPTADO | Git: `docs/decisions/ADR-011-geocodificacion-cartociudad.md` |
+| ADR-012 | Corrección de la calle durante la lectura: regla E, lenguas y tipo de vía | EN PRUEBAS | Git: `docs/decisions/ADR-012-correccion-calle-regla-e.md` |
 
 ## Corrección realizada
 

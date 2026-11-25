@@ -14,6 +14,7 @@ class OperatorTariffService {
     required int unitPriceMinor,
     required String currency,
     required DateTime validFrom,
+    int? pickupUnitPriceMinor,
     DateTime? createdAt,
   }) async {
     final normalizedOperatorId = operatorId.trim();
@@ -32,6 +33,9 @@ class OperatorTariffService {
     }
     if (unitPriceMinor <= 0) {
       throw ArgumentError.value(unitPriceMinor, 'unitPriceMinor');
+    }
+    if (pickupUnitPriceMinor != null && pickupUnitPriceMinor < 0) {
+      throw ArgumentError.value(pickupUnitPriceMinor, 'pickupUnitPriceMinor');
     }
     if (!RegExp(r'^[A-Z]{3}$').hasMatch(normalizedCurrency)) {
       throw ArgumentError.value(currency, 'currency');
@@ -58,6 +62,7 @@ class OperatorTariffService {
               operatorId: normalizedOperatorId,
               version: 1,
               unitPriceMinor: unitPriceMinor,
+              pickupUnitPriceMinor: Value(pickupUnitPriceMinor),
               currency: normalizedCurrency,
               validFrom: validFrom.toUtc(),
               createdAt: timestamp,
@@ -91,6 +96,8 @@ class OperatorTariffService {
     required int unitPriceMinor,
     required String currency,
     required DateTime validFrom,
+    int? pickupUnitPriceMinor,
+    bool clearPickupPrice = false,
     DateTime? createdAt,
   }) async {
     final normalizedOperatorId = operatorId.trim();
@@ -106,6 +113,9 @@ class OperatorTariffService {
     }
     if (unitPriceMinor <= 0) {
       throw ArgumentError.value(unitPriceMinor, 'unitPriceMinor');
+    }
+    if (pickupUnitPriceMinor != null && pickupUnitPriceMinor < 0) {
+      throw ArgumentError.value(pickupUnitPriceMinor, 'pickupUnitPriceMinor');
     }
     if (!RegExp(r'^[A-Z]{3}$').hasMatch(normalizedCurrency)) {
       throw ArgumentError.value(currency, 'currency');
@@ -130,8 +140,15 @@ class OperatorTariffService {
                 ..orderBy([(tariff) => OrderingTerm.desc(tariff.version)]))
               .get();
 
+      // An operator added without a rate («Tarifa pendiente») gets its first
+      // version here; amounts already recorded are never recalculated.
       if (previousTariffs.isEmpty) {
-        throw StateError('Existing tariff not found');
+        await database.into(database.operatorTariffs).insert(OperatorTariffsCompanion.insert(
+          id: normalizedTariffId, operatorId: normalizedOperatorId, version: 1,
+          unitPriceMinor: unitPriceMinor, pickupUnitPriceMinor: Value(clearPickupPrice ? null : pickupUnitPriceMinor),
+          currency: normalizedCurrency, validFrom: effectiveFrom, createdAt: timestamp));
+        return (await (database.select(database.operatorTariffs)
+              ..where((t) => t.id.equals(normalizedTariffId))).getSingle());
       }
 
       final previousTariff = previousTariffs.first;
@@ -152,6 +169,12 @@ class OperatorTariffService {
               operatorId: normalizedOperatorId,
               version: previousTariff.version + 1,
               unitPriceMinor: unitPriceMinor,
+              pickupUnitPriceMinor: Value(
+                clearPickupPrice
+                    ? null
+                    : pickupUnitPriceMinor ??
+                          previousTariff.pickupUnitPriceMinor,
+              ),
               currency: normalizedCurrency,
               validFrom: effectiveFrom,
               createdAt: timestamp,

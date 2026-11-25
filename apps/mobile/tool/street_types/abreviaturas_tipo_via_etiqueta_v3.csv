@@ -1,0 +1,302 @@
+forma_normalizada;grupo;posicion;lengua;ambigua_no_desempata;motivo;fuente
+CALLE;CALLE;antes;es;no;;INE TiposVia
+CL;CALLE;antes;es;no;el OCR la confunde con GL: solo da tipo si se lee exacta;INE TiposVia
+C;CALLE;antes;es;sí;una sola letra sin signo: puede ser el nombre de la calle (CALLE A, BLOC B);OSM/Nominatim variants
+C/;CALLE;antes;es;no;;OSM/Nominatim variants
+C.;CALLE;antes;es;no;;OSM/Nominatim variants
+CL.;CALLE;antes;es;no;;práctica de etiquetas (no oficial)
+CL/;CALLE;antes;es;no;;práctica de etiquetas (no oficial)
+CLL;CALLE;antes;es;no;;práctica de etiquetas (no oficial)
+CLL.;CALLE;antes;es;no;;práctica de etiquetas (no oficial)
+CALL;CALLE;antes;es;sí;«call» (barrio judío) en el INE;"práctica de etiquetas (no oficial); ajuste v3 por simulación v5"
+CALL.;CALLE;antes;es;sí;«call» (barrio judío) en el INE;"práctica de etiquetas (no oficial); ajuste v3 por simulación v5"
+CAL;CALLE;antes;es;sí;catalán «cal» (casa de): muchos nombres empiezan así;"práctica de etiquetas (no oficial); ajuste v3 por simulación v5"
+CAL.;CALLE;antes;es;sí;"catalán «cal»; en el INE también Calella";"práctica de etiquetas (no oficial); ajuste v3 por simulación v5"
+CLE;CALLE;antes;es;no;;práctica de etiquetas (no oficial)
+CLLE;CALLE;antes;es;no;;práctica de etiquetas (no oficial)
+CALL/;CALLE;antes;es;sí;forma de CALL;"práctica de etiquetas (no oficial); ajuste v3 por simulación v5"
+C\;CALLE;antes;es;no;;práctica de etiquetas (no oficial)
+CARRER;CALLE;antes;ca,va;no;;INE TiposVia
+CARRE;CALLE;antes;ca,va;no;;INE TiposVia
+CRR;CALLE;antes;ca,va;no;;práctica de etiquetas (no oficial)
+CRR.;CALLE;antes;ca,va;no;;práctica de etiquetas (no oficial)
+C/.;CALLE;antes;ca,va;no;;práctica de etiquetas (no oficial)
+RUA;CALLE;antes;gl;no;;INE TiposVia
+R/;CALLE;antes;gl;no;;OSM/Nominatim variants
+R.;CALLE;antes;gl;sí;R. puede ser Rúa o Ronda;práctica de etiquetas (no oficial)
+RUA.;CALLE;antes;gl;no;;práctica de etiquetas (no oficial)
+KALEA;CALLE;después;eu;no;;INE TiposVia
+KALE;CALLE;después;eu;no;;INE TiposVia
+K;CALLE;después;eu;sí;una sola letra sin signo: puede ser el nombre de la calle (CALLE A, BLOC B);OSM/Nominatim variants
+K.;CALLE;después;eu;no;;OSM/Nominatim variants
+KL;CALLE;después;eu;no;;práctica de etiquetas (no oficial)
+KL.;CALLE;después;eu;no;;práctica de etiquetas (no oficial)
+K/;CALLE;después;eu;no;;práctica de etiquetas (no oficial)
+KAL.;CALLE;después;eu;no;;práctica de etiquetas (no oficial)
+KALEA.;CALLE;después;eu;no;;práctica de etiquetas (no oficial)
+KARRIKA;CALLE;antes;eu;no;;práctica de etiquetas (no oficial)
+AVENIDA;AVENIDA;antes;es;no;;INE TiposVia
+AV;AVENIDA;antes;es;no;;INE TiposVia
+AVD;AVENIDA;antes;es;no;;OSM/Nominatim variants
+AVDA;AVENIDA;antes;es;no;;OSM/Nominatim variants
+AVD.;AVENIDA;antes;es;no;;evidencia real (etiqueta)
+AV.;AVENIDA;antes;es;no;;práctica de etiquetas (no oficial)
+AV/;AVENIDA;antes;es;no;;práctica de etiquetas (no oficial)
+AVDA.;AVENIDA;antes;es;no;;práctica de etiquetas (no oficial)
+AVDA/;AVENIDA;antes;es;no;;práctica de etiquetas (no oficial)
+AVNDA;AVENIDA;antes;es;no;;práctica de etiquetas (no oficial)
+AVNDA.;AVENIDA;antes;es;no;;práctica de etiquetas (no oficial)
+AVENID;AVENIDA;antes;es;no;;práctica de etiquetas (no oficial)
+AVEN;AVENIDA;antes;es;no;;práctica de etiquetas (no oficial)
+AVEN.;AVENIDA;antes;es;no;;práctica de etiquetas (no oficial)
+AVA;AVENIDA;antes;es;no;;práctica de etiquetas (no oficial)
+AVE;AVENIDA;antes;es;sí;Ave María;"práctica de etiquetas (no oficial); ajuste v3 por simulación v5"
+AVE.;AVENIDA;antes;es;no;;práctica de etiquetas (no oficial)
+AVD/;AVENIDA;antes;es;no;;práctica de etiquetas (no oficial)
+AVI;AVENIDA;antes;es;no;;práctica de etiquetas (no oficial)
+AVINGUDA;AVENIDA;antes;ca,va;no;;INE TiposVia
+AVGDA;AVENIDA;antes;ca,va;no;;INE TiposVia
+AVGDA.;AVENIDA;antes;ca,va;no;;práctica de etiquetas (no oficial)
+AVG;AVENIDA;antes;ca,va;no;;práctica de etiquetas (no oficial)
+AVG.;AVENIDA;antes;ca,va;no;;práctica de etiquetas (no oficial)
+AVING;AVENIDA;antes;ca,va;no;;práctica de etiquetas (no oficial)
+ETORBIDEA;AVENIDA;después;eu;no;;INE TiposVia
+HIRIBIDEA;AVENIDA;después;eu;no;;INE TiposVia
+ETORB;AVENIDA;después;eu;no;;OSM/Nominatim variants
+ETORB.;AVENIDA;después;eu;no;;OSM/Nominatim variants
+ETOR;AVENIDA;después;eu;no;;práctica de etiquetas (no oficial)
+ETOR.;AVENIDA;después;eu;no;;práctica de etiquetas (no oficial)
+ET.;AVENIDA;después;eu;no;;práctica de etiquetas (no oficial)
+HIRIB;AVENIDA;después;eu;no;;práctica de etiquetas (no oficial)
+HIRIB.;AVENIDA;después;eu;no;;práctica de etiquetas (no oficial)
+PLAZA;PLAZA;antes;es;no;;INE TiposVia
+PZ;PLAZA;antes;es;no;;INE TiposVia
+PL;PLAZA;antes;es;no;"en catalán PL también es «planta» (solo vale delante del nombre); el OCR la confunde con PI: solo da tipo si se lee exacta";OSM/Nominatim variants
+PZA;PLAZA;antes;es;no;;OSM/Nominatim variants
+PL.;PLAZA;antes;es;no;en catalán PL también es «planta» (solo vale delante del nombre);práctica de etiquetas (no oficial)
+PZA.;PLAZA;antes;es;no;;práctica de etiquetas (no oficial)
+PZ.;PLAZA;antes;es;no;;práctica de etiquetas (no oficial)
+PLZ;PLAZA;antes;es;no;;práctica de etiquetas (no oficial)
+PLZ.;PLAZA;antes;es;no;;práctica de etiquetas (no oficial)
+PLZA;PLAZA;antes;es;no;;práctica de etiquetas (no oficial)
+PLZA.;PLAZA;antes;es;no;;práctica de etiquetas (no oficial)
+PLAZ;PLAZA;antes;es;no;;práctica de etiquetas (no oficial)
+PLAZ.;PLAZA;antes;es;no;;práctica de etiquetas (no oficial)
+PZA/;PLAZA;antes;es;no;;práctica de etiquetas (no oficial)
+PL/;PLAZA;antes;es;no;;práctica de etiquetas (no oficial)
+PZ/;PLAZA;antes;es;no;;práctica de etiquetas (no oficial)
+PLA;PLAZA;antes;es;sí;catalán «pla» (llano): parte del nombre;"práctica de etiquetas (no oficial); ajuste v3 por simulación v5"
+PLACA;PLAZA;antes;ca,va;no;;INE TiposVia
+PCA;PLAZA;antes;ca,va;no;;OSM/Nominatim variants
+PRAZA;PLAZA;antes;gl;no;;INE TiposVia
+PR.;PLAZA;antes;gl;no;;práctica de etiquetas (no oficial)
+PRZA;PLAZA;antes;gl;no;;práctica de etiquetas (no oficial)
+PRZA.;PLAZA;antes;gl;no;;práctica de etiquetas (no oficial)
+ENPARANTZA;PLAZA;después;eu;no;;INE TiposVia
+PLAZA.;PLAZA;después;eu;no;;práctica de etiquetas (no oficial)
+ENP.;PLAZA;después;eu;no;;práctica de etiquetas (no oficial)
+TRAVESIA;TRAVESIA;antes;es;no;;INE TiposVia
+TRVA;TRAVESIA;antes;es;no;;INE TiposVia
+TRAV;TRAVESIA|TRAVESSERA;antes;ca,es;sí;varios tipos: TRAVESIA/TRAVESSERA;"OSM/Nominatim variants; práctica de etiquetas (no oficial)"
+TRAV.;TRAVESIA|TRAVESSERA;antes;ca,es;sí;varios tipos: TRAVESIA/TRAVESSERA;"OSM/Nominatim variants; práctica de etiquetas (no oficial)"
+TRVA.;TRAVESIA;antes;es;no;;práctica de etiquetas (no oficial)
+TRV;TRAVESIA;antes;es;no;;práctica de etiquetas (no oficial)
+TRV.;TRAVESIA;antes;es;no;;práctica de etiquetas (no oficial)
+TRA.;TRAVESIA;antes;es;no;;práctica de etiquetas (no oficial)
+TR;TRAVESIA;antes;es;no;;práctica de etiquetas (no oficial)
+TR.;TRAVESIA;antes;es;no;;práctica de etiquetas (no oficial)
+TRAVES;TRAVESIA;antes;es;no;;práctica de etiquetas (no oficial)
+TRAVES.;TRAVESIA;antes;es;no;;práctica de etiquetas (no oficial)
+TRAVSA;TRAVESIA;antes;es;no;;práctica de etiquetas (no oficial)
+TRAVª;TRAVESIA;antes;es;no;;práctica de etiquetas (no oficial)
+TRAVA;TRAVESIA;antes;es;no;;práctica de etiquetas (no oficial)
+TRAVESSIA;TRAVESIA;antes;ca,va;no;;OSM/Nominatim variants
+TRAVESA;TRAVESIA;antes;gl;no;;práctica de etiquetas (no oficial)
+ZEHARKALEA;TRAVESIA;después;eu;no;;INE TiposVia
+ZEHAR;TRAVESIA;después;eu;no;;práctica de etiquetas (no oficial)
+ZEH.;TRAVESIA;después;eu;no;;práctica de etiquetas (no oficial)
+TRAVESSERA;TRAVESSERA;antes;ca;no;;OSM/Nominatim variants
+PASEO;PASEO;antes;es;no;;INE TiposVia
+PS;PASEO;antes;es;no;;INE TiposVia
+PO;PASEO;antes;es;no;"Pº / P.º normalizado; en euskera 'PO' no aparece como tipo";OSM/Nominatim variants
+P.O;PASEO;antes;es;no;;OSM/Nominatim variants
+PSO;PASEO;antes;es;no;;práctica de etiquetas (no oficial)
+PSO.;PASEO;antes;es;no;;práctica de etiquetas (no oficial)
+PS.;PASEO;antes;es;no;;práctica de etiquetas (no oficial)
+PSEO;PASEO;antes;es;no;;práctica de etiquetas (no oficial)
+PSEO.;PASEO;antes;es;no;;práctica de etiquetas (no oficial)
+PO.;PASEO;antes;es;no;"Pº / P.º normalizado; en euskera 'PO' no aparece como tipo";práctica de etiquetas (no oficial)
+PAS.;PASEO;antes;es;no;;práctica de etiquetas (no oficial)
+PASSEIG;PASEO;antes;ca,va;no;;INE TiposVia
+PG;PASEO|POLIGONO;antes;ca,es,va;sí;varios tipos: PASEO/POLIGONO;"OSM/Nominatim variants; práctica de etiquetas (no oficial)"
+PG.;PASEO|POLIGONO;antes;ca,es,va;sí;varios tipos: PASEO/POLIGONO;"OSM/Nominatim variants; práctica de etiquetas (no oficial)"
+PASEALEKUA;PASEO;después;eu;no;;INE TiposVia
+PASEALEKU;PASEO;después;eu;no;;práctica de etiquetas (no oficial)
+PASEAL.;PASEO;después;eu;no;;práctica de etiquetas (no oficial)
+CARRETERA;CARRETERA;antes;ca,es;no;;INE TiposVia
+CTRA;CARRETERA;antes;ca,es;no;;INE TiposVia
+CTRA.;CARRETERA;antes;es;no;;práctica de etiquetas (no oficial)
+CRTA;CARRETERA;antes;es;no;;práctica de etiquetas (no oficial)
+CRTA.;CARRETERA;antes;es;no;;práctica de etiquetas (no oficial)
+CTR;CARRETERA;antes;es;no;;práctica de etiquetas (no oficial)
+CTR.;CARRETERA;antes;es;no;;práctica de etiquetas (no oficial)
+CARRET;CARRETERA;antes;es;no;;práctica de etiquetas (no oficial)
+CARRET.;CARRETERA;antes;es;no;;práctica de etiquetas (no oficial)
+CRA.;CARRERA|CARRETERA;antes;es;sí;varios tipos: CARRERA/CARRETERA;práctica de etiquetas (no oficial)
+CR;CARRETERA;antes;es;sí;CR: carretera (INE) o carrer en etiquetas catalanas;práctica de etiquetas (no oficial)
+CR.;CARRETERA;antes;es;sí;CR: carretera (INE) o carrer en etiquetas catalanas;práctica de etiquetas (no oficial)
+ESTRADA;CARRETERA;antes;gl;no;;INE TiposVia
+ESTDA;CARRETERA;antes;gl;no;;OSM/Nominatim variants
+ERREPIDEA;CARRETERA;después;eu;no;;INE TiposVia
+ERR;CARRETERA;después;eu;no;;OSM/Nominatim variants
+ERR.;CARRETERA;después;eu;no;;OSM/Nominatim variants
+CRA;CARRERA;antes;es;no;;OSM/Nominatim variants
+CAMINO;CAMINO;antes;es,gl;no;;INE TiposVia
+CM;CAMINO;antes;es;no;;INE TiposVia
+CNO;CAMINO;antes;es;no;;OSM/Nominatim variants
+CMNO;CAMINO;antes;es;no;;OSM/Nominatim variants
+CNO.;CAMINO;antes;es;no;;práctica de etiquetas (no oficial)
+CMNO.;CAMINO;antes;es;no;;práctica de etiquetas (no oficial)
+CMO;CAMINO;antes;es;no;;práctica de etiquetas (no oficial)
+CMO.;CAMINO;antes;es;no;;práctica de etiquetas (no oficial)
+CAM;CAMINO;antes;es;no;;práctica de etiquetas (no oficial)
+CAM.;CAMINO;antes;es;no;;práctica de etiquetas (no oficial)
+CM.;CAMINO;antes;es;no;;práctica de etiquetas (no oficial)
+CMN;CAMINO;antes;es;no;;práctica de etiquetas (no oficial)
+CAMI;CAMINO;antes;ca,va;no;;INE TiposVia
+BIDEA;CAMINO;después;eu;sí;en el INE es tipo «vía», no camino;"INE TiposVia; ajuste v3 por simulación v5"
+RONDA;RONDA;antes;ca,es;no;;INE TiposVia
+RDA;RONDA;antes;ca,es;no;el OCR la confunde con PDA/BDA: solo da tipo si se lee exacta;OSM/Nominatim variants
+RDA.;RONDA;antes;es;no;;práctica de etiquetas (no oficial)
+RD;RONDA;antes;es;no;;práctica de etiquetas (no oficial)
+RD.;RONDA;antes;es;no;;práctica de etiquetas (no oficial)
+RNDA;RONDA;antes;es;no;;práctica de etiquetas (no oficial)
+ROLDA;RONDA;antes;gl;no;;INE TiposVia
+GLORIETA;GLORIETA;antes;es;no;;INE TiposVia
+GTA;GLORIETA;antes;es;no;el OCR la confunde con CTA: solo da tipo si se lee exacta;OSM/Nominatim variants
+GTA.;GLORIETA;antes;es;no;;práctica de etiquetas (no oficial)
+GL;GLORIETA;antes;es;no;el OCR la confunde con CL: solo da tipo si se lee exacta;práctica de etiquetas (no oficial)
+GL.;GLORIETA;antes;es;no;;práctica de etiquetas (no oficial)
+GLTA;GLORIETA;antes;es;no;;práctica de etiquetas (no oficial)
+GLTA.;GLORIETA;antes;es;no;;práctica de etiquetas (no oficial)
+RTDA;ROTONDA;antes;es;no;el OCR la confunde con PTDA: solo da tipo si se lee exacta;OSM/Nominatim variants
+ROTONDA;ROTONDA;antes;es;no;;práctica de etiquetas (no oficial)
+ROT.;ROTONDA;antes;es;no;;práctica de etiquetas (no oficial)
+PASAJE;PASAJE;antes;es;no;;INE TiposVia
+PSJE;PASAJE;antes;es;no;;OSM/Nominatim variants
+PSJE.;PASAJE;antes;es;no;;práctica de etiquetas (no oficial)
+PJE;PASAJE;antes;es;no;;práctica de etiquetas (no oficial)
+PJE.;PASAJE;antes;es;no;;práctica de etiquetas (no oficial)
+PSJ;PASAJE;antes;es;no;el OCR la confunde con PS: solo da tipo si se lee exacta;práctica de etiquetas (no oficial)
+PJ;PASAJE;antes;es;no;;práctica de etiquetas (no oficial)
+PASJ;PASAJE;antes;es;no;;práctica de etiquetas (no oficial)
+PASSATGE;PASAJE;antes;ca,va;no;;INE TiposVia
+PTGE;PASAJE;antes;ca,va;no;;OSM/Nominatim variants
+PTGE.;PASAJE;antes;ca;no;;práctica de etiquetas (no oficial)
+PSTGE;PASAJE;antes;ca;no;;práctica de etiquetas (no oficial)
+RAMBLA;RAMBLA;antes;ca,es;no;;INE TiposVia
+RBLA;RAMBLA;antes;ca,es;no;;OSM/Nominatim variants
+RBLA.;RAMBLA;antes;ca,es;no;;práctica de etiquetas (no oficial)
+RAMB.;RAMBLA;antes;ca,es;no;;práctica de etiquetas (no oficial)
+URBANIZACION;URBANIZACION;antes;es;no;;INE TiposVia
+URB;URBANIZACION;antes;es;no;;OSM/Nominatim variants
+URB.;URBANIZACION;antes;es;no;;práctica de etiquetas (no oficial)
+URBAN.;URBANIZACION;antes;es;no;;práctica de etiquetas (no oficial)
+URBZ;URBANIZACION;antes;es;no;;práctica de etiquetas (no oficial)
+URBANIZ;URBANIZACION;antes;es;no;;práctica de etiquetas (no oficial)
+URBANITZACIO;URBANIZACION;antes;ca;no;;INE TiposVia
+BARRIO;BARRIO;antes;es;no;;INE TiposVia
+BO;BARRIO;antes;es;no;;OSM/Nominatim variants
+B.O;BARRIO;antes;es;no;;OSM/Nominatim variants
+BO.;BARRIO;antes;es;no;;práctica de etiquetas (no oficial)
+BRIO;BARRIO;antes;es;no;;práctica de etiquetas (no oficial)
+BRIO.;BARRIO;antes;es;no;;práctica de etiquetas (no oficial)
+BARR.;BARRIO;antes;es;no;;práctica de etiquetas (no oficial)
+BDA;BARRIADA|BARRIO;antes;es;sí;varios tipos: BARRIADA/BARRIO;práctica de etiquetas (no oficial)
+BDA.;BARRIADA|BARRIO;antes;es;sí;varios tipos: BARRIADA/BARRIO;práctica de etiquetas (no oficial)
+BARRI;BARRIO;antes;ca;no;;INE TiposVia
+AUZOA;BARRIO;después;eu;no;;INE TiposVia
+AUZ.;BARRIO;después;eu;no;;práctica de etiquetas (no oficial)
+AUZO;BARRIO;después;eu;no;;práctica de etiquetas (no oficial)
+LUGAR;LUGAR;antes;gl;no;;"INE TiposVia; v3: grupo propio LUGAR (INE)"
+LG;LUGAR;antes;gl;no;;"práctica de etiquetas (no oficial); v3: grupo propio LUGAR (INE)"
+LG.;LUGAR;antes;gl;no;;"práctica de etiquetas (no oficial); v3: grupo propio LUGAR (INE)"
+LUG.;BARRIO;antes;gl;no;;práctica de etiquetas (no oficial)
+BARDA;BARRIADA;antes;es;no;;OSM/Nominatim variants
+POLIGONO;POLIGONO;antes;es;no;;INE TiposVia
+POLIG;POLIGONO;antes;es;no;;OSM/Nominatim variants
+POL;POLIGONO;antes;es;no;;OSM/Nominatim variants
+POL.;POLIGONO;antes;es;no;;práctica de etiquetas (no oficial)
+POLIG.;POLIGONO;antes;es;no;;práctica de etiquetas (no oficial)
+P.I.;POLIGONO;antes;es;no;;práctica de etiquetas (no oficial)
+PI;POLIGONO;antes;es;sí;«pi» (pino) / polígono industrial;"práctica de etiquetas (no oficial); ajuste v3 por simulación v5"
+PG.IND;POLIGONO;antes;es;no;;práctica de etiquetas (no oficial)
+POL.IND;POLIGONO;antes;es;no;;práctica de etiquetas (no oficial)
+POLIG.IND;POLIGONO;antes;es;no;;práctica de etiquetas (no oficial)
+POLIGON;POLIGONO;antes;ca;no;;INE TiposVia
+CALLEJON;CALLEJON;antes;es;no;;INE TiposVia
+CJON;CALLEJON;antes;es;no;;OSM/Nominatim variants
+CALLEJ;CALLEJON;antes;es;no;;OSM/Nominatim variants
+CLLON;CALLEJON;antes;es;no;;OSM/Nominatim variants
+CALEXA;CALLEJON;antes;gl;no;;práctica de etiquetas (no oficial)
+QUELLA;CALLEJON;antes;gl;no;;práctica de etiquetas (no oficial)
+CUESTA;CUESTA;antes;es;no;;INE TiposVia
+CTA;CUESTA;antes;es;no;el OCR la confunde con GTA: solo da tipo si se lee exacta;práctica de etiquetas (no oficial)
+CTA.;CUESTA;antes;es;no;;práctica de etiquetas (no oficial)
+CSTA;CUESTA;antes;es;no;;práctica de etiquetas (no oficial)
+BULEVAR;BULEVAR;antes;es;no;;INE TiposVia
+BLVR;BULEVAR;antes;es;no;;OSM/Nominatim variants
+BLVD;BULEVAR;antes;es;no;;OSM/Nominatim variants
+BULEV;BULEVAR;antes;es;no;;práctica de etiquetas (no oficial)
+BULEV.;BULEVAR;antes;es;no;;práctica de etiquetas (no oficial)
+CSTAN;COSTANILLA;antes;es;no;;OSM/Nominatim variants
+COLONIA;COLONIA;antes;es;sí;muchos nombres empiezan por Colonia;"INE TiposVia; ajuste v3 por simulación v5"
+COL;COLONIA;antes;es;no;;OSM/Nominatim variants
+COL.;COLONIA;antes;es;no;;práctica de etiquetas (no oficial)
+G V;GRAN VIA;antes;es;no;;OSM/Nominatim variants
+GV;GRAN VIA;antes;es;no;;OSM/Nominatim variants
+PQUE;PARQUE;antes;es;no;;OSM/Nominatim variants
+PARQUE;PARQUE;antes;es;sí;muchos nombres empiezan por Parque;"INE TiposVia; ajuste v3 por simulación v5"
+PQ;PARQUE;antes;es;no;el OCR la confunde con PO: solo da tipo si se lee exacta;práctica de etiquetas (no oficial)
+PQ.;PARQUE;antes;es;no;;práctica de etiquetas (no oficial)
+PQUE.;PARQUE;antes;es;no;;práctica de etiquetas (no oficial)
+PTDA;PARTIDA;antes;es,va;no;el OCR la confunde con RTDA: solo da tipo si se lee exacta;OSM/Nominatim variants
+PDA;PARTIDA|PUJADA;antes;ca,va;sí;varios tipos: PARTIDA/PUJADA;"OSM/Nominatim variants; práctica de etiquetas (no oficial)"
+PDA.;PARTIDA;antes;va;no;;práctica de etiquetas (no oficial)
+PTDA.;PARTIDA;antes;va;no;;práctica de etiquetas (no oficial)
+ALAM;ALAMEDA;antes;es;no;;OSM/Nominatim variants
+ALDA;ALAMEDA;antes;es;no;;práctica de etiquetas (no oficial)
+ALDA.;ALAMEDA;antes;es;no;;práctica de etiquetas (no oficial)
+ALAM.;ALAMEDA;antes;es;no;;práctica de etiquetas (no oficial)
+AUTOV;AUTOVIA;antes;es;no;;OSM/Nominatim variants
+SECT;SECTOR;antes;es;no;;OSM/Nominatim variants
+SECT.;SECTOR;antes;es;no;;práctica de etiquetas (no oficial)
+SEC.;SECTOR;antes;es;no;;práctica de etiquetas (no oficial)
+DISEM;DISEMINADO;antes;es;no;;OSM/Nominatim variants
+DS;DISEMINADO;antes;es;no;;práctica de etiquetas (no oficial)
+DISEM.;DISEMINADO;antes;es;no;;práctica de etiquetas (no oficial)
+PROL;PROLONGACION;antes;es;no;;OSM/Nominatim variants
+PROL.;PROLONGACION;antes;es;no;;práctica de etiquetas (no oficial)
+PLZLA;PLAZUELA;antes;es;no;;OSM/Nominatim variants
+PZTA;PLAZUELA;antes;es;no;;OSM/Nominatim variants
+V;VIA;antes;ca;sí;una sola letra sin signo: puede ser el nombre de la calle (CALLE A, BLOC B);OSM/Nominatim variants
+MASIA;MASIA;antes;ca;no;;"práctica de etiquetas (no oficial); añadido v3"
+MAS;MASIA;antes;ca;sí;«mas» también es palabra de nombres;"práctica de etiquetas (no oficial); añadido v3"
+MAS.;MASIA;antes;ca;sí;«mas» también es palabra de nombres;"práctica de etiquetas (no oficial); añadido v3"
+PARAJE;PARAJE;antes;es,ca;no;;"práctica de etiquetas (no oficial); añadido v3"
+PRAJE;PARAJE;antes;es,ca;no;;"práctica de etiquetas (no oficial); añadido v3"
+PARATGE;PARAJE;antes;es,ca;no;;"práctica de etiquetas (no oficial); añadido v3"
+PRTGE;PARAJE;antes;es,ca;no;;"práctica de etiquetas (no oficial); añadido v3"
+FINCA;FINCA;antes;es,ca;no;;"práctica de etiquetas (no oficial); añadido v3"
+FCA;FINCA;antes;es;sí;FCA también es fábrica (OSM);"práctica de etiquetas (no oficial); añadido v3"
+CORTIJO;CORTIJO;antes;es;no;;"práctica de etiquetas (no oficial); añadido v3"
+CTJO;CORTIJO;antes;es;no;;"práctica de etiquetas (no oficial); añadido v3"
+CTJO.;CORTIJO;antes;es;no;;"práctica de etiquetas (no oficial); añadido v3"
+CARRIL;CARRIL;antes;es;no;;"práctica de etiquetas (no oficial); añadido v3"
+CALLEJA;CALLEJA;antes;es;no;;"práctica de etiquetas (no oficial); añadido v3"
+CLLJA;CALLEJA;antes;es;no;;"práctica de etiquetas (no oficial); añadido v3"
+CLLJA.;CALLEJA;antes;es;no;;"práctica de etiquetas (no oficial); añadido v3"
+PAGO;PAGO;antes;es;sí;parte de nombres;"práctica de etiquetas (no oficial); añadido v3"
+ZONA;ZONA;antes;es;sí;parte de nombres;"práctica de etiquetas (no oficial); añadido v3"
+GRUPO;GRUPO;antes;es;sí;parte de nombres;"práctica de etiquetas (no oficial); añadido v3"
+GRUP;GRUPO;antes;ca;sí;parte de nombres;"práctica de etiquetas (no oficial); añadido v3"

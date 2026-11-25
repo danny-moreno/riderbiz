@@ -7,7 +7,7 @@ import '../../generated_migrations/schema.dart';
 import '../../generated_migrations/schema_v4.dart' as v4;
 
 void main() {
-  test('migrates v4 to v5 preserving accounting and accepted route', () async {
+  test('migrates v4 to v6 preserving accounting and accepted route', () async {
     final verifier = SchemaVerifier(GeneratedHelper());
     final schema = await verifier.schemaAt(4);
     final old = v4.DatabaseAtV4(schema.newConnection());
@@ -67,7 +67,7 @@ void main() {
 
     final db = RiderBizDatabase.forTesting(schema.newConnection());
     try {
-      await verifier.migrateAndValidate(db, 5);
+      await verifier.migrateAndValidate(db, 6);
 
       final package = await db.select(db.syntheticPackages).getSingle();
       expect(package.id, 'PKG-V4');

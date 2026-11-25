@@ -1,0 +1,14 @@
+{
+ "note": "Expected results for the real labels in Drive «Etiquetas». File names only; no label data is stored here. address=null: whole-label photo with the sender block, the guided crop is checked in device tests.",
+ "labels": {
+  "20260812_154714.jpg": {"operator": "Correos Express", "address": null},
+  "20260814_151453.jpg": {"operator": "Ecoscooting (Cainiao)", "address": true},
+  "20260820_172328.jpg": {"operator": "GLS", "address": true},
+  "20260820_172338.jpg": {"operator": "GLS (Logisfashion)", "address": true},
+  "20261027_225500.jpg": {"operator": "DHL", "address": true},
+  "20261027_225511.jpg": {"operator": "CTT Express", "address": true},
+  "20261027_225521.jpg": {"operator": null, "address": true},
+  "20261114_024149.jpg": {"operator": null, "address": true},
+  "etiqueta0_222544.jpg": {"operator": null, "address": true}
+ }
+}

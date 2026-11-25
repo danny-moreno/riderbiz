@@ -15,7 +15,7 @@ void main() {
     verifier = SchemaVerifier(GeneratedHelper());
   });
 
-  test('migrates v1 data to v3 without losing the package', () async {
+  test('migrates v1 data to v6 without losing the package', () async {
     final schema = await verifier.schemaAt(1);
     final createdAt = DateTime.utc(2026, 9, 1, 8);
     final createdAtSeconds =
@@ -61,7 +61,7 @@ void main() {
       schema.newConnection(),
     );
 
-    await verifier.migrateAndValidate(migratedDatabase, 3);
+    await verifier.migrateAndValidate(migratedDatabase, 6);
 
     final migratedPackage = await (migratedDatabase.select(
       migratedDatabase.syntheticPackages,
@@ -76,7 +76,7 @@ void main() {
     await migratedDatabase.close();
   });
 
-  test('migrates v2 data to v3 without losing existing data', () async {
+  test('migrates v2 data to v6 without losing existing data', () async {
     final schema = await verifier.schemaAt(2);
     final createdAt = DateTime.utc(2026, 9, 4, 8);
     final createdAtSeconds =
@@ -123,7 +123,7 @@ void main() {
       schema.newConnection(),
     );
 
-    await verifier.migrateAndValidate(migratedDatabase, 4);
+    await verifier.migrateAndValidate(migratedDatabase, 6);
 
     final migratedOperator = await (migratedDatabase.select(
       migratedDatabase.logisticsOperators,
@@ -207,7 +207,7 @@ void main() {
       final database = RiderBizDatabase.forTesting(schema.newConnection());
 
       try {
-        await verifier.migrateAndValidate(database, 4);
+        await verifier.migrateAndValidate(database, 6);
 
         final package = await (database.select(
           database.syntheticPackages,

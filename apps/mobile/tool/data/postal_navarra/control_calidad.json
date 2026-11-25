@@ -1,0 +1,90 @@
+{
+  "resumen": {
+    "fecha_descarga_utc": "2026-10-31T11:47:47.944873+00:00",
+    "fuente": "Gobierno de Navarra — Gestor de Direcciones Postales",
+    "catalogo_origen": "https://datosabiertos.navarra.es/dataset/direcciones-postales-de-navarra",
+    "licencia": "CC BY 4.0",
+    "actualizacion_publicada": "Semanal, lunes 06:00; la fecha de descarga no certifica una fecha de revision individual de los datos",
+    "transformacion": "portales.idenvia → vias.identidad → entidades.codmun → municipios; agrupacion por CP municipio entidad",
+    "filas_originales": {
+      "portales": 181185,
+      "entidades": 945,
+      "municipios": 272,
+      "vias": 13601,
+      "colectivas": 31
+    },
+    "codigos_postales_distintos": 264,
+    "relaciones_cp_localidad": 979,
+    "portales_excluidos": 9,
+    "cp_con_varias_localidades": 140,
+    "recursos": {
+      "portales": {
+        "url": "https://datosabiertos.navarra.es/datastore/dump/84ba7d07-6d40-4492-b13c-48d0b48fdbb1?bom=True&format=csv",
+        "sha256": "277d8b9d17382fa3f9ca68eaf2be28c8036bc6e6ba68bfe4ddb9efd3c30bc01d"
+      },
+      "entidades": {
+        "url": "https://datosabiertos.navarra.es/datastore/dump/a6c5341b-dd0b-491b-b56d-b79556bb6012?bom=True&format=csv",
+        "sha256": "ec9024ee2fe34b54c899813637521718d47aacff8592ad23dcdc182b85d86ee2"
+      },
+      "municipios": {
+        "url": "https://datosabiertos.navarra.es/datastore/dump/f3b5b9ca-8a52-4a7d-867e-7b5693bd430b?bom=True&format=csv",
+        "sha256": "b5682e8dbd2d94c865df751aa6627d8939b17d208fc32433342f89bb17794d6c"
+      },
+      "vias": {
+        "url": "https://datosabiertos.navarra.es/datastore/dump/8e7c9f9a-41d9-4d8d-b018-63e41efe125c?bom=True&format=csv",
+        "sha256": "81ddcbecb9ff298d50c63402e495fc9944c7ea573100ea97d432bec1efe68dbb"
+      },
+      "colectivas": {
+        "url": "https://datosabiertos.navarra.es/datastore/dump/abf5ba3d-fbc5-40df-a375-88d964889663?bom=True&format=csv",
+        "sha256": "67cbf973a801989b18b965f151e847f2f85df14bae178b207a84bfa703f11d1d"
+      }
+    }
+  },
+  "portales_excluidos": [
+    {
+      "idportal": "64250",
+      "codpostal": "31470",
+      "motivo": "referencia sin resolver"
+    },
+    {
+      "idportal": "64235",
+      "codpostal": "31470",
+      "motivo": "referencia sin resolver"
+    },
+    {
+      "idportal": "64236",
+      "codpostal": "31470",
+      "motivo": "referencia sin resolver"
+    },
+    {
+      "idportal": "69634",
+      "codpostal": "31698",
+      "motivo": "referencia sin resolver"
+    },
+    {
+      "idportal": "69635",
+      "codpostal": "31698",
+      "motivo": "referencia sin resolver"
+    },
+    {
+      "idportal": "69609",
+      "codpostal": "31698",
+      "motivo": "referencia sin resolver"
+    },
+    {
+      "idportal": "69636",
+      "codpostal": "31698",
+      "motivo": "referencia sin resolver"
+    },
+    {
+      "idportal": "158956",
+      "codpostal": "0",
+      "motivo": "CP ausente o invalido"
+    },
+    {
+      "idportal": "158959",
+      "codpostal": "0",
+      "motivo": "CP ausente o invalido"
+    }
+  ]
+}

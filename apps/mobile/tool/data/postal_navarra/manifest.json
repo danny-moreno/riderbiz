@@ -1,0 +1,82 @@
+{
+  "version": "RB-POSTAL-GDP-DRIVE-20261031-v1",
+  "source": "Gobierno de Navarra — Gestor de Direcciones Postales",
+  "attribution": "Fuente Gobierno de Navarra — Gestor de Direcciones Postales, CC BY 4.0. Tratamiento y agrupación para RiderBiz.",
+  "sourceFeatures": 181185,
+  "excludedPortals": 9,
+  "records": 979,
+  "postcodes": 264,
+  "sharedPostcodes": 140,
+  "complete": false,
+  "downloadDate": "2026-10-31T11:47:47.944873+00:00",
+  "origin": "https://datosabiertos.navarra.es/dataset/direcciones-postales-de-navarra",
+  "sourceFiles": {
+    "navarra_cp_localidades_config.json": {
+      "sha256": "71f680f2a9be8104acc86ac1350a0c32ec3fc2e0237956cb80c4d6ffdae320ac",
+      "driveId": "1lyYcwYwSvXvjxuRl7-pxcBARI39961my"
+    },
+    "navarra_cp_localidades_config.csv": {
+      "sha256": "d0ba87cd38fcf80ce19b60e5f68715c2bba20846dafa881db3094d1b8b8083f3",
+      "driveId": "1Ms165ZPBmYSQW-WF1ZrAhjM7LhrelUWs"
+    },
+    "navarra_datos_fuente_y_preparacion.zip": {
+      "sha256": "74c2bd9cbcbdf893d6c421da80509115ba5902be755254508b132cb33df44b7d",
+      "driveId": "1md9knYkgfeJRDQgkmRIGZjpw3rpbcV73"
+    }
+  },
+  "reviewRelations": [
+    {
+      "pais": "ES",
+      "provincia": "Navarra",
+      "codigo_postal": "31600",
+      "codigo_municipio_gdp": "122",
+      "municipio_cast": "Huarte / Uharte",
+      "municipio_eusk": "Huarte / Uharte",
+      "codigo_entidad_gdp": "448",
+      "localidad_cast": "Huarte / Uharte",
+      "localidad_eusk": "Huarte / Uharte",
+      "numero_portales": 8,
+      "motivo_revision": "Contrasta con la referencia Burlada/Burlata 31600; asociación de portales pendiente de validar."
+    },
+    {
+      "pais": "ES",
+      "provincia": "Navarra",
+      "codigo_postal": "31600",
+      "codigo_municipio_gdp": "201",
+      "municipio_cast": "Pamplona / Iruña",
+      "municipio_eusk": "Pamplona / Iruña",
+      "codigo_entidad_gdp": "747",
+      "localidad_cast": "Pamplona / Iruña",
+      "localidad_eusk": "Pamplona / Iruña",
+      "numero_portales": 2,
+      "motivo_revision": "Contrasta con la referencia Burlada/Burlata 31600; asociación de portales pendiente de validar."
+    },
+    {
+      "pais": "ES",
+      "provincia": "Navarra",
+      "codigo_postal": "31620",
+      "codigo_municipio_gdp": "60",
+      "municipio_cast": "Burlada / Burlata",
+      "municipio_eusk": "Burlada / Burlata",
+      "codigo_entidad_gdp": "227",
+      "localidad_cast": "Burlada / Burlata",
+      "localidad_eusk": "Burlada / Burlata",
+      "numero_portales": 11,
+      "motivo_revision": "Contrasta con la referencia Burlada/Burlata 31600; asociación de portales pendiente de validar."
+    },
+    {
+      "pais": "ES",
+      "provincia": "Navarra",
+      "codigo_postal": "31621",
+      "codigo_municipio_gdp": "60",
+      "municipio_cast": "Burlada / Burlata",
+      "municipio_eusk": "Burlada / Burlata",
+      "codigo_entidad_gdp": "227",
+      "localidad_cast": "Burlada / Burlata",
+      "localidad_eusk": "Burlada / Burlata",
+      "numero_portales": 4,
+      "motivo_revision": "Contrasta con la referencia Burlada/Burlata 31600; asociación de portales pendiente de validar."
+    }
+  ],
+  "sqliteSha256": "197df65ba9eb163808347f8a66389f1c8e7e9d6cab7cc0105f1500060b97084b"
+}

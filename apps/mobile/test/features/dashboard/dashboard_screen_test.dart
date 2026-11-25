@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riderbiz_mobile/data/local/riderbiz_database.dart'
     show RiderBizDatabase;
-import 'package:riderbiz_mobile/features/dashboard/dashboard_screen.dart';
+import 'package:riderbiz_mobile/features/dashboard/validation_dashboard_screen.dart';
 import 'package:riderbiz_mobile/features/daily_session/synthetic_daily_session_service.dart';
 import 'package:riderbiz_mobile/features/delivery_accounting/delivery_accounting_service.dart';
 import 'package:riderbiz_mobile/features/route_optimization/synthetic_route_delivery_service.dart';
@@ -34,7 +34,7 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               theme: riderBizTheme(),
-              home: DashboardScreen(
+              home: ValidationDashboardScreen(
                 database: database,
                 validationBuilder: (_) => const Scaffold(
                   appBar: null,
@@ -99,7 +99,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: riderBizTheme(),
-          home: DashboardScreen(
+          home: ValidationDashboardScreen(
             database: database,
             validationBuilder: (_) => const SizedBox.shrink(),
           ),

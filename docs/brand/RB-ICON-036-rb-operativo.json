@@ -1,0 +1,47 @@
+{
+  "reference": "RB-ICON-036.2",
+  "name": "RB Operativo",
+  "sourceUrl": "https://drive.google.com/file/d/1HL0I11voYPAm40FQ4Q9puAR_6HPFG4SB/view?usp=drivesdk",
+  "sourceDriveFileId": "1HL0I11voYPAm40FQ4Q9puAR_6HPFG4SB",
+  "approvalReadmeUrl": "https://drive.google.com/file/d/1t6lJLlpRlGYJGfpN_1neBawNPgZc40YT/view",
+  "sourceName": "RiderBiz_TruckIcon_RB_Operativo_APPROVED.png",
+  "sha256": "ed278d5767dc5794cb7f71744e4be7f471649c421286bb9fb3d8923e09221c3b",
+  "bytes": 63066,
+  "width": 293,
+  "height": 180,
+  "recolored": false,
+  "redrawn": false,
+  "scope": [
+    "startup",
+    "onboarding",
+    "dashboard",
+    "preparation",
+    "operators",
+    "team",
+    "accounts",
+    "reports",
+    "delivery",
+    "vehicle menu"
+  ],
+  "lightVariant": {
+    "sourceDriveFileId": "1VXtpe6-g0z1Faa6cU1ppULH3pLGCnTIL",
+    "sourceName": "RiderBiz_TruckIcon_RB_Operativo_Approval_Board.png",
+    "sourceUrl": "https://drive.google.com/file/d/1VXtpe6-g0z1Faa6cU1ppULH3pLGCnTIL/view?usp=drivesdk",
+    "sha256": "635198ed0b7b50f46716d265b6325046b98b3830e301f2def8b6eefc9bf06635",
+    "bytes": 1611168,
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "sourceRect": {
+      "left": 1062,
+      "top": 542,
+      "width": 118,
+      "height": 77
+    },
+    "selection": "Theme.of(context).brightness == Brightness.light",
+    "method": "Display the exact light pixel region of the unchanged approved board",
+    "redrawn": false,
+    "recolored": false
+  }
+}

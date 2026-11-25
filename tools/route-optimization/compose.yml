@@ -30,6 +30,7 @@ services:
       - osrm
     environment:
       VROOM_ROUTER: osrm
+      VROOM_LOG: /tmp/riderbiz-requests
     tmpfs:
       - /tmp/riderbiz-requests:size=16m,mode=1777
     volumes:

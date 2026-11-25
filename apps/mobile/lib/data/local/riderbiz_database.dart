@@ -30,6 +30,10 @@ class OperatorTariffs extends Table {
   IntColumn get unitPriceMinor =>
       integer().customConstraint('NOT NULL CHECK (unit_price_minor >= 0)')();
 
+  IntColumn get pickupUnitPriceMinor => integer().nullable().customConstraint(
+    'CHECK (pickup_unit_price_minor IS NULL OR pickup_unit_price_minor >= 0)',
+  )();
+
   TextColumn get currency => text().withLength(min: 3, max: 3)();
 
   DateTimeColumn get validFrom => dateTime()();
@@ -249,6 +253,13 @@ class RiderBizDatabase extends _$RiderBizDatabase {
       if (from < 5) {
         await migrator.createTable(routePlanDefinitions);
       }
+      // Versions before 3 create this table from its current definition above.
+      if (from >= 3 && from < 6) {
+        await migrator.addColumn(
+          operatorTariffs,
+          operatorTariffs.pickupUnitPriceMinor,
+        );
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -256,5 +267,5 @@ class RiderBizDatabase extends _$RiderBizDatabase {
   );
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 }
