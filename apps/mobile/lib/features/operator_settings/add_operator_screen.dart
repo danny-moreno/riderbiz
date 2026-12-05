@@ -14,6 +14,7 @@ import '../../theme/riderbiz_palette.dart';
 import '../workspace/workspace_components.dart';
 import 'add_operator_service.dart';
 import 'pickup_network_switch.dart';
+import 'vat_price_choice.dart';
 import '../operator_identification/pickup_networks.dart';
 import '../workspace/workspace_store.dart';
 import 'operator_area_screen.dart';
@@ -42,6 +43,7 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
   final _pickup = TextEditingController();
   OperatorDuration _duration = OperatorDuration.today;
   bool _saving = false;
+  bool _pricesIncludeVat = false;
   bool? _pickupPoints; // null: as saved for that network
   String? _error, _submittedValues;
   AddOperatorRequest? _submitted;
@@ -61,7 +63,7 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
     if (_saving || !_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     final values = '${_name.text.trim()}|${_delivery.text}|${_pickup.text}|'
-        '${_duration.name}|${_duration == OperatorDuration.days ? _dayCount : 1}';
+        '${_duration.name}|${_duration == OperatorDuration.days ? _dayCount : 1}|$_pricesIncludeVat';
     if (_submittedValues != values) {
       final now = DateTime.now();
       _submitted = AddOperatorRequest(
@@ -72,6 +74,7 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
         at: now,
         duration: _duration,
         days: _duration == OperatorDuration.days ? _dayCount! : 1,
+        pricesIncludeVat: _pricesIncludeVat,
       );
       _submittedValues = values;
     }
@@ -119,7 +122,7 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
     final selected = _duration == value;
     return ChoiceChip(
       key: ValueKey('operator-duration-${value.name}'),
-      label: Text(label),
+      label: SizedBox(width: double.infinity, child: Text(label, textAlign: TextAlign.center)),
       selected: selected,
       showCheckmark: false,
       selectedColor: rbVolt,
@@ -180,33 +183,29 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
                         : null,
                     onChanged: (_) => setState(() {}),
                   ),
-                  // Carriers of the single operators list; one tap completes the name.
-                  if (!_saving && carrierSuggestions(_name.text).isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Wrap(spacing: 6, runSpacing: 6, children: [
-                        for (final name in carrierSuggestions(_name.text))
-                          ActionChip(
-                            key: Key('operator-suggestion-$name'),
-                            label: Text(name),
-                            onPressed: () => setState(() {
-                              _name.value = TextEditingValue(text: name,
-                                  selection: TextSelection.collapsed(offset: name.length));
-                            }),
-                          ),
-                      ]),
+                  // Carriers of the single operators list, name only and no
+                  // logos (Danny, 05-12-2026). One tap completes the exact
+                  // name, as printed on its labels, and sets «Definitivo».
+                  if (!_saving && carrierSuggestions(_name.text).isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    _CarrierList(
+                      names: carrierSuggestions(_name.text),
+                      onPick: (name) => setState(() {
+                        _name.value = TextEditingValue(text: name,
+                            selection: TextSelection.collapsed(offset: name.length));
+                        _duration = OperatorDuration.permanent;
+                      }),
                     ),
+                    workNote('¿No está en la lista? Escríbelo entero y guárdalo igual.'),
+                  ],
                   const SizedBox(height: 20),
                   workHeading('¿Durante cuánto tiempo?'),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _durationChoice('Solo hoy', OperatorDuration.today),
-                      _durationChoice('Por días', OperatorDuration.days),
-                      _durationChoice('Definitivo', OperatorDuration.permanent),
-                    ],
-                  ),
+                  // Equal thirds, like «Sin IVA · Con IVA» (Danny, 05-12-2026).
+                  EqualChoiceRow(children: [
+                    _durationChoice('Solo hoy', OperatorDuration.today),
+                    _durationChoice('Por días', OperatorDuration.days),
+                    _durationChoice('Definitivo', OperatorDuration.permanent),
+                  ]),
                   if (_duration == OperatorDuration.days) ...[
                     const SizedBox(height: 18),
                     TextFormField(
@@ -228,6 +227,11 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
                   _periodNote(),
                   const SizedBox(height: 20),
                   workHeading('Tarifas acordadas'),
+                  VatPriceChoice(
+                    includesVat: _pricesIncludeVat,
+                    onChanged: _saving ? null : (value) => setState(() => _pricesIncludeVat = value),
+                  ),
+                  const SizedBox(height: 6),
                   TextFormField(
                     key: const Key('new-operator-delivery'),
                     controller: _delivery,
@@ -261,8 +265,6 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
                         value: _pickupPoints ?? widget.store!.pickupNetworks.contains(network.id),
                         onChanged: _saving ? null : (on) => setState(() => _pickupPoints = on)),
                   workNote('Los servicios anteriores conservan su tarifa.'),
-                  const Divider(height: 28),
-                  workNote('Impuestos según la factura correspondiente.'),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
                     Semantics(
@@ -291,4 +293,35 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
       ),
     ),
   );
+}
+
+/// The matching carriers under the name field, one row each.
+class _CarrierList extends StatelessWidget {
+  const _CarrierList({required this.names, required this.onPick});
+  final List<String> names;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = RiderBizColors.of(context);
+    return Material(
+      key: const Key('operator-suggestions'),
+      color: colors.finance.withValues(alpha: .08),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: scheme.outlineVariant)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        for (var i = 0; i < names.length; i++) ...[
+          if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
+          ListTile(
+            key: Key('operator-suggestion-${names[i]}'),
+            dense: true,
+            title: Text(names[i], style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            onTap: () => onPick(names[i]),
+          ),
+        ],
+      ]),
+    );
+  }
 }

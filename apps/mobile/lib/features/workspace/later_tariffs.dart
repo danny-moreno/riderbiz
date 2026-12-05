@@ -4,6 +4,7 @@ import '../../data/local/riderbiz_database.dart';
 import '../operator_settings/operator_rates_screen.dart';
 import '../operator_settings/operator_tariff_service.dart';
 import 'workday_report_view.dart';
+import 'workday_summary.dart' show LaterTariff;
 import 'workspace_store.dart';
 
 /// After the rider completes a tariff from the day report, services of closed
@@ -11,13 +12,14 @@ import 'workspace_store.dart';
 Future<int> applyLaterTariffs(WorkspaceStore store, RiderBizDatabase database) async {
   final operators = await (database.select(database.logisticsOperators)
         ..where((row) => row.isActive.equals(true))).get();
-  final tariffs = <String, ({String id, int version, int? delivery, int? pickup, String currency})>{};
+  final tariffs = <String, LaterTariff>{};
   for (final operator in operators) {
     final tariff = (await OperatorTariffService(database)
         .activeTariffsForOperator(operatorId: operator.id)).firstOrNull;
     if (tariff == null) continue;
     tariffs[operator.id] = (id: tariff.id, version: tariff.version, delivery: tariff.unitPriceMinor,
-        pickup: tariff.pickupUnitPriceMinor, currency: tariff.currency);
+        pickup: tariff.pickupUnitPriceMinor, currency: tariff.currency,
+        vatIncluded: tariff.pricesIncludeVat);
   }
   return tariffs.isEmpty ? 0 : store.applyLaterTariffs(tariffs);
 }

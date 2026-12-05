@@ -1,7 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart' as ml;
+import 'package:path_provider/path_provider.dart';
 
 import 'expense_receipt.dart';
+import 'ticket_reading.dart';
 import 'work_expense.dart';
 import 'workspace_finance.dart';
 
@@ -22,6 +27,39 @@ class ExpenseDocuments {
   }
   Future<Uint8List> page(ExpenseReceipt receipt, int index) async =>
       (await channel.invokeMethod<Uint8List>('renderPage', {...receipt.toJson(), 'index': index}))!;
+  /// Reads total, IVA and date of a scanned ticket on the phone (ML Kit, no
+  /// network). The page image is deleted at once and the text is not kept.
+  Future<TicketReading> readTicket(ExpenseReceipt receipt) async {
+    final directory = await getTemporaryDirectory();
+    final file = File('${directory.path}/ticket-${DateTime.now().microsecondsSinceEpoch}.png');
+    final recognizer = ml.TextRecognizer(script: ml.TextRecognitionScript.latin);
+    try {
+      await file.writeAsBytes(await page(receipt, 0), flush: true);
+      final result = await recognizer.processImage(ml.InputImage.fromFilePath(file.path));
+      final lines = [for (final block in result.blocks) for (final line in block.lines) line];
+      lines.sort((a, b) => a.boundingBox.top.compareTo(b.boundingBox.top));
+      // Words on the same printed row are joined, so «TOTAL ... 48,60» stays
+      // on one line even when ML Kit splits it in two blocks.
+      final rows = <({double top, double bottom, List<ml.TextLine> parts})>[];
+      for (final line in lines) {
+        final box = line.boundingBox;
+        final row = rows.where((r) => box.center.dy > r.top && box.center.dy < r.bottom).firstOrNull;
+        if (row == null) {
+          rows.add((top: box.top, bottom: box.bottom, parts: [line]));
+        } else {
+          row.parts.add(line);
+        }
+      }
+      return TicketReading.parse([
+        for (final row in rows)
+          ((row.parts..sort((a, b) => a.boundingBox.left.compareTo(b.boundingBox.left)))
+              .map((l) => l.text).join(' ')),
+      ]);
+    } finally {
+      await recognizer.close();
+      if (await file.exists()) await file.delete();
+    }
+  }
   Future<void> discard(ExpenseReceipt receipt) async {
     await channel.invokeMethod<void>('deleteDraft', receipt.toJson());
   }

@@ -44,6 +44,11 @@ class OperatorTariffs extends Table {
 
   DateTimeColumn get createdAt => dateTime()();
 
+  /// Danny, 05-12-2026: whether the prices the rider agreed include IVA.
+  /// Tariffs saved before v7 are taken as «Sin IVA».
+  BoolColumn get pricesIncludeVat =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 
@@ -260,6 +265,12 @@ class RiderBizDatabase extends _$RiderBizDatabase {
           operatorTariffs.pickupUnitPriceMinor,
         );
       }
+      if (from >= 3 && from < 7) {
+        await migrator.addColumn(
+          operatorTariffs,
+          operatorTariffs.pricesIncludeVat,
+        );
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -267,5 +278,5 @@ class RiderBizDatabase extends _$RiderBizDatabase {
   );
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 }

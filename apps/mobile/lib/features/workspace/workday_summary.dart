@@ -1,12 +1,20 @@
 import 'dart:convert';
 
 import '../operator_identification/operator_evidence.dart' show shownOperator;
+import 'vat_estimate.dart';
 import 'work_expense.dart';
 
 /// RB-PUNTO-001: a pending delivery left at a pickup point of its operator's
-/// network. An effected service with no amount until Danny confirms its
-/// tariff: it never takes the delivery tariff by itself.
+/// network. Danny, 05-12-2026: it is paid like a delivery, with the
+/// delivery tariff the rider set for that operator.
 const deliveredAtPoint = 'delivered_point';
+
+/// Results that carry an amount: delivered (also at a pickup point) and
+/// collected.
+const pricedOutcomes = ['delivered', 'collected', deliveredAtPoint];
+
+/// A tariff completed after a close, and whether its prices include IVA.
+typedef LaterTariff = ({String id, int version, int? delivery, int? pickup, String currency, bool vatIncluded});
 
 /// Frozen operational close. It is not a tax return or an invoice.
 abstract final class WorkdaySummary {
@@ -22,6 +30,7 @@ abstract final class WorkdaySummary {
       'tariffVersionSnapshot',
       'unitPriceMinorSnapshot',
       'currencySnapshot',
+      'vatIncludedSnapshot',
       'completedAt',
       'updatedAt',
       'attempts',
@@ -35,7 +44,8 @@ abstract final class WorkdaySummary {
       // Operator label and origin («GLS (Logisfashion)»): not personal data.
       'visibleBrand',
       'tariffAppliedAfterClose',
-      // RB-PUNTO-001: network id and the pending tariff, no point location.
+      // RB-PUNTO-001: network id (no point location); `tariffPending` only
+      // on closes made before 05-12-2026.
       'pickupNetwork',
       'tariffPending',
     ])
@@ -47,7 +57,7 @@ abstract final class WorkdaySummary {
   /// already has an amount is never touched. Each priced service is marked
   /// `tariffAppliedAfterClose`; amounts stay estimates until reconciled.
   static bool unpriced(Map job) {
-    if (!['delivered', 'collected'].contains(job['status'])) return false;
+    if (!pricedOutcomes.contains(job['status'])) return false;
     final price = job['unitPriceMinorSnapshot'], currency = job['currencySnapshot'];
     final version = job['tariffVersionSnapshot'];
     return price is! int || price < 0 || currency is! String ||
@@ -55,7 +65,7 @@ abstract final class WorkdaySummary {
   }
 
   static Map<String, dynamic>? withLaterTariffs(Map<String, dynamic> closure,
-      Map<String, ({String id, int version, int? delivery, int? pickup, String currency})> tariffs, DateTime at) {
+      Map<String, LaterTariff> tariffs, DateTime at) {
     var changed = 0;
     final jobs = [
       for (final raw in (closure['jobs'] as List? ?? const []))
@@ -67,6 +77,7 @@ abstract final class WorkdaySummary {
           changed++;
           return {...job, 'tariffId': tariff.id, 'tariffVersionSnapshot': tariff.version,
             'unitPriceMinorSnapshot': price, 'currencySnapshot': tariff.currency,
+            'vatIncludedSnapshot': tariff.vatIncluded,
             'tariffAppliedAfterClose': at.toIso8601String()};
         }(),
     ];
@@ -76,7 +87,8 @@ abstract final class WorkdaySummary {
       expenses: [for (final e in (closure['expenses'] as List? ?? const []))
         WorkExpense.fromJson(Map<String, dynamic>.from(e as Map))],
       at: DateTime.parse(closure['closedAt'] as String), simulation: closure['simulation'] == true,
-      role: closure['role'] as String? ?? 'owner');
+      role: closure['role'] as String? ?? 'owner',
+      vat: closure['vat'] is Map ? (rate: (closure['vat'] as Map)['rate'] as int?) : null);
     return {...closure, ...rebuilt,
       'tariffsAppliedAfterClose': ((closure['tariffsAppliedAfterClose'] as int?) ?? 0) + changed};
   }
@@ -89,7 +101,14 @@ abstract final class WorkdaySummary {
     required DateTime at,
     required bool simulation,
     required String role,
+    /// The IVA estimate (Danny, 05-12-2026): the rate of the rider's
+    /// territory, null where IVA does not apply. Without it (closes made
+    /// before), no estimate is made.
+    ({int? rate})? vat,
   }) {
+    final rate = vat?.rate;
+    // IVA on the totals, as on an invoice: prices with IVA and without.
+    var grossWithVat = 0, netWithoutVat = 0;
     if (jobs.isEmpty) throw StateError('No hay servicios para cerrar.');
     final ids = <String>{};
     final income = <String, int>{};
@@ -139,7 +158,7 @@ abstract final class WorkdaySummary {
         default:
           throw StateError('Resultado desconocido en la carga.');
       }
-      if (!['delivered', 'collected'].contains(job['status'])) continue;
+      if (!pricedOutcomes.contains(job['status'])) continue;
       final price = job['unitPriceMinorSnapshot'];
       final currency = job['currencySnapshot'];
       final version = job['tariffVersionSnapshot'];
@@ -156,6 +175,14 @@ abstract final class WorkdaySummary {
         continue;
       }
       income[currency] = (income[currency] ?? 0) + price;
+      final included = job['vatIncludedSnapshot'] == true;
+      if (currency == 'EUR') {
+        if (included) {
+          grossWithVat += price;
+        } else {
+          netWithoutVat += price;
+        }
+      }
       final key = jsonEncode([
         job['carrierId'],
         job['tariffId'],
@@ -163,6 +190,7 @@ abstract final class WorkdaySummary {
         kind,
         price,
         currency,
+        included,
       ]);
       final line = lines.putIfAbsent(
         key,
@@ -172,18 +200,34 @@ abstract final class WorkdaySummary {
           'priceMinor': price,
           'currency': currency,
           'tariffVersion': version,
+          'vatIncluded': included,
           'count': 0,
           'totalMinor': 0,
         },
       );
       line['count'] = (line['count'] as int) + 1;
       line['totalMinor'] = (line['totalMinor'] as int) + price;
+      // Without IVA, for the views (Danny, 05-12-2026).
+      if (vat != null && currency == 'EUR') {
+        line['netTotalMinor'] = VatEstimate.base(line['totalMinor'] as int, included: included, rate: rate);
+      }
     }
     final uniqueExpenses = {for (final e in expenses) e.id: e};
     final expenseMinor = uniqueExpenses.values.fold<int>(
       0,
       (sum, e) => sum + e.minor,
     );
+    final incomeBase = netWithoutVat + VatEstimate.base(grossWithVat, included: true, rate: rate);
+    final incomeVat = VatEstimate.vat(netWithoutVat, included: false, rate: rate) +
+        VatEstimate.vat(grossWithVat, included: true, rate: rate);
+    // Expenses: the rate on the ticket; unknown counts whole.
+    var expenseBase = 0, expenseVat = 0, expensesUnknown = 0;
+    for (final e in uniqueExpenses.values) {
+      final ticketRate = rate == null ? null : e.vatRate;
+      if (rate != null && ticketRate == null) expensesUnknown++;
+      expenseBase += VatEstimate.base(e.minor, included: true, rate: ticketRate);
+      expenseVat += VatEstimate.vat(e.minor, included: true, rate: ticketRate);
+    }
     return jsonDecode(
       jsonEncode({
         'id': id,
@@ -209,6 +253,15 @@ abstract final class WorkdaySummary {
         'lines': lines.values.toList(),
         'expensesMinor': expenseMinor,
         'resultEurMinor': (income['EUR'] ?? 0) - expenseMinor,
+        if (vat != null) 'vat': {
+          'rate': rate,
+          'incomeBase': incomeBase,
+          'incomeVat': incomeVat,
+          'expenseBase': expenseBase,
+          'expenseVat': expenseVat,
+          'expensesUnknown': expensesUnknown,
+          'resultBase': incomeBase - expenseBase,
+        },
         'expenses': uniqueExpenses.values.map((e) => e.toJson()).toList(),
         'jobs': [for (final job in jobs) withoutRecipient(job)],
       }),
@@ -240,7 +293,7 @@ abstract final class WorkdaySummary {
       ['Resultado', 'Cantidad'],
       ['Entregas efectuadas', summary['delivered']],
       ['Recogidas efectuadas', summary['collected']],
-      ['Entregas en punto de recogida (tarifa pendiente)', summary['deliveredAtPoint'] ?? 0],
+      ['Entregas en punto de recogida (tarifa de entrega)', summary['deliveredAtPoint'] ?? 0],
       ['Entregas no efectuadas', summary['failedDeliveries']],
       ['Recogidas no efectuadas', summary['failedPickups']],
       ['Entregas devueltas al operador', summary['returnedToOperator'] ?? 0],
@@ -271,6 +324,20 @@ abstract final class WorkdaySummary {
       if (viaCounts(summary['jobs'] as List).isNotEmpty) ...[
         ['Operador de última milla · origen', 'Paquetes'],
         for (final entry in viaCounts(summary['jobs'] as List).entries) [entry.key, entry.value],
+      ],
+      if (!employee && summary['vat'] is Map) ...[
+        if ((summary['vat'] as Map)['rate'] == null)
+          ['IVA no aplicable en Canarias, Ceuta y Melilla: RiderBiz no estima el IGIC ni el IPSI']
+        else ...[
+          ['IVA estimado · apoyo, no presenta impuestos', 'Importe', 'Moneda'],
+          ['Ingresos sin IVA', money((summary['vat'] as Map)['incomeBase'] as int), 'EUR'],
+          ['IVA de tus ingresos', money((summary['vat'] as Map)['incomeVat'] as int), 'EUR'],
+          ['Gastos sin IVA', money((summary['vat'] as Map)['expenseBase'] as int), 'EUR'],
+          ['IVA de tus gastos', money((summary['vat'] as Map)['expenseVat'] as int), 'EUR'],
+          ['Resultado sin IVA', money((summary['vat'] as Map)['resultBase'] as int), 'EUR'],
+          if (((summary['vat'] as Map)['expensesUnknown'] as int? ?? 0) > 0)
+            ['Gastos con IVA sin indicar (cuentan enteros)', (summary['vat'] as Map)['expensesUnknown']],
+        ],
       ],
       ['Gasto', 'Importe', 'Moneda'],
       for (final expense in summary['expenses'] as List)

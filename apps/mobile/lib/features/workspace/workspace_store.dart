@@ -6,6 +6,7 @@ import '../route_optimization/route_optimization_models.dart' show RouteCoordina
 import 'stop_code.dart';
 import '../postal/street_rule_e.dart' show canonicalStopStreet;
 import 'work_expense.dart';
+import 'vat_estimate.dart';
 import 'workday_summary.dart';
 import '../operator_identification/pickup_networks.dart';
 export 'work_expense.dart';
@@ -903,7 +904,7 @@ class WorkspaceStore extends ChangeNotifier {
   /// Prices the services of closed days that have no amount with tariffs
   /// completed later. Returns how many services were priced.
   Future<int> applyLaterTariffs(
-      Map<String, ({String id, int version, int? delivery, int? pickup, String currency})> tariffs,
+      Map<String, LaterTariff> tariffs,
       {DateTime? at}) async {
     var priced = 0;
     await _commit(() {
@@ -927,6 +928,7 @@ class WorkspaceStore extends ChangeNotifier {
         if (tariff == null || unit == null || job['fixture'] == true || !WorkdaySummary.unpriced(job)) return false;
         job.addAll({'tariffId': tariff.id, 'tariffVersionSnapshot': tariff.version,
           'unitPriceMinorSnapshot': unit, 'currencySnapshot': tariff.currency,
+          'vatIncludedSnapshot': tariff.vatIncluded,
           'tariffAppliedAfterClose': now.toIso8601String()});
         return true;
       }
@@ -979,6 +981,7 @@ class WorkspaceStore extends ChangeNotifier {
         at: now,
         simulation: isSimulation,
         role: setup['role'] as String? ?? 'owner',
+        vat: (rate: VatEstimate.rateForAreas(setup['areas'])),
         expenses: expenses
             .where(
               (e) =>

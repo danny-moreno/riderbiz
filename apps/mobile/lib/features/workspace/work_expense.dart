@@ -1,4 +1,5 @@
 import 'expense_receipt.dart';
+import 'vat_estimate.dart';
 
 class WorkExpense {
   const WorkExpense({
@@ -9,6 +10,7 @@ class WorkExpense {
     this.note = '',
     this.ownerOnly = false,
     this.receipt,
+    this.vatRate,
   });
   final String id;
   final int minor;
@@ -17,6 +19,9 @@ class WorkExpense {
   final String note;
   final bool ownerOnly;
   final ExpenseReceipt? receipt;
+  /// IVA rate on the ticket (21, 10 or 4); null when unknown («No sé») or
+  /// for expenses saved before 05-12-2026.
+  final int? vatRate;
   Map<String, Object> toJson() => {
     'id': id,
     'minor': minor,
@@ -24,6 +29,7 @@ class WorkExpense {
     'date': date.toIso8601String(),
     'note': note,
     if (ownerOnly) 'ownerOnly': true,
+    'vatRate': ?vatRate,
     if (receipt case final document?) 'receipt': document.toJson(),
   };
   factory WorkExpense.fromJson(Map<String, dynamic> row) {
@@ -36,6 +42,8 @@ class WorkExpense {
       date: DateTime.parse(row['date'] as String),
       note: row['note'] as String? ?? '',
       ownerOnly: row['ownerOnly'] == true,
+      vatRate: row['vatRate'] is int && VatEstimate.expenseRates.contains(row['vatRate'])
+          ? row['vatRate'] as int : null,
       receipt: row['receipt'] == null ? null
         : ExpenseReceipt.fromJson(Map<String, dynamic>.from(row['receipt'] as Map)),
     );

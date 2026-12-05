@@ -21,7 +21,7 @@ void main() {
       await old.close();
       final db = RiderBizDatabase.forTesting(schema.newConnection());
       try {
-        await verifier.migrateAndValidate(db, 6);
+        await verifier.migrateAndValidate(db, 7);
         final rate = await db.select(db.operatorTariffs).getSingle();
         expect(rate.unitPriceMinor, 125);
         expect(rate.pickupUnitPriceMinor, isNull);

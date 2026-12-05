@@ -13,7 +13,7 @@ void main() {
       ]);
     expect(closure['unpriced'], 2);
     final next = WorkdaySummary.withLaterTariffs(closure,
-        {'op1': (id: 't1', version: 2, delivery: 150, pickup: null, currency: 'EUR')}, DateTime.utc(2026, 11, 23));
+        {'op1': (id: 't1', version: 2, delivery: 150, pickup: null, currency: 'EUR', vatIncluded: false)}, DateTime.utc(2026, 11, 23));
     expect(next, isNotNull);
     expect(next!['unpriced'], 1); // op2 still has no tariff
     expect(next['incomeByCurrency'], {'EUR': 250});
@@ -33,7 +33,7 @@ void main() {
       {'id': 2, 'kind': 'delivery', 'status': 'delivered', 'carrierId': 'op1', 'tariffId': 't0',
         'tariffVersionSnapshot': 1, 'unitPriceMinorSnapshot': 90, 'currencySnapshot': 'EUR'}];
     store.workloadHistory = [<String, dynamic>{'id': 'L0', 'jobs': [<String, dynamic>{'id': 3, 'kind': 'delivery', 'status': 'delivered', 'carrierId': 'op1'}]}];
-    final priced = await store.applyLaterTariffs({'op1': (id: 't1', version: 2, delivery: 150, pickup: null, currency: 'EUR')});
+    final priced = await store.applyLaterTariffs({'op1': (id: 't1', version: 2, delivery: 150, pickup: null, currency: 'EUR', vatIncluded: false)});
     expect(priced, 2);
     expect(store.jobs.first['unitPriceMinorSnapshot'], 150);
     expect(store.jobs.last['unitPriceMinorSnapshot'], 90); // never touched

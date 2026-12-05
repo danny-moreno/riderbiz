@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'vat_estimate.dart';
 import 'workday_summary.dart';
 import 'workspace_store.dart';
 
@@ -60,14 +61,19 @@ class AccountsRange {
 class AccountsSnapshot {
   AccountsSnapshot._({required this.incomeByCurrency, required this.lines,
     required this.expenses, required this.unpriced, required this.completed,
-    required this.undated});
+    required this.undated, required this.vat, required this.vatRate});
   final Map<String, int> incomeByCurrency;
   final List<Map<String, dynamic>> lines;
   final List<WorkExpense> expenses;
   final int unpriced, completed, undated;
-  int get income => incomeByCurrency['EUR'] ?? 0;
-  int get spending => expenses.fold<int>(0, (sum, expense) => sum + expense.minor);
+  /// Without IVA (Danny, 05-12-2026); rate null where IVA does not apply.
+  int get income => vat?['incomeBase'] as int? ?? incomeByCurrency['EUR'] ?? 0;
+  int get spending => expenses.fold<int>(0, (sum, e) => sum +
+      VatEstimate.base(e.minor, included: true, rate: vatRate == null ? null : e.vatRate));
   int get result => income - spending;
+  final int? vatRate;
+  /// IVA of income and expenses, as estimated by [WorkdaySummary.build].
+  final Map<String, dynamic>? vat;
   Map<String, int> get categories {
     final result = <String, int>{};
     for (final expense in expenses) {
@@ -96,7 +102,7 @@ class AccountsSnapshot {
     for (final entry in unique.entries) {
       final job = entry.value;
       if ((job['fixture'] == true && !store.isSimulation) ||
-          !['delivered', 'collected'].contains(job['status'])) {
+          !pricedOutcomes.contains(job['status'])) {
         continue;
       }
       final raw = job['completedAt'] ?? job['updatedAt'];
@@ -117,13 +123,16 @@ class AccountsSnapshot {
       }
     }
     final expenses = expenseIds.values.toList()..sort((a, b) => b.date.compareTo(a.date));
+    final vatRate = VatEstimate.rateForAreas(store.setup['areas']);
     final summary = selected.isEmpty ? null : WorkdaySummary.build(
       id: 'ACCOUNTS-READ-ONLY', worker: store.name, simulation: store.isSimulation,
-      role: employee ? 'employee' : 'owner', at: range.end, jobs: selected, expenses: expenses);
+      role: employee ? 'employee' : 'owner', at: range.end, jobs: selected, expenses: expenses,
+      vat: (rate: vatRate));
     return AccountsSnapshot._(
       incomeByCurrency: Map<String, int>.from(summary?['incomeByCurrency'] as Map? ?? const {}),
       lines: [for (final line in summary?['lines'] as List? ?? const []) Map<String, dynamic>.from(line as Map)],
       expenses: expenses, unpriced: summary?['unpriced'] as int? ?? 0,
-      completed: selected.length, undated: undated);
+      completed: selected.length, undated: undated, vatRate: vatRate,
+      vat: summary?['vat'] == null ? null : Map<String, dynamic>.from(summary!['vat'] as Map));
   }
 }

@@ -36,6 +36,7 @@ class AddOperatorRequest {
     required DateTime at,
     required OperatorDuration duration,
     int days = 1,
+    this.pricesIncludeVat = false,
   }) : name = _operatorName(name),
        validFrom = DateTime.fromMillisecondsSinceEpoch(
          at.millisecondsSinceEpoch ~/ 1000 * 1000, isUtc: true,
@@ -44,6 +45,8 @@ class AddOperatorRequest {
 
   final String id, name;
   final int deliveryMinor, pickupMinor;
+  /// «Tus precios son: Sin IVA · Con IVA» (Danny, 05-12-2026).
+  final bool pricesIncludeVat;
   final DateTime validFrom;
   final DateTime? validUntil;
 }
@@ -80,6 +83,7 @@ class AddOperatorService {
             _operatorName(owner.name).toLowerCase() != request.name.toLowerCase() ||
             previousAttempt.unitPriceMinor != request.deliveryMinor ||
             previousAttempt.pickupUnitPriceMinor != request.pickupMinor ||
+            previousAttempt.pricesIncludeVat != request.pricesIncludeVat ||
             previousAttempt.currency != 'EUR' ||
             !previousAttempt.validFrom.isAtSameMomentAs(request.validFrom) ||
             !_sameEnd(previousAttempt.validUntil, request.validUntil)) {
@@ -98,6 +102,7 @@ class AddOperatorService {
           tariffId: request.id,
           unitPriceMinor: request.deliveryMinor,
           pickupUnitPriceMinor: request.pickupMinor,
+          pricesIncludeVat: request.pricesIncludeVat,
           currency: 'EUR',
           validFrom: request.validFrom,
           createdAt: request.validFrom,
@@ -117,10 +122,16 @@ class AddOperatorService {
           .get();
       // A later contract must not extend an expired contract across the gap.
       // An active or future contract requires deliberate editing in Settings.
-      if (!operator.isActive || tariffs.any((rate) =>
+      if (tariffs.any((rate) =>
           rate.isActive && (rate.validUntil == null ||
               rate.validUntil!.isAfter(request.validFrom)))) {
         throw const OperatorAlreadyConfigured();
+      }
+      // A removed operator comes back when the rider adds it again.
+      if (!operator.isActive) {
+        await (database.update(database.logisticsOperators)
+              ..where((row) => row.id.equals(operator.id)))
+            .write(const LogisticsOperatorsCompanion(isActive: Value(true)));
       }
       final version = tariffs.fold<int>(
         0, (highest, rate) => rate.version > highest ? rate.version : highest,
@@ -136,6 +147,7 @@ class AddOperatorService {
           validFrom: request.validFrom,
           validUntil: Value(request.validUntil),
           createdAt: request.validFrom,
+          pricesIncludeVat: Value(request.pricesIncludeVat),
         ),
       );
     });

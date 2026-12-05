@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+body{margin:0;min-height:900px;font-family:Poppins,Arial,sans-serif;background:#030D2C;color:#FAFAFA;width:390px}
+.bar{display:flex;align-items:center;gap:18px;padding:18px 20px;font-size:22px;font-weight:700}
+.wrap{padding:4px 16px 90px}
+h2{font-size:15px;margin:18px 4px 2px;color:#BFF52C}
+.sub{font-size:12px;color:#AAB4CF;margin:0 4px 8px}
+.card{background:linear-gradient(135deg,#091739,#0d2650);border:1px solid #23345e;border-radius:14px;padding:12px 12px 10px 14px;margin:8px 0;display:flex;gap:8px}
+.card .info{flex:1}.name{font-weight:700;font-size:15px}.line{font-size:12.5px;color:#D6DCEB;line-height:1.5}
+.icons{display:flex;gap:2px;align-items:flex-start}.ic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px}
+.del{color:#FF8A80}.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:8px;background:#1e3a2f;color:#7EE2A8;margin-top:4px}
+.tag.end{background:#3a2a1e;color:#F5C07A}
+.hist .card{opacity:.85}
+.search{border:1px solid #3a4a74;border-radius:12px;padding:12px 14px;color:#8E9AB8;font-size:14px;margin:6px 0 4px}
+.fab{position:fixed;right:16px;bottom:18px;white-space:nowrap;background:#BFF52C;color:#030D2C;border-radius:16px;padding:14px 18px;font-weight:700}
+.dlg{background:#0d2148;border-radius:18px;padding:18px;margin:14px 0;border:1px solid #2d4372}
+.dlg b{font-size:17px}.dlg p{font-size:13px;color:#D6DCEB;line-height:1.5;margin:8px 0}
+.btns{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}.b1{color:#5FE3E8;padding:10px}.b2{background:#FF8A80;color:#2a0505;border-radius:12px;padding:10px 16px;font-weight:700}
+.lbl{font-size:11px;color:#8E9AB8;margin:20px 4px 0;text-transform:uppercase;letter-spacing:.5px}
+</style></head><body>
+<div class="bar">←&nbsp; Operadores y tarifas</div>
+<div class="wrap">
+<div class="search">🔍 Buscar operador</div>
+<h2>Habituales</h2><p class="sub">Definitivos. Se usan en cada jornada.</p>
+<div class="card"><div class="info"><div class="name">GLS</div><div class="line">Entrega 1,20 € · Recogida 0,90 € · Sin IVA</div></div><div class="icons"><div class="ic">🗺️</div><div class="ic">✏️</div><div class="ic del">🗑️</div></div></div>
+<div class="card"><div class="info"><div class="name">CTT Express</div><div class="line">Entrega 1,20 € · Recogida 0,90 € · Sin IVA</div></div><div class="icons"><div class="ic">🗺️</div><div class="ic">✏️</div><div class="ic del">🗑️</div></div></div>
+<div class="card"><div class="info"><div class="name">Amazon</div><div class="line">Entrega 1,10 € · Recogida 0,00 € · Sin IVA</div></div><div class="icons"><div class="ic">🗺️</div><div class="ic">✏️</div><div class="ic del">🗑️</div></div></div>
+<h2>Colaboraciones puntuales</h2><p class="sub">Historial de «Solo hoy» y «Por días». Más reciente arriba.</p>
+<div class="hist">
+<div class="card"><div class="info"><div class="name">NACEX</div><div class="line">Entrega 1,50 € · Recogida 1,00 € · Con IVA</div><span class="tag">Activo hasta el 8/12</span></div><div class="icons"><div class="ic">✏️</div><div class="ic del">🗑️</div></div></div>
+<div class="card"><div class="info"><div class="name">SEUR</div><div class="line">Del 2/12 al 3/12 · Entrega 1,30 €</div><span class="tag end">Terminado</span></div><div class="icons"><div class="ic">↻</div><div class="ic del">🗑️</div></div></div>
+</div>
+<div class="lbl">Al tocar 🗑️</div>
+<div class="dlg"><b>¿Eliminar SEUR?</b><p>Deja de aparecer en tu lista y en nuevas jornadas. Tus cuentas y jornadas anteriores conservan sus importes.</p><div class="btns"><span class="b1">Cancelar</span><span class="b2">Eliminar</span></div></div>
+</div>
+</body></html>

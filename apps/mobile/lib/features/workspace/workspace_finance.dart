@@ -1,6 +1,8 @@
 import '../../data/local/riderbiz_database.dart';
 import '../delivery_reports/delivery_report_service.dart';
 import 'workspace_store.dart';
+import 'vat_estimate.dart';
+import 'workday_summary.dart' show pricedOutcomes;
 
 String euro(int value) =>
     '${value < 0 ? '-' : ''}${value.abs() ~/ 100},${(value.abs() % 100).toString().padLeft(2, '0')} €';
@@ -20,6 +22,7 @@ class WorkspaceFinance {
     this.simulation = false,
     this.recentDailyIncome = const [],
     this.todayUnpriced = 0,
+    this.vatRate = VatEstimate.generalRate,
   });
   final List<SyntheticPackage> packages;
   final DeliveryReport report;
@@ -30,8 +33,14 @@ class WorkspaceFinance {
   final bool simulation;
   final List<int> recentDailyIncome;
   final int todayUnpriced;
+  /// Rate of the rider's territory; null where IVA does not apply.
+  final int? vatRate;
+  /// Income without IVA (Danny, 05-12-2026).
   int get income => report.totalMinorForCurrency('EUR');
-  int get spending => expenses.fold(0, (n, e) => n + e.minor);
+  /// Expenses without IVA, by the rate on each ticket (unknown: whole).
+  int get spending => expenses.fold(0, (n, e) => n + expenseBase(e, vatRate));
+  static int expenseBase(WorkExpense e, int? territory) =>
+      VatEstimate.base(e.minor, included: true, rate: territory == null ? null : e.vatRate);
   int get completed =>
       completedServices ??
       packages.where((p) => p.status == 'delivered').length;
@@ -60,9 +69,10 @@ class WorkspaceFinance {
         ].where(
           (j) =>
               (j['fixture'] != true || store.isSimulation) &&
-              ['delivered', 'collected'].contains(j['status']),
+              pricedOutcomes.contains(j['status']),
         );
     final incomes = List<int>.filled(5, 0), spends = List<int>.filled(5, 0);
+    final vatRate = VatEstimate.rateForAreas(store.setup['areas']);
     final today = DateTime.now();
     final recentDays = {
       for (var i = 0; i < 7; i++)
@@ -78,7 +88,11 @@ class WorkspaceFinance {
       final inMonth = !date.isBefore(start) && date.isBefore(end);
       final day = recentDays[DateTime(date.year, date.month, date.day)];
       if (!inMonth && day == null) continue;
-      final price = job['unitPriceMinorSnapshot'];
+      final gross = job['unitPriceMinorSnapshot'];
+      // Income is shown without IVA (Danny, 05-12-2026).
+      final price = gross is int && gross >= 0
+          ? VatEstimate.base(gross, included: job['vatIncludedSnapshot'] == true, rate: vatRate)
+          : gross;
       if (inMonth) completed++;
       if (price is! int ||
           price < 0 ||
@@ -133,7 +147,7 @@ class WorkspaceFinance {
         )
         .toList();
     for (final e in expenses) {
-      spends[(e.date.toLocal().day - 1) ~/ 7] += e.minor;
+      spends[(e.date.toLocal().day - 1) ~/ 7] += expenseBase(e, vatRate);
     }
     return WorkspaceFinance(
       packages: packages,
@@ -159,6 +173,7 @@ class WorkspaceFinance {
       simulation: store.isSimulation,
       recentDailyIncome: dailyIncome,
       todayUnpriced: todayUnpriced,
+      vatRate: vatRate,
     );
   }
 

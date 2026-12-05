@@ -61,7 +61,7 @@ void main() {
       schema.newConnection(),
     );
 
-    await verifier.migrateAndValidate(migratedDatabase, 6);
+    await verifier.migrateAndValidate(migratedDatabase, 7);
 
     final migratedPackage = await (migratedDatabase.select(
       migratedDatabase.syntheticPackages,
@@ -123,7 +123,7 @@ void main() {
       schema.newConnection(),
     );
 
-    await verifier.migrateAndValidate(migratedDatabase, 6);
+    await verifier.migrateAndValidate(migratedDatabase, 7);
 
     final migratedOperator = await (migratedDatabase.select(
       migratedDatabase.logisticsOperators,
@@ -207,7 +207,7 @@ void main() {
       final database = RiderBizDatabase.forTesting(schema.newConnection());
 
       try {
-        await verifier.migrateAndValidate(database, 6);
+        await verifier.migrateAndValidate(database, 7);
 
         final package = await (database.select(
           database.syntheticPackages,

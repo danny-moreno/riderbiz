@@ -75,7 +75,7 @@ void main() {
     expect(store.enabledPickupNetwork('GLS'), isNull);
   });
 
-  test('a pending delivery left at a point is effected, without amount, and closes the day', () async {
+  test('a pending delivery left at a point is effected, with the delivery tariff, and closes the day', () async {
     final store = WorkspaceStore(memoryOnly: true)
       ..setup = {'role': 'owner', 'workRouteId': 'R'}
       ..jobs = [
@@ -84,7 +84,9 @@ void main() {
       ];
     addTearDown(store.dispose);
     await store.recordWorkResult(1, deliveredAtPoint, allowRetryOutcome: true,
-        billing: {'carrierName': 'GLS', 'pickupNetwork': 'gls', 'tariffPending': true});
+        billing: {'carrierId': 'gls-op', 'carrierName': 'GLS', 'pickupNetwork': 'gls',
+          'tariffId': 't1', 'tariffVersionSnapshot': 1, 'unitPriceMinorSnapshot': 150,
+          'currencySnapshot': 'EUR'});
     final job = store.jobs.first;
     expect(job['status'], deliveredAtPoint);
     expect(job['resolved'], isTrue);
@@ -99,10 +101,11 @@ void main() {
     expect(summary['deliveredAtPoint'], 1);
     expect(summary['delivered'], 1);
     expect(summary['pending'], 0);
-    // Never priced by itself, also with later tariffs.
+    // Danny, 05-12-2026: paid like a delivery, with the delivery tariff.
     expect(WorkdaySummary.unpriced(summary['jobs'][0] as Map), isFalse);
+    expect(summary['incomeByCurrency'], {'EUR': 150});
     final csv = WorkdaySummary.csv(summary, employee: false);
-    expect(csv, contains('"Entregas en punto de recogida (tarifa pendiente)";"1"'));
+    expect(csv, contains('"Entregas en punto de recogida (tarifa de entrega)";"1"'));
   });
 
   for (final dark in [false, true]) {

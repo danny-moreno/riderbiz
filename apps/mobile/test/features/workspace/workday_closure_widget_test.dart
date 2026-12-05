@@ -74,10 +74,14 @@ void main() {
       await tester.pumpAndSettle(const Duration(milliseconds: 100));
       expect(store.workdayClosed, isTrue);
       expect(store.shiftStarted, isFalse);
-      expect(find.byKey(const Key('workday-closed-summary')), findsOneWidget);
-      expect(find.byKey(const Key('report-result')), findsOneWidget);
+      // Danny, 05-12-2026: the close opens «Cuentas» on the day, with the report.
+      expect(find.byKey(const Key('accounts-screen')), findsOneWidget);
+      expect(find.byKey(const Key('accounts-workday-saved')), findsOneWidget);
+      expect(find.byKey(const Key('accounts-result')), findsOneWidget);
+      expect(find.byKey(const Key('accounts-period-label')), findsOneWidget);
+      expect(find.byKey(ValueKey('accounts-activity-${store.currentWorkdayClosure!['id']}')), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Entregas para otro día: 1'), 250,
-        scrollable: find.descendant(of: find.byKey(const Key('workday-report-list')),
+        scrollable: find.descendant(of: find.byKey(const Key('accounts-list')),
           matching: find.byType(Scrollable)).first);
       expect(find.text('Entregas para otro día: 1'), findsOneWidget);
       expect(tester.takeException(), isNull);

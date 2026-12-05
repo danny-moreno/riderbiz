@@ -7,6 +7,8 @@ import '../../theme/riderbiz_palette.dart';
 import '../operator_settings/operator_tariff_service.dart';
 import 'workspace_components.dart';
 import 'workspace_finance.dart' show euro;
+import 'vat_estimate.dart';
+import 'workday_summary.dart' show deliveredAtPoint;
 
 class RouteIncomeEstimate {
   const RouteIncomeEstimate(this.deliveries, this.pickups, this.unpriced);
@@ -16,8 +18,10 @@ class RouteIncomeEstimate {
 
   static Future<RouteIncomeEstimate> load(
     RiderBizDatabase database,
-    List<Map<String, dynamic>> jobs,
-  ) async {
+    List<Map<String, dynamic>> jobs, {
+    /// Income is estimated without IVA (Danny, 05-12-2026).
+    int? vatRate = VatEstimate.generalRate,
+  }) async {
     final ids = jobs
         .where((job) => job['status'] == 'pending')
         .map((job) => job['carrierId'])
@@ -44,17 +48,23 @@ class RouteIncomeEstimate {
     for (final job in jobs) {
       final pickup = job['kind'] == 'pickup';
       final status = job['status'];
-      final int? minor;
+      int? minor;
+      var included = false;
       if (status == 'pending') {
         final rate = tariffs[job['carrierId']];
         minor = rate != null && rate.currency == 'EUR'
             ? (pickup ? rate.pickupUnitPriceMinor : rate.unitPriceMinor)
             : null;
-      } else if (status == (pickup ? 'collected' : 'delivered')) {
+        included = rate?.pricesIncludeVat ?? false;
+      } else if (pickup ? status == 'collected' : ['delivered', deliveredAtPoint].contains(status)) {
         final saved = job['unitPriceMinorSnapshot'];
         minor = job['currencySnapshot'] == 'EUR' && saved is int ? saved : null;
+        included = job['vatIncludedSnapshot'] == true;
       } else {
         continue;
+      }
+      if (minor != null && minor >= 0) {
+        minor = VatEstimate.base(minor, included: included, rate: vatRate);
       }
       if (minor == null || minor < 0) {
         unpriced++;
@@ -216,7 +226,7 @@ class WorkdayPreparationOverview extends StatelessWidget {
                       ),
                       workNote(
                         income.unpriced == 0
-                            ? 'Según tarifas registradas'
+                            ? 'Sin IVA, según tarifas registradas'
                             : 'Previsión parcial. ${income.unpriced} servicios sin tarifa en EUR.',
                       ),
                     ],

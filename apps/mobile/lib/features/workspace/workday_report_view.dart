@@ -16,6 +16,7 @@ import 'workspace_finance.dart';
 import 'workday_summary.dart';
 import 'work_expense.dart';
 import 'expense_document_views.dart';
+import 'vat_breakdown.dart';
 
 String _money(int minor, String currency) {
   if (currency == 'EUR') {
@@ -64,7 +65,10 @@ class WorkdaySummaryScreen extends StatelessWidget {
         .where((e) => !employee || e['ownerOnly'] != true).toList();
     final spending = expenses.fold<int>(0, (sum, e) => sum + (e['minor'] as int));
     final incomes = Map<String, dynamic>.from(summary['incomeByCurrency'] as Map);
-    final jobs = (summary['jobs'] as List).cast<Map>();
+    // Closes from 05-12-2026 carry the IVA estimate; earlier ones keep their
+    // amounts as recorded.
+    final vat = !employee && summary['vat'] is Map && (summary['vat'] as Map)['rate'] != null
+        ? summary['vat'] as Map : null;
     final groups = <(String, String), List<Map<String, dynamic>>>{};
     if (!employee) {
       for (final entry in summary['lines'] as List) {
@@ -74,7 +78,6 @@ class WorkdaySummaryScreen extends StatelessWidget {
     }
     final bodyStyle = theme.textTheme.bodySmall!;
     final titleStyle = theme.textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w700);
-    final failed = _count('failedDeliveries') + _count('failedPickups');
     return Scaffold(
       key: const Key('workday-closed-summary'),
       appBar: AppBar(toolbarHeight: RiderBizHeader.toolbarHeight(context),
@@ -111,17 +114,20 @@ class WorkdaySummaryScreen extends StatelessWidget {
             border: colors.finance.withValues(alpha: .4),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(employee ? 'Gastos de trabajo' : 'Resultado registrado', style: titleStyle),
-              Text(employee ? euro(spending) : euro(((incomes['EUR'] as int?) ?? 0) - spending),
+              Text(employee ? euro(spending) : euro(vat != null ? vat['resultBase'] as int
+                  : ((incomes['EUR'] as int?) ?? 0) - spending),
                 key: const Key('report-result'),
                 style: TextStyle(fontSize: 34, height: 1.15,
                   fontWeight: FontWeight.w700, color: colors.finance)),
               if (!employee) ...[
-                Text('Antes de impuestos · EUR', style: bodyStyle),
+                Text(vat != null ? 'Sin IVA · ingresos menos gastos · EUR' : 'Antes de impuestos · EUR', style: bodyStyle),
                 const Divider(height: 18),
                 LayoutBuilder(builder: (context, box) {
-                  final income = _Metric(label: 'Ingresos', amount: euro((incomes['EUR'] as int?) ?? 0),
+                  final income = _Metric(label: vat != null ? 'Ingresos sin IVA' : 'Ingresos',
+                    amount: euro(vat != null ? vat['incomeBase'] as int : (incomes['EUR'] as int?) ?? 0),
                     amountKey: const Key('report-income'), color: colors.finance);
-                  final cost = _Metric(label: 'Gastos', amount: euro(spending),
+                  final cost = _Metric(label: vat != null ? 'Gastos sin IVA' : 'Gastos',
+                    amount: euro(vat != null ? vat['expenseBase'] as int : spending),
                     amountKey: const Key('report-expenses'), color: palette.foreground);
                   if (box.maxWidth < 240 || MediaQuery.textScalerOf(context).scale(14) > 21) {
                     return Column(crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -133,6 +139,7 @@ class WorkdaySummaryScreen extends StatelessWidget {
                     const SizedBox(width: 12), Expanded(child: cost),
                   ]);
                 }),
+                if (!employee && summary['vat'] is Map) VatBreakdown(vat: summary['vat'] as Map),
                 for (final entry in incomes.entries.where((e) => e.key != 'EUR')) ...[
                   const SizedBox(height: 8), _MoneyRow(label: 'Ingresos en ${entry.key}',
                     amount: _money(entry.value as int, entry.key), amountKey: ValueKey('report-income-${entry.key}')),
@@ -146,52 +153,7 @@ class WorkdaySummaryScreen extends StatelessWidget {
             detail: onFixUnpriced == null ? 'Su importe aún no está incluido.'
                 : 'Su importe aún no está incluido. Toca para completar la tarifa.',
             onTap: onFixUnpriced == null ? null : () => onFixUnpriced!(context)),
-          _ReportPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            LayoutBuilder(builder: (context, box) {
-              final count = Text('${_count('total')} paquetes registrados', style: bodyStyle);
-              if (MediaQuery.textScalerOf(context).scale(14) > 21 || box.maxWidth < 290) {
-                return Column(crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [Text('Tu reparto', style: titleStyle), count]);
-              }
-              return Row(children: [Text('Tu reparto', style: titleStyle),
-                const SizedBox(width: 8), Expanded(child: Align(alignment: Alignment.centerRight, child: count))]);
-            }),
-            const SizedBox(height: 10),
-            LayoutBuilder(builder: (context, box) {
-              final delivered = _Activity(label: 'Entregas', completed: _count('delivered') + _count('deliveredAtPoint'),
-                total: jobs.where((j) => j['kind'] == 'delivery').length, icon: Icons.inventory_2_outlined);
-              final collected = _Activity(label: 'Recogidas', completed: _count('collected'),
-                total: jobs.where((j) => j['kind'] == 'pickup').length, icon: Icons.move_to_inbox_outlined);
-              if (MediaQuery.textScalerOf(context).scale(14) > 21) {
-                return Column(crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [delivered, const SizedBox(height: 8), collected]);
-              }
-              return IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [Expanded(child: delivered), const SizedBox(width: 8), Expanded(child: collected)]));
-            }),
-            const SizedBox(height: 8),
-            // Only with value for the rider: no notice for zero cases.
-            if (failed > 0) _ReportNotice(embedded: true, icon: Icons.schedule_outlined,
-              title: '$failed ${failed == 1 ? 'no efectuado' : 'no efectuados'}',
-              detail: '${_count('failedDeliveries')} entregas y ${_count('failedPickups')} recogidas no efectuadas'
-                '${_count('returnedToOperator') > 0 ? '\n${_count('returnedToOperator')} entregas devueltas al operador, incluidas en las no efectuadas.' : ''}'),
-            // RB-PUNTO-001: effected, with no amount until its tariff is confirmed.
-            if (_count('deliveredAtPoint') > 0) Text(
-              '${_count('deliveredAtPoint')} ${_count('deliveredAtPoint') == 1 ? 'entrega' : 'entregas'} en punto de recogida · tarifa pendiente',
-              key: const Key('report-delivered-at-point'), style: bodyStyle),
-            if (_count('cancelled') > 0) Text('${_count('cancelled')} cancelados', style: bodyStyle),
-            if (_count('pending') > 0) Text('${_count('pending')} pendientes', style: bodyStyle),
-            if (_count('rescheduledDeliveries') > 0) Text('Entregas para otro día: ${_count('rescheduledDeliveries')}', style: bodyStyle),
-            if (_count('rescheduledPickups') > 0) Text('Recogidas para otro día: ${_count('rescheduledPickups')}', style: bodyStyle),
-            for (final job in jobs)
-              if (job['status'] == 'rescheduled') Text(
-                '${job['kind'] == 'pickup' ? 'Recogida' : 'Entrega'} #${job['originalId'] ?? job['id']} · '
-                '${dayLabel(DateTime.parse(job['scheduledFor'] as String))}', style: bodyStyle),
-            // Origin printed with the last-mile operator; counts only.
-            for (final entry in WorkdaySummary.viaCounts(jobs).entries)
-              Text('${entry.key}: ${entry.value} ${entry.value == 1 ? 'paquete' : 'paquetes'}',
-                key: ValueKey('report-via-${entry.key}'), style: bodyStyle),
-          ])),
+          WorkdayActivityPanel(summary: summary),
           if (!employee) _ReportPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('Ingresos por operador', style: titleStyle),
             Text('${groups.values.expand((lines) => lines).fold<int>(0, (sum, line) => sum + (line['count'] as int))} servicios con tarifa', style: bodyStyle),
@@ -202,12 +164,12 @@ class WorkdaySummaryScreen extends StatelessWidget {
               leading: RiderBizIcon(Icons.local_shipping_outlined, size: 22, color: palette.foreground),
               trailing: const SizedBox.shrink(),
               title: _MoneyRow(label: entry.key.$1,
-                amount: _money(entry.value.fold<int>(0, (sum, line) => sum + (line['totalMinor'] as int)), entry.key.$2)),
+                amount: _money(entry.value.fold<int>(0, (sum, line) => sum + ((line['netTotalMinor'] ?? line['totalMinor']) as int)), entry.key.$2)),
               subtitle: Text('${entry.value.fold<int>(0, (sum, line) => sum + (line['count'] as int))} servicios', style: bodyStyle),
               children: [for (final line in entry.value) Padding(padding: const EdgeInsets.only(bottom: 10),
                 child: _MoneyRow(label: '${line['kind'] == 'pickup' ? 'Recogidas' : 'Entregas'} · '
                   '${line['count']} servicios · tarifa v${line['tariffVersion']}',
-                  amount: _money(line['totalMinor'] as int, line['currency'] as String)))],
+                  amount: _money((line['netTotalMinor'] ?? line['totalMinor']) as int, line['currency'] as String)))],
             ),
           ])),
           _ReportPanel(child: ExpansionTile(tilePadding: EdgeInsets.zero, dense: true, minTileHeight: 48,
@@ -251,6 +213,70 @@ class WorkdaySummaryScreen extends StatelessWidget {
               label: const Text('Copiar CSV'))),
         ]),
     );
+  }
+}
+
+/// «Tu reparto» of a closed workday: packages, results and origins. Shown in
+/// the day report and in «Cuentas» on the day of a close (Danny, 05-12-2026).
+class WorkdayActivityPanel extends StatelessWidget {
+  const WorkdayActivityPanel({required this.summary, super.key});
+  final Map<String, dynamic> summary;
+  int _count(String key) => summary[key] as int? ?? 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final jobs = (summary['jobs'] as List).cast<Map>();
+    final bodyStyle = theme.textTheme.bodySmall!;
+    final titleStyle = theme.textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w700);
+    final failed = _count('failedDeliveries') + _count('failedPickups');
+    return _ReportPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            LayoutBuilder(builder: (context, box) {
+              final count = Text('${_count('total')} paquetes registrados', style: bodyStyle);
+              if (MediaQuery.textScalerOf(context).scale(14) > 21 || box.maxWidth < 290) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [Text('Tu reparto', style: titleStyle), count]);
+              }
+              return Row(children: [Text('Tu reparto', style: titleStyle),
+                const SizedBox(width: 8), Expanded(child: Align(alignment: Alignment.centerRight, child: count))]);
+            }),
+            const SizedBox(height: 10),
+            LayoutBuilder(builder: (context, box) {
+              final delivered = _Activity(label: 'Entregas', completed: _count('delivered') + _count('deliveredAtPoint'),
+                total: jobs.where((j) => j['kind'] == 'delivery').length, icon: Icons.inventory_2_outlined);
+              final collected = _Activity(label: 'Recogidas', completed: _count('collected'),
+                total: jobs.where((j) => j['kind'] == 'pickup').length, icon: Icons.move_to_inbox_outlined);
+              if (MediaQuery.textScalerOf(context).scale(14) > 21) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [delivered, const SizedBox(height: 8), collected]);
+              }
+              return IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [Expanded(child: delivered), const SizedBox(width: 8), Expanded(child: collected)]));
+            }),
+            const SizedBox(height: 8),
+            // Only with value for the rider: no notice for zero cases.
+            if (failed > 0) _ReportNotice(embedded: true, icon: Icons.schedule_outlined,
+              title: '$failed ${failed == 1 ? 'no efectuado' : 'no efectuados'}',
+              detail: '${_count('failedDeliveries')} ${_count('failedDeliveries') == 1 ? 'entrega' : 'entregas'} y '
+                '${_count('failedPickups')} ${_count('failedPickups') == 1 ? 'recogida' : 'recogidas'} no efectuadas'
+                '${_count('returnedToOperator') > 0 ? '\n${_count('returnedToOperator')} entregas devueltas al operador, incluidas en las no efectuadas.' : ''}'),
+            // RB-PUNTO-001: effected and paid with the delivery tariff (05-12-2026).
+            if (_count('deliveredAtPoint') > 0) Text(
+              '${_count('deliveredAtPoint')} ${_count('deliveredAtPoint') == 1 ? 'entrega' : 'entregas'} en punto de recogida · tarifa de entrega',
+              key: const Key('report-delivered-at-point'), style: bodyStyle),
+            if (_count('cancelled') > 0) Text('${_count('cancelled')} cancelados', style: bodyStyle),
+            if (_count('pending') > 0) Text('${_count('pending')} pendientes', style: bodyStyle),
+            if (_count('rescheduledDeliveries') > 0) Text('Entregas para otro día: ${_count('rescheduledDeliveries')}', style: bodyStyle),
+            if (_count('rescheduledPickups') > 0) Text('Recogidas para otro día: ${_count('rescheduledPickups')}', style: bodyStyle),
+            for (final job in jobs)
+              if (job['status'] == 'rescheduled') Text(
+                '${job['kind'] == 'pickup' ? 'Recogida' : 'Entrega'} #${job['originalId'] ?? job['id']} · '
+                '${dayLabel(DateTime.parse(job['scheduledFor'] as String))}', style: bodyStyle),
+            // Origin printed with the last-mile operator; counts only.
+            for (final entry in WorkdaySummary.viaCounts(jobs).entries)
+              Text('${entry.key}: ${entry.value} ${entry.value == 1 ? 'paquete' : 'paquetes'}',
+                key: ValueKey('report-via-${entry.key}'), style: bodyStyle),
+          ]));
   }
 }
 

@@ -102,17 +102,27 @@ void main() {
       MaterialApp(home: OperatorRatesScreen(database: db)),
     );
     await tester.pumpAndSettle();
+    // «Agregar operador» opens the approved setup, with the carriers list.
     await tester.tap(find.text('Agregar operador'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(0), 'CTT Express');
-    await tester.enterText(find.byType(TextFormField).at(1), '1,25');
-    await tester.enterText(find.byType(TextFormField).at(2), '2,75');
-    await tester.tap(find.text('Guardar'));
+    await tester.enterText(find.byKey(const Key('new-operator-name')), 'ctt');
     await tester.pumpAndSettle();
-    final rate = await db.select(db.operatorTariffs).getSingle();
-    expect(rate.unitPriceMinor, 125);
+    expect(find.byKey(const Key('operator-suggestions')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('operator-suggestion-CTT Express')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('new-operator-delivery')), '1,25');
+    await tester.enterText(find.byKey(const Key('new-operator-pickup')), '2,75');
+    final save = find.byKey(const Key('new-operator-save'));
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pump(const Duration(milliseconds: 300));
+    final rate = await tester.runAsync(() => db.select(db.operatorTariffs).getSingle());
+    expect(rate!.unitPriceMinor, 125);
     expect(rate.pickupUnitPriceMinor, 275);
-    expect(find.textContaining('Recogida: 2,75'), findsOneWidget);
+    expect(rate.validUntil, isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
     expect(tester.takeException(), isNull);
   });
 

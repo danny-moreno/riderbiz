@@ -439,6 +439,21 @@ class $OperatorTariffsTable extends OperatorTariffs
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _pricesIncludeVatMeta = const VerificationMeta(
+    'pricesIncludeVat',
+  );
+  @override
+  late final GeneratedColumn<bool> pricesIncludeVat = GeneratedColumn<bool>(
+    'prices_include_vat',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("prices_include_vat" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -451,6 +466,7 @@ class $OperatorTariffsTable extends OperatorTariffs
     validUntil,
     isActive,
     createdAt,
+    pricesIncludeVat,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -541,6 +557,15 @@ class $OperatorTariffsTable extends OperatorTariffs
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('prices_include_vat')) {
+      context.handle(
+        _pricesIncludeVatMeta,
+        pricesIncludeVat.isAcceptableOrUnknown(
+          data['prices_include_vat']!,
+          _pricesIncludeVatMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -594,6 +619,10 @@ class $OperatorTariffsTable extends OperatorTariffs
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      pricesIncludeVat: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}prices_include_vat'],
+      )!,
     );
   }
 
@@ -614,6 +643,10 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
   final DateTime? validUntil;
   final bool isActive;
   final DateTime createdAt;
+
+  /// Danny, 05-12-2026: whether the prices the rider agreed include IVA.
+  /// Tariffs saved before v7 are taken as «Sin IVA».
+  final bool pricesIncludeVat;
   const OperatorTariff({
     required this.id,
     required this.operatorId,
@@ -625,6 +658,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
     this.validUntil,
     required this.isActive,
     required this.createdAt,
+    required this.pricesIncludeVat,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -643,6 +677,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
     }
     map['is_active'] = Variable<bool>(isActive);
     map['created_at'] = Variable<DateTime>(createdAt);
+    map['prices_include_vat'] = Variable<bool>(pricesIncludeVat);
     return map;
   }
 
@@ -662,6 +697,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
           : Value(validUntil),
       isActive: Value(isActive),
       createdAt: Value(createdAt),
+      pricesIncludeVat: Value(pricesIncludeVat),
     );
   }
 
@@ -683,6 +719,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
       validUntil: serializer.fromJson<DateTime?>(json['validUntil']),
       isActive: serializer.fromJson<bool>(json['isActive']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      pricesIncludeVat: serializer.fromJson<bool>(json['pricesIncludeVat']),
     );
   }
   @override
@@ -699,6 +736,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
       'validUntil': serializer.toJson<DateTime?>(validUntil),
       'isActive': serializer.toJson<bool>(isActive),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'pricesIncludeVat': serializer.toJson<bool>(pricesIncludeVat),
     };
   }
 
@@ -713,6 +751,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
     Value<DateTime?> validUntil = const Value.absent(),
     bool? isActive,
     DateTime? createdAt,
+    bool? pricesIncludeVat,
   }) => OperatorTariff(
     id: id ?? this.id,
     operatorId: operatorId ?? this.operatorId,
@@ -726,6 +765,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
     validUntil: validUntil.present ? validUntil.value : this.validUntil,
     isActive: isActive ?? this.isActive,
     createdAt: createdAt ?? this.createdAt,
+    pricesIncludeVat: pricesIncludeVat ?? this.pricesIncludeVat,
   );
   OperatorTariff copyWithCompanion(OperatorTariffsCompanion data) {
     return OperatorTariff(
@@ -747,6 +787,9 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
           : this.validUntil,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      pricesIncludeVat: data.pricesIncludeVat.present
+          ? data.pricesIncludeVat.value
+          : this.pricesIncludeVat,
     );
   }
 
@@ -762,7 +805,8 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
           ..write('validFrom: $validFrom, ')
           ..write('validUntil: $validUntil, ')
           ..write('isActive: $isActive, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('pricesIncludeVat: $pricesIncludeVat')
           ..write(')'))
         .toString();
   }
@@ -779,6 +823,7 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
     validUntil,
     isActive,
     createdAt,
+    pricesIncludeVat,
   );
   @override
   bool operator ==(Object other) =>
@@ -793,7 +838,8 @@ class OperatorTariff extends DataClass implements Insertable<OperatorTariff> {
           other.validFrom == this.validFrom &&
           other.validUntil == this.validUntil &&
           other.isActive == this.isActive &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.pricesIncludeVat == this.pricesIncludeVat);
 }
 
 class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
@@ -807,6 +853,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
   final Value<DateTime?> validUntil;
   final Value<bool> isActive;
   final Value<DateTime> createdAt;
+  final Value<bool> pricesIncludeVat;
   final Value<int> rowid;
   const OperatorTariffsCompanion({
     this.id = const Value.absent(),
@@ -819,6 +866,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
     this.validUntil = const Value.absent(),
     this.isActive = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.pricesIncludeVat = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   OperatorTariffsCompanion.insert({
@@ -832,6 +880,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
     this.validUntil = const Value.absent(),
     this.isActive = const Value.absent(),
     required DateTime createdAt,
+    this.pricesIncludeVat = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        operatorId = Value(operatorId),
@@ -851,6 +900,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
     Expression<DateTime>? validUntil,
     Expression<bool>? isActive,
     Expression<DateTime>? createdAt,
+    Expression<bool>? pricesIncludeVat,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -865,6 +915,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
       if (validUntil != null) 'valid_until': validUntil,
       if (isActive != null) 'is_active': isActive,
       if (createdAt != null) 'created_at': createdAt,
+      if (pricesIncludeVat != null) 'prices_include_vat': pricesIncludeVat,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -880,6 +931,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
     Value<DateTime?>? validUntil,
     Value<bool>? isActive,
     Value<DateTime>? createdAt,
+    Value<bool>? pricesIncludeVat,
     Value<int>? rowid,
   }) {
     return OperatorTariffsCompanion(
@@ -893,6 +945,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
       validUntil: validUntil ?? this.validUntil,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
+      pricesIncludeVat: pricesIncludeVat ?? this.pricesIncludeVat,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -932,6 +985,9 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (pricesIncludeVat.present) {
+      map['prices_include_vat'] = Variable<bool>(pricesIncludeVat.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -951,6 +1007,7 @@ class OperatorTariffsCompanion extends UpdateCompanion<OperatorTariff> {
           ..write('validUntil: $validUntil, ')
           ..write('isActive: $isActive, ')
           ..write('createdAt: $createdAt, ')
+          ..write('pricesIncludeVat: $pricesIncludeVat, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4311,6 +4368,7 @@ typedef $$OperatorTariffsTableCreateCompanionBuilder =
       Value<DateTime?> validUntil,
       Value<bool> isActive,
       required DateTime createdAt,
+      Value<bool> pricesIncludeVat,
       Value<int> rowid,
     });
 typedef $$OperatorTariffsTableUpdateCompanionBuilder =
@@ -4325,6 +4383,7 @@ typedef $$OperatorTariffsTableUpdateCompanionBuilder =
       Value<DateTime?> validUntil,
       Value<bool> isActive,
       Value<DateTime> createdAt,
+      Value<bool> pricesIncludeVat,
       Value<int> rowid,
     });
 
@@ -4435,6 +4494,11 @@ class $$OperatorTariffsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get pricesIncludeVat => $composableBuilder(
+    column: $table.pricesIncludeVat,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$LogisticsOperatorsTableFilterComposer get operatorId {
     final $$LogisticsOperatorsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -4538,6 +4602,11 @@ class $$OperatorTariffsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get pricesIncludeVat => $composableBuilder(
+    column: $table.pricesIncludeVat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$LogisticsOperatorsTableOrderingComposer get operatorId {
     final $$LogisticsOperatorsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4603,6 +4672,11 @@ class $$OperatorTariffsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get pricesIncludeVat => $composableBuilder(
+    column: $table.pricesIncludeVat,
+    builder: (column) => column,
+  );
 
   $$LogisticsOperatorsTableAnnotationComposer get operatorId {
     final $$LogisticsOperatorsTableAnnotationComposer composer =
@@ -4695,6 +4769,7 @@ class $$OperatorTariffsTableTableManager
                 Value<DateTime?> validUntil = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<bool> pricesIncludeVat = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OperatorTariffsCompanion(
                 id: id,
@@ -4707,6 +4782,7 @@ class $$OperatorTariffsTableTableManager
                 validUntil: validUntil,
                 isActive: isActive,
                 createdAt: createdAt,
+                pricesIncludeVat: pricesIncludeVat,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4721,6 +4797,7 @@ class $$OperatorTariffsTableTableManager
                 Value<DateTime?> validUntil = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 required DateTime createdAt,
+                Value<bool> pricesIncludeVat = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OperatorTariffsCompanion.insert(
                 id: id,
@@ -4733,6 +4810,7 @@ class $$OperatorTariffsTableTableManager
                 validUntil: validUntil,
                 isActive: isActive,
                 createdAt: createdAt,
+                pricesIncludeVat: pricesIncludeVat,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

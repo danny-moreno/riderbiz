@@ -46,6 +46,10 @@ import 'vehicle_editor.dart';
 import 'route_optimization_overlay.dart';
 import 'next_stop_sheet.dart';
 import 'workday_summary_screen.dart';
+import 'accounts_screen.dart';
+import 'accounts_snapshot.dart' show AccountsPeriod;
+import 'expense_editor.dart';
+import 'vat_estimate.dart';
 import 'workday_summary.dart' show deliveredAtPoint;
 import '../operator_identification/pickup_networks.dart';
 import 'parcel_workflow.dart';
@@ -390,7 +394,8 @@ class _WorkdayScreenState extends State<WorkdayScreen> with WidgetsBindingObserv
 
   Future<RouteIncomeEstimate?> _loadEstimate() async {
     try {
-      return await RouteIncomeEstimate.load(_database, _preparationJobs);
+      return await RouteIncomeEstimate.load(_database, _preparationJobs,
+          vatRate: VatEstimate.rateForAreas(widget.store.setup['areas']));
     } catch (_) {
       return null;
     }
@@ -2212,6 +2217,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> with WidgetsBindingObserv
       'unitPriceMinorSnapshot': outcome == 'collected'
           ? tariff?.pickupUnitPriceMinor : tariff?.unitPriceMinor,
       'currencySnapshot': tariff?.currency,
+      'vatIncludedSnapshot': tariff?.pricesIncludeVat ?? false,
     };
   }
 
@@ -2275,6 +2281,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> with WidgetsBindingObserv
           'unitPriceMinorSnapshot': outcome == 'collected'
               ? tariff?.pickupUnitPriceMinor : tariff?.unitPriceMinor,
           'currencySnapshot': tariff?.currency,
+          'vatIncludedSnapshot': tariff?.pricesIncludeVat ?? false,
         },
       },
     );
@@ -2306,15 +2313,15 @@ class _WorkdayScreenState extends State<WorkdayScreen> with WidgetsBindingObserv
       await widget.store.returnWorkJobToOperator(id);
     } else if (outcome == deliveredAtPoint) {
       if (network == null) return;
+      // Danny, 05-12-2026: paid with the operator's delivery tariff.
+      final billing = await _billingFor(job, 'delivered');
       await widget.store.recordWorkResult(id, deliveredAtPoint,
         allowRetryOutcome: true,
         billing: {
-          'carrierId': job['carrierId'],
-          'carrierName': job['carrierName'],
+          ...billing,
+          'carrierId': billing['carrierId'] ?? job['carrierId'],
+          'carrierName': billing['carrierName'] ?? job['carrierName'],
           'pickupNetwork': network.id,
-          // The tariff of a delivery at a pickup point is pending Danny's
-          // confirmation: no amount is ever applied by default.
-          'tariffPending': true,
         });
     } else {
       await _saveParcelOutcome(id, outcome);
@@ -3172,6 +3179,37 @@ class _WorkdayScreenState extends State<WorkdayScreen> with WidgetsBindingObserv
     }
   }
 
+  /// Closing the workday opens «Cuentas» on that day with the whole report
+  /// (Danny, 05-12-2026): no separate report screen.
+  Widget _closedAccounts(Map<String, dynamic> closure, {Widget? notice}) {
+    final employee = widget.store.setup['role'] == 'employee';
+    void history({DateTime? month}) => Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (_) => WorkdayHistoryScreen(employee: employee, closures: [
+        for (final c in widget.store.workdayClosures)
+          if (month == null || _inMonth(c, month)) c,
+      ])));
+    return AccountsScreen(
+      key: ValueKey('closed-accounts-${closure['id']}'),
+      store: widget.store, employee: employee,
+      initialPeriod: AccountsPeriod.day,
+      initialDate: DateTime.parse(closure['closedAt'] as String).toLocal(),
+      closedNow: closure, closeNotice: notice,
+      onAddExpense: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
+        builder: (_) => ExpenseEditor(store: widget.store))),
+      onHistory: history, onReports: (date) => history(month: date),
+      onFixUnpriced: (accountsContext) async {
+        await fixUnpricedFromReport(accountsContext, widget.store, _database, closure['id'] as String,
+            replaceReport: false);
+        if (mounted) setState(() {});
+      },
+    );
+  }
+
+  static bool _inMonth(Map<String, dynamic> closure, DateTime month) {
+    final at = DateTime.parse(closure['closedAt'] as String).toLocal();
+    return at.year == month.year && at.month == month.month;
+  }
+
   Widget _closedPreparation(Map<String, dynamic> closure) => Scaffold(
     key: const Key('closed-workday-preparation'),
     appBar: AppBar(actions: [const RiderBizMoreMenu()], toolbarHeight: RiderBizHeader.toolbarHeight(context), title: const Text('Preparación de jornada')),
@@ -3183,14 +3221,10 @@ class _WorkdayScreenState extends State<WorkdayScreen> with WidgetsBindingObserv
         const Text('Puedes consultar el informe o preparar una nueva jornada.'),
         loadAdviceNotice(context, widget.store, () { if (mounted) setState(() {}); }),
         const SizedBox(height: 20),
-        OutlinedButton.icon(
+        OutlinedButton.icon(key: const Key('open-closed-accounts'),
           onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-            builder: (_) => WorkdaySummaryScreen(summary: closure,
-              employee: widget.store.setup['role'] == 'employee',
-              history: widget.store.workdayClosures,
-              onFixUnpriced: (reportContext) => fixUnpricedFromReport(reportContext, widget.store, _database,
-                  closure['id'] as String, replaceReport: true)))),
-          icon: const Icon(Icons.fact_check_outlined), label: const Text('Ver informe de jornada')),
+            builder: (_) => _closedAccounts(closure))),
+          icon: const Icon(Icons.fact_check_outlined), label: const Text('Ver informe en Cuentas')),
         const SizedBox(height: 16),
         FilledButton.icon(key: const Key('begin-next-workday'),
           onPressed: _resuming ? null : _beginAfterClose,
@@ -3207,17 +3241,8 @@ class _WorkdayScreenState extends State<WorkdayScreen> with WidgetsBindingObserv
       if (!_reparto) {
         return _closedPreparation(closure);
       }
-      return WorkdaySummaryScreen(
-        summary: closure,
-        employee: widget.store.setup['role'] == 'employee',
-        history: widget.store.workdayClosures,
-        notice: loadAdviceNotice(context, widget.store, () { if (mounted) setState(() {}); }),
-        onFixUnpriced: (reportContext) async {
-          await fixUnpricedFromReport(reportContext, widget.store, _database, closure['id'] as String,
-              replaceReport: false);
-          if (mounted) setState(() {});
-        },
-      );
+      return _closedAccounts(closure,
+        notice: loadAdviceNotice(context, widget.store, () { if (mounted) setState(() {}); }));
     }
     if (_reparto && !_route) return _repartoWithoutMap();
     return PopScope(

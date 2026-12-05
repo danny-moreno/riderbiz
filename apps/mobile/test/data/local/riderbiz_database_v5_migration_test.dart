@@ -67,7 +67,7 @@ void main() {
 
     final db = RiderBizDatabase.forTesting(schema.newConnection());
     try {
-      await verifier.migrateAndValidate(db, 6);
+      await verifier.migrateAndValidate(db, 7);
 
       final package = await db.select(db.syntheticPackages).getSingle();
       expect(package.id, 'PKG-V4');

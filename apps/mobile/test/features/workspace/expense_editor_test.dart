@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:riderbiz_mobile/features/workspace/expense_editor.dart';
 import 'package:riderbiz_mobile/features/workspace/expense_documents.dart';
 import 'package:riderbiz_mobile/features/workspace/expense_receipt.dart';
+import 'package:riderbiz_mobile/features/workspace/ticket_reading.dart';
 import 'package:riderbiz_mobile/features/workspace/workspace_store.dart';
 import 'package:riderbiz_mobile/theme/riderbiz_theme.dart';
 
@@ -16,6 +17,7 @@ class Documents extends ExpenseDocuments {
   int scans = 0, verifies = 0;
   @override bool get available => true;
   @override Future<ExpenseReceipt?> acquire({required bool scan}) async { scans++; return next; }
+  @override Future<TicketReading> readTicket(ExpenseReceipt receipt) async => const TicketReading();
   @override Future<void> verify(ExpenseReceipt receipt) async { verifies++; }
   @override Future<void> discard(ExpenseReceipt receipt) async { deleted.add(receipt.fileId); }
 }

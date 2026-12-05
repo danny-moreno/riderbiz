@@ -15,6 +15,7 @@ class OperatorTariffService {
     required String currency,
     required DateTime validFrom,
     int? pickupUnitPriceMinor,
+    bool pricesIncludeVat = false,
     DateTime? createdAt,
   }) async {
     final normalizedOperatorId = operatorId.trim();
@@ -66,6 +67,7 @@ class OperatorTariffService {
               currency: normalizedCurrency,
               validFrom: validFrom.toUtc(),
               createdAt: timestamp,
+              pricesIncludeVat: Value(pricesIncludeVat),
             ),
           );
     });
@@ -98,6 +100,8 @@ class OperatorTariffService {
     required DateTime validFrom,
     int? pickupUnitPriceMinor,
     bool clearPickupPrice = false,
+    /// Null keeps what the previous version said («Sin IVA» for the first).
+    bool? pricesIncludeVat,
     DateTime? createdAt,
   }) async {
     final normalizedOperatorId = operatorId.trim();
@@ -146,7 +150,8 @@ class OperatorTariffService {
         await database.into(database.operatorTariffs).insert(OperatorTariffsCompanion.insert(
           id: normalizedTariffId, operatorId: normalizedOperatorId, version: 1,
           unitPriceMinor: unitPriceMinor, pickupUnitPriceMinor: Value(clearPickupPrice ? null : pickupUnitPriceMinor),
-          currency: normalizedCurrency, validFrom: effectiveFrom, createdAt: timestamp));
+          currency: normalizedCurrency, validFrom: effectiveFrom, createdAt: timestamp,
+          pricesIncludeVat: Value(pricesIncludeVat ?? false)));
         return (await (database.select(database.operatorTariffs)
               ..where((t) => t.id.equals(normalizedTariffId))).getSingle());
       }
@@ -178,6 +183,9 @@ class OperatorTariffService {
               currency: normalizedCurrency,
               validFrom: effectiveFrom,
               createdAt: timestamp,
+              pricesIncludeVat: Value(
+                pricesIncludeVat ?? previousTariff.pricesIncludeVat,
+              ),
             ),
           );
 
@@ -205,4 +213,19 @@ class OperatorTariffService {
           ..orderBy([(tariff) => OrderingTerm.desc(tariff.version)]))
         .get();
   }
+
+  /// Removes an operator from the list (Danny, 05-12-2026) without touching
+  /// recorded amounts: the operator is deactivated and its open tariffs end
+  /// now. Tariff rows stay for the accounting records.
+  Future<void> retireOperator(String operatorId, {required DateTime at}) =>
+      database.transaction(() async {
+        final moment = at.toUtc();
+        await (database.update(database.logisticsOperators)
+              ..where((row) => row.id.equals(operatorId)))
+            .write(const LogisticsOperatorsCompanion(isActive: Value(false)));
+        await (database.update(database.operatorTariffs)
+              ..where((row) => row.operatorId.equals(operatorId) &
+                  (row.validUntil.isNull() | row.validUntil.isBiggerThanValue(moment))))
+            .write(OperatorTariffsCompanion(validUntil: Value(moment)));
+      });
 }

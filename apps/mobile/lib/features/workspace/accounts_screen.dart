@@ -1,6 +1,7 @@
 import '../../theme/riderbiz_more_menu.dart';
 import 'accounts_balance_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../theme/riderbiz_header.dart';
 
@@ -15,9 +16,11 @@ import '../../theme/riderbiz_palette.dart';
 import 'accounts_snapshot.dart';
 import 'expense_document_views.dart';
 import 'team_accounts.dart';
+import 'workday_summary.dart';
 import 'workday_summary_screen.dart';
 import 'workspace_finance.dart';
 import 'workspace_store.dart';
+import 'vat_breakdown.dart';
 
 String _amount(int minor, String currency) => currency == 'EUR' ? euro(minor)
     : '${minor < 0 ? '-' : ''}${minor.abs() ~/ 100},${(minor.abs() % 100).toString().padLeft(2, '0')} $currency';
@@ -27,7 +30,7 @@ class AccountsScreen extends StatefulWidget {
     required this.onAddExpense, required this.onReports, required this.onHistory,
     this.initialDate, this.initialPeriod = AccountsPeriod.week,
     this.readOnly = false, this.accountName, this.embedded = false,
-    this.hasSharedData = true, super.key});
+    this.hasSharedData = true, this.closedNow, this.closeNotice, this.onFixUnpriced, super.key});
   final WorkspaceStore store;
   final bool employee;
   final VoidCallback onAddExpense, onHistory;
@@ -36,6 +39,11 @@ class AccountsScreen extends StatefulWidget {
   final AccountsPeriod initialPeriod;
   final bool readOnly, hasSharedData, embedded;
   final String? accountName;
+  /// The close just made: «Cuentas» opens on its day with the whole report
+  /// (Danny, 05-12-2026), instead of a separate report screen.
+  final Map<String, dynamic>? closedNow;
+  final Widget? closeNotice;
+  final void Function(BuildContext context)? onFixUnpriced;
   @override
   State<AccountsScreen> createState() => _AccountsScreenState();
 }
@@ -60,6 +68,12 @@ class _AccountsScreenState extends State<AccountsScreen> {
         }
       }
       final titleStyle = theme.textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w700);
+      // On «Día», each close of that day brings its «Tu reparto» detail.
+      final dayClosures = _period != AccountsPeriod.day || !widget.hasSharedData ? const <Map<String, dynamic>>[]
+          : [for (final closure in widget.store.workdayClosures)
+              if (DateTime.tryParse('${closure['closedAt']}') case final at? when range.contains(at)) closure];
+      final closedNow = widget.closedNow;
+      final showClose = closedNow != null && dayClosures.any((c) => c['id'] == closedNow['id']);
       return Scaffold(
         key: const Key('accounts-screen'),
         appBar: widget.embedded ? null : AppBar(toolbarHeight: RiderBizHeader.toolbarHeight(context), title: RiderBizHeaderLogo(backgroundColor: theme.colorScheme.surface), titleSpacing: 12, actions: [_more(context, range, data)]),
@@ -81,6 +95,13 @@ class _AccountsScreenState extends State<AccountsScreen> {
             ] else Text(widget.employee ? 'Tus gastos, ordenados por periodo.' : 'Así va tu negocio.'),
             if (!widget.hasSharedData) const Padding(padding: EdgeInsets.only(top: 8),
               child: Text('Pendiente de recibir el resumen de esta cuenta. Los importes aún no están disponibles.')),
+            if (showClose) ...[
+              const SizedBox(height: 6),
+              Row(key: const Key('accounts-workday-saved'), children: [
+                Icon(Icons.check_circle, color: colors.delivered, size: 18), const SizedBox(width: 6),
+                Expanded(child: Text('He guardado tu jornada.', style: theme.textTheme.bodySmall))]),
+              ?widget.closeNotice,
+            ],
             const SizedBox(height: 14),
             _periodSelector(context),
             const SizedBox(height: 4),
@@ -100,12 +121,13 @@ class _AccountsScreenState extends State<AccountsScreen> {
                 Text(widget.hasSharedData ? euro(widget.employee ? data.spending : data.result) : '—', key: const Key('accounts-result'),
                   style: TextStyle(fontSize: 34, height: 1.15, fontWeight: FontWeight.w700, color: colors.finance)),
                 if (!widget.employee) ...[
-                  Text('Antes de impuestos · EUR', style: theme.textTheme.bodySmall),
+                  Text(data.vatRate != null ? 'Sin IVA · ingresos menos gastos · EUR' : 'Antes de impuestos · EUR',
+                    style: theme.textTheme.bodySmall),
                   const Divider(height: 18),
                   LayoutBuilder(builder: (context, box) {
-                    final income = _AccountsMetric(label: 'Ingresos', amount: widget.hasSharedData ? euro(data.income) : '—',
+                    final income = _AccountsMetric(label: data.vatRate != null ? 'Ingresos sin IVA' : 'Ingresos', amount: widget.hasSharedData ? euro(data.income) : '—',
                       amountKey: const Key('accounts-income'), color: colors.finance);
-                    final spending = _AccountsMetric(label: 'Gastos', amount: widget.hasSharedData ? euro(data.spending) : '—',
+                    final spending = _AccountsMetric(label: data.vatRate != null ? 'Gastos sin IVA' : 'Gastos', amount: widget.hasSharedData ? euro(data.spending) : '—',
                       amountKey: const Key('accounts-spending'), color: palette.foreground);
                     if (box.maxWidth < 240 || MediaQuery.textScalerOf(context).scale(14) > 21) {
                       return Column(crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,6 +139,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       const SizedBox(width: 12), Expanded(child: spending),
                     ]);
                   }),
+                  if (widget.hasSharedData && data.vat != null) VatBreakdown(vat: data.vat!),
                   for (final income in data.incomeByCurrency.entries.where((e) => e.key != 'EUR')) ...[
                     const SizedBox(height: 8),
                     _AccountsRow(label: 'Ingresos en ${income.key}',
@@ -127,8 +150,13 @@ class _AccountsScreenState extends State<AccountsScreen> {
             if (widget.hasSharedData) _AccountsPanel(child: AccountsBalanceChart(
               store: widget.store, range: range, employee: widget.employee)),
             if (!widget.employee && data.unpriced > 0) _AccountsNotice(
+              key: const Key('accounts-unpriced'),
               text: '${data.unpriced} ${data.unpriced == 1 ? 'servicio sin tarifa' : 'servicios sin tarifa'}',
-              detail: 'Su importe aún no está incluido.'),
+              detail: widget.onFixUnpriced == null || widget.readOnly ? 'Su importe aún no está incluido.'
+                : 'Su importe aún no está incluido. Toca para completar la tarifa.',
+              onTap: widget.onFixUnpriced == null || widget.readOnly ? null : () => widget.onFixUnpriced!(context)),
+            for (final closure in dayClosures) WorkdayActivityPanel(
+              key: ValueKey('accounts-activity-${closure['id']}'), summary: closure),
             if (data.undated > 0) _AccountsNotice(text: '${data.undated} servicios sin fecha válida',
               detail: 'No he podido asignarlos a un periodo. No se incluyen en estos importes.'),
             FilledButton.icon(key: const Key('accounts-add-expense'),
@@ -149,12 +177,12 @@ class _AccountsScreenState extends State<AccountsScreen> {
                   leading: RiderBizIcon(Icons.local_shipping_outlined, size: 22, color: palette.foreground),
                   trailing: const SizedBox.shrink(),
                   title: _AccountsRow(label: entry.key.$1,
-                    amount: _amount(entry.value.fold<int>(0, (sum, l) => sum + (l['totalMinor'] as int)), entry.key.$2),
+                    amount: _amount(entry.value.fold<int>(0, (sum, l) => sum + ((l['netTotalMinor'] ?? l['totalMinor']) as int)), entry.key.$2),
                     color: colors.finance),
                   children: [for (final line in entry.value) Padding(padding: const EdgeInsets.only(bottom: 10),
                     child: _AccountsRow(label: '${line['kind'] == 'pickup' ? 'Recogidas' : 'Entregas'} · '
                       '${line['count']} servicios · tarifa v${line['tariffVersion']}',
-                      amount: _amount(line['totalMinor'] as int, line['currency'] as String), color: colors.finance))],
+                      amount: _amount((line['netTotalMinor'] ?? line['totalMinor']) as int, line['currency'] as String), color: colors.finance))],
                 ),
               ])),
             if (!widget.employee && !widget.readOnly) _teamIncome(context, range),
@@ -170,14 +198,37 @@ class _AccountsScreenState extends State<AccountsScreen> {
                 onTap: () => _expenseDetails(context, data, entry.key),
               ),
             ])),
+            // One button for the day, also with two closes on the same day.
+            if (dayClosures.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2, bottom: 6),
+              child: Tooltip(message: 'Copia el informe del día para pegarlo en una hoja de cálculo.',
+                child: OutlinedButton.icon(key: const Key('accounts-copy-csv'),
+                  onPressed: () => _copyCsv(context, dayClosures), icon: const Icon(Icons.copy_outlined),
+                  label: Text(dayClosures.length == 1 ? 'Copiar CSV de la jornada'
+                    : 'Copiar CSV del día · ${dayClosures.length} jornadas')))),
             const SizedBox(height: 10),
             Text(widget.employee ? 'Solo tus gastos de trabajo registrados.'
+              : data.vatRate != null ? 'Importes registrados sin IVA. El IVA es una estimación; RiderBiz no presenta impuestos.'
               : 'Solo importes registrados. Sin estimar impuestos.', textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall),
           ]),
       );
     },
   );
+
+  String _time(Map<String, dynamic> closure) {
+    final at = DateTime.parse(closure['closedAt'] as String).toLocal();
+    return '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _copyCsv(BuildContext context, List<Map<String, dynamic>> closures) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final text = closures.length == 1 ? WorkdaySummary.csv(closures.single, employee: widget.employee)
+      : [for (final closure in closures)
+          'Jornada cerrada a las ${_time(closure)}\n${WorkdaySummary.csv(closure, employee: widget.employee)}',
+        ].join('\n');
+    await Clipboard.setData(ClipboardData(text: text));
+    messenger?.showSnackBar(const SnackBar(content: Text('Informe copiado.')));
+  }
 
   Widget _more(BuildContext context, AccountsRange range, AccountsSnapshot data) =>
     RiderBizMoreMenu(items: [
@@ -334,14 +385,15 @@ class _AccountsRow extends StatelessWidget {
 }
 
 class _AccountsNotice extends StatelessWidget {
-  const _AccountsNotice({required this.text, required this.detail});
+  const _AccountsNotice({required this.text, required this.detail, this.onTap, super.key});
   final String text, detail;
+  final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
     final colors = RiderBizColors.of(context);
     final palette = RiderBizPalette.of(context);
     final base = Color.alphaBlend(colors.pending.withValues(alpha: .22), palette.surface);
-    return Container(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(10),
+    final notice = Container(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(gradient: RiderBizGradients.colored(base, foreground: palette.foreground),
         border: Border.all(color: colors.pending.withValues(alpha: .4)), borderRadius: BorderRadius.circular(10)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -350,7 +402,10 @@ class _AccountsNotice extends StatelessWidget {
           Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
           Text(detail, style: Theme.of(context).textTheme.bodySmall),
         ])),
+        if (onTap != null) Icon(Icons.chevron_right, color: palette.foreground, size: 20),
       ]));
+    return onTap == null ? notice
+      : Semantics(button: true, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: notice));
   }
 }
 

@@ -1,3 +1,4 @@
+import 'package:riderbiz_mobile/features/operator_settings/add_operator_service.dart';
 import 'package:riderbiz_mobile/features/route_optimization/local_approximate_route_adapter.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -420,9 +421,16 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final database = RiderBizDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
+    // Danny, 05-12-2026: a delivery at a point takes the delivery tariff.
+    final gls = await tester.runAsync(() async {
+      await AddOperatorService(database).save(AddOperatorRequest(id: 'T-GLS', name: 'GLS',
+          deliveryMinor: 150, pickupMinor: 90, at: DateTime.now(), duration: OperatorDuration.permanent));
+      return (await database.select(database.logisticsOperators).getSingle()).id;
+    });
     Map<String, dynamic> failed(int id, String stop) => {..._job(id, stop),
-      'status': 'absent', 'retryToday': true, 'resolved': false, 'carrierName': 'GLS'};
-    final store = WorkspaceStore(memoryOnly: true)
+      'status': 'absent', 'retryToday': true, 'resolved': false, 'carrierName': 'GLS', 'carrierId': gls};
+    // Simulation: its fixtures take the tariffs like real packages.
+    final store = WorkspaceStore(memoryOnly: true, isSimulation: true)
       ..setup = {'workRouteId': 'FLOW-POINT', 'role': 'owner', 'pickupNetworks': ['gls']}
       ..shiftStarted = true
       ..jobs = [_job(1, 'S1'), failed(2, 'S2'), failed(3, 'S3')];
@@ -450,8 +458,9 @@ void main() {
     expect(job['status'], 'delivered_point');
     expect(job['resolved'], isTrue);
     expect(job['pickupNetwork'], 'gls');
-    expect(job['tariffPending'], isTrue);
-    expect(job['unitPriceMinorSnapshot'], isNull); // tariff pending: no amount
+    expect(job.containsKey('tariffPending'), isFalse);
+    expect(job['unitPriceMinorSnapshot'], 150); // the GLS delivery tariff
+    expect(job['carrierId'], gls);
     expect(find.byKey(const ValueKey('pending-identity-2')), findsNothing);
     // Danny, 05-12-2026: «Reintentar» only marks it (a second touch undoes
     // it); closing the list puts the marked ones back in the route and asks

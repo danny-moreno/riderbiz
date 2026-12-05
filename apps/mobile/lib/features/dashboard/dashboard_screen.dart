@@ -864,8 +864,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           workHeading('Resumen del periodo'),
           if (_owner)
-            Text('Ingresos registrados en EUR: ${euro(_finance!.income)}'),
-          Text('Gastos registrados: ${euro(_finance!.spending)}'),
+            Text('Ingresos registrados${_finance!.vatRate != null ? ' sin IVA' : ''} en EUR: ${euro(_finance!.income)}'),
+          Text('Gastos registrados${_finance!.vatRate != null ? ' sin IVA' : ''}: ${euro(_finance!.spending)}'),
           if (!_owner)
             Text(
               'Servicios completados en la carga guardada: ${_finance!.completed}',
@@ -884,7 +884,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           workNote(
             _owner
-                ? 'Documentación de apoyo. No calcula ni presenta IVA, IRPF o declaraciones oficiales. Los justificantes y la deducibilidad requieren revisión.'
+                ? 'Documentación de apoyo. El IVA es una estimación; RiderBiz no presenta impuestos ni calcula IRPF. Los justificantes y la deducibilidad requieren revisión.'
                 : 'El envío al autónomo requiere la conexión del servicio de cuentas. Puedes copiar tu resumen local.',
           ),
         ],
