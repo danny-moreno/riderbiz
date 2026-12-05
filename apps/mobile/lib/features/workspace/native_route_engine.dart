@@ -3,6 +3,7 @@ import 'dart:io';
 
 import '../../data/local/riderbiz_database.dart' show RiderBizDatabase;
 import '../route_optimization/accepted_route_store.dart';
+import '../route_optimization/local_approximate_route_adapter.dart';
 import '../route_optimization/locked_route_optimization_adapter.dart';
 import '../route_optimization/osrm_direct_leg_client.dart';
 import '../route_optimization/route_optimization_models.dart';
@@ -13,8 +14,11 @@ import 'workspace_store.dart';
 /// A proposal has no persistence side effects until explicitly accepted.
 class NativeRouteProposal {
   NativeRouteProposal({required this.snapshot, required this.departureAt,
-    required this.acceptCandidate});
+    required this.acceptCandidate, this.approximate = false});
   final AcceptedRouteSnapshot snapshot;
+  /// Calculated on the phone because the route engine could not be reached:
+  /// straight lines, no streets or traffic (Danny approved, 2/12/2026).
+  final bool approximate;
   final DateTime departureAt;
   final Future<AcceptedRouteSnapshot> Function(RouteOptimizationCancellationSignal) acceptCandidate;
   DateTime get estimatedFinish => departureAt.add(
@@ -23,8 +27,11 @@ class NativeRouteProposal {
 }
 
 class NativeRouteEngine {
-  NativeRouteEngine({required this.database, RouteOptimizationPort? adapter})
-    : adapter =
+  NativeRouteEngine({required this.database, RouteOptimizationPort? adapter,
+    RouteOptimizationPort? fallback})
+    : fallback = fallback ??
+          (adapter == null ? const LocalApproximateRouteAdapter() : null),
+      adapter =
           adapter ??
           LockedRouteOptimizationAdapter(
             vroom: VroomRouteOptimizationAdapter(
@@ -36,6 +43,8 @@ class NativeRouteEngine {
           );
   final RiderBizDatabase database;
   final RouteOptimizationPort adapter;
+  /// Used only when [adapter] cannot be reached or is too slow.
+  final RouteOptimizationPort? fallback;
   String routeId(WorkspaceStore store) =>
       store.setup['workRouteId'] as String? ?? 'NATIVE-WORKSPACE-LOAD';
   Future<AcceptedRouteSnapshot?> load(WorkspaceStore store) =>
@@ -143,7 +152,20 @@ class NativeRouteEngine {
   ) async {
     final fingerprint = _workloadFingerprint(workspace);
     final input = await request(workspace, start);
-    final candidate = await calculate(input, signal);
+    RouteCandidate candidate;
+    var approximate = false;
+    try {
+      candidate = await calculate(input, signal);
+    } on RouteOptimizationFailure catch (e) {
+      final backup = fallback;
+      if (backup == null || (e.type != RouteOptimizationFailureType.unavailable &&
+          e.type != RouteOptimizationFailureType.timeout)) {
+        rethrow;
+      }
+      signal.throwIfCancelled();
+      candidate = await backup.optimize(input, cancellationSignal: signal);
+      approximate = true;
+    }
     signal.throwIfCancelled();
     final expected = input.plan.stops.map((s) => s.id).toSet();
     if (candidate.stopOrder.length != expected.length ||
@@ -163,6 +185,7 @@ class NativeRouteEngine {
     }
     validate();
     return NativeRouteProposal(
+      approximate: approximate,
       departureAt: input.departureAt,
       snapshot: AcceptedRouteSnapshot(routeId: input.plan.id,
         stopOrder: List.of(candidate.stopOrder), metrics: candidate.metrics,

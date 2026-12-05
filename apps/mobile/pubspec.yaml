@@ -46,6 +46,8 @@ dependencies:
   geolocator: ^14.0.3
   drift: ^2.34.3
   drift_flutter: ^0.3.1
+  url_launcher: ^6.3.2
+  flutter_local_notifications: ^19.4.2
 
 dev_dependencies:
   flutter_test:
@@ -80,6 +82,9 @@ flutter:
     - assets/brand/riderbiz-truck-approved-board.png
     - assets/metadata/riderbiz-build.json
     - assets/data/territory.json
+    - assets/geo/navarra_zones.json
+    - assets/geo/navarra_places.json
+    - assets/geo/callejero_31.json
   fonts:
     - family: Poppins
       fonts:

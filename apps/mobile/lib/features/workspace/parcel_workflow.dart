@@ -1,4 +1,7 @@
+import 'stop_code.dart';
 import '../operator_identification/operator_evidence.dart' show shownOperator;
+import '../operator_identification/pickup_networks.dart';
+import 'parcel_observations.dart';
 import '../postal/address_pattern.dart';
 import 'package:flutter/material.dart';
 
@@ -297,9 +300,18 @@ class _ClosureDecision extends StatelessWidget {
 /// Keep the location prominent and the complete identifier available to
 /// accessibility and long press, without wrapping an OCR hash over the card.
 class ParcelIdentityCard extends StatelessWidget {
-  const ParcelIdentityCard({required this.job, this.onRetry, super.key});
+  const ParcelIdentityCard({required this.job, this.onRetry, this.onDelivered,
+    this.onNotDelivered, this.network, this.onNetwork, super.key});
   final Map<String, dynamic> job;
+  /// RB-PUNTO-001 (Danny, 02/12/2026): «Reintentar» takes the package back
+  /// into the route optimiser. It replaces «No entregado · Reintento
+  /// pendiente» on the card of a package left for later.
   final VoidCallback? onRetry;
+  /// One tap each, they only confirm their own result: delivered, left at
+  /// the operator's pickup point ([network]) or not delivered (back to the
+  /// operator).
+  final VoidCallback? onDelivered, onNotDelivered, onNetwork;
+  final PickupNetwork? network;
 
   @override
   Widget build(BuildContext context) {
@@ -307,14 +319,56 @@ class ParcelIdentityCard extends StatelessWidget {
     final colors = RiderBizColors.of(context);
     final scheme = theme.colorScheme;
     final pickup = job['kind'] == 'pickup';
-    final id = '${job['id']}';
-    final shortId = id.length > 20 ? '…${id.substring(id.length - 8)}' : id;
     final address = (job['address'] as String?)?.trim();
     final title = address == null || address.isEmpty
         ? (pickup ? 'Recogida pendiente' : 'Entrega pendiente') : address;
     final attempted = ['absent', 'not_collected'].contains(job['status']);
     final status = attempted ? (pickup ? 'No recogido' : 'No entregado') : 'Pendiente';
     final tone = theme.brightness == Brightness.dark ? .12 : .07;
+    final id = job['id'];
+    var labelSize = 13.5; // shared by the three labels, set from the width below
+    Widget result(String key, IconData icon, Color color, String label, VoidCallback onPressed) =>
+        Expanded(child: OutlinedButton(
+          key: ValueKey('$key-$id'),
+          onPressed: onPressed,
+          style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+              minimumSize: const Size(48, 64)),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, color: color),
+            const SizedBox(height: 2),
+            // Always one line (Danny, 03/12/2026): it shrinks instead of wrapping.
+            FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1,
+                softWrap: false, textAlign: TextAlign.center,
+                style: TextStyle(fontSize: labelSize, height: 1.15))),
+          ]),
+        ));
+    // Same layout with or without a network (Danny, 03/12/2026): three equal
+    // places, «Entregado» always left and «No entregado» always right.
+    final hasResults = onDelivered != null || onNotDelivered != null;
+    List<Widget> resultsFor(double size) { labelSize = size; return !hasResults ? <Widget>[] : [
+      if (onDelivered case final delivered?)
+        result('pending-deliver', Icons.check_circle_outline, colors.delivered,
+            pickup ? 'Recogido' : 'Entregado', delivered)
+      else const Spacer(),
+      if (!pickup && network != null && onNetwork != null)
+        result('pending-point', Icons.storefront_outlined, colors.finance, network!.button, onNetwork!)
+      else const Spacer(),
+      if (onNotDelivered case final failed?)
+        result('pending-fail', Icons.highlight_off, colors.pending,
+            pickup ? 'No recogido' : 'No entregado', failed)
+      else const Spacer(),
+    ]; }
+    // One size for the three labels (Danny, 03/12/2026: always one line): the
+    // longest label must fit in a third of the narrowest card, the one inside
+    // the closing review dialog (screen minus 88 dp of margins).
+    final third = (MediaQuery.sizeOf(context).width - 88 - 16) / 3 - 10;
+    final longest = TextPainter(text: TextSpan(text: pickup ? 'No recogido' : 'No entregado',
+        style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13.5)),
+        textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout();
+    final results = resultsFor(third <= 0 ? 11
+        : (13.5 * (third / longest.width).clamp(0.0, 1.0)).clamp(11.0, 13.5));
+    longest.dispose();
     return DecoratedBox(
       key: ValueKey('pending-identity-${job['id']}'),
       decoration: BoxDecoration(
@@ -340,20 +394,38 @@ class ParcelIdentityCard extends StatelessWidget {
             ])),
           ]),
           const SizedBox(height: 12),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            _ParcelBadge(label: 'Zona ${job['zone'] ?? '—'}',
+          Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            _ParcelBadge(label: '${stopCodeLabel(job) == null ? '' : '${stopCodeLabel(job)} · '}Zona ${job['zone'] ?? '—'}',
               color: colors.finance, icon: Icons.local_shipping_outlined),
-            _ParcelBadge(label: onRetry == null ? status : '$status · Reintento pendiente',
-              color: colors.pending, icon: Icons.schedule_outlined),
+            if (onRetry == null)
+              _ParcelBadge(label: status, color: colors.pending, icon: Icons.schedule_outlined)
+            else
+              Semantics(button: true, label: 'Reintentar: vuelve a la ruta',
+                child: InkWell(
+                  key: ValueKey('retry-job-${job['id']}'),
+                  onTap: onRetry,
+                  borderRadius: BorderRadius.circular(14),
+                  child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48),
+                    child: Center(widthFactor: 1, child: ExcludeSemantics(child: _ParcelBadge(
+                      label: 'Reintentar', color: colors.pending, icon: Icons.replay)))),
+                )),
           ]),
-          if (onRetry != null) ...[
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              key: ValueKey('retry-job-${job['id']}'),
-              onPressed: onRetry,
-              icon: const Icon(Icons.replay),
-              label: const Text('Reintentar'),
-            ),
+          if (results.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            if (MediaQuery.textScalerOf(context).scale(14) > 21)
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                for (final (i, button) in results.whereType<Expanded>().indexed) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  Row(children: [button]),
+                ],
+              ])
+            else
+              IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                for (final (i, button) in results.indexed) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  button,
+                ],
+              ])),
           ],
         ]),
       ),
@@ -389,8 +461,11 @@ class _ParcelBadge extends StatelessWidget {
 /// soft brand gradients of RB-UI-013.3. Green, amber and blue stay for the
 /// delivered / pending / other-day states.
 class _ParcelActionSurface extends StatelessWidget {
-  const _ParcelActionSurface({required this.pickup, required this.child, this.panelKey});
+  const _ParcelActionSurface({required this.pickup, required this.child, this.panelKey,
+      this.walk = false});
   final bool pickup;
+  /// In a group on foot: border and stripe in the group's own colour.
+  final bool walk;
   final Widget child;
   final Key? panelKey;
 
@@ -411,6 +486,7 @@ class _ParcelActionSurface extends StatelessWidget {
       (true, false) => (const Color(0xFFF8FEEB), const Color(0xFFEBFAC6),
           const Color(0xFF9AC042), RiderBizPalette.volt),
     };
+    final walkColor = RiderBizPalette.walk(context);
     return Container(
       key: panelKey,
       margin: const EdgeInsets.only(bottom: 14),
@@ -419,10 +495,11 @@ class _ParcelActionSurface extends StatelessWidget {
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
             colors: [start, end]),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: border, width: 1.25),
+        border: Border.all(color: walk ? walkColor : border, width: walk ? 2 : 1.25),
       ),
       child: Stack(children: [
-        Positioned(left: 0, top: 0, bottom: 0, width: 4, child: ColoredBox(color: stripe)),
+        Positioned(left: 0, top: 0, bottom: 0, width: walk ? 6 : 4,
+            child: ColoredBox(color: walk ? walkColor : stripe)),
         Padding(padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
           child: Material(color: Colors.transparent, child: child)),
       ]),
@@ -453,16 +530,25 @@ class _ParcelActionLabel extends StatelessWidget {
   }
 }
 
+/// «Desagrupar» when the package's portal is in a group on foot, «Agrupar»
+/// when it can go back to one.
+typedef ParcelWalkToggle = ({bool grouped, VoidCallback onPressed});
+
 class ParcelActionCard extends StatefulWidget {
   const ParcelActionCard({required this.job, required this.observations,
     required this.onResult, required this.onHandled, this.showOperator = true,
-    super.key});
+    this.walkToggle, super.key});
   final Map<String, dynamic> job;
   /// Shown only when the stop has packages of more than one operator.
   final bool showOperator;
   final Widget observations;
   final Future<bool> Function(String outcome, GlobalKey source) onResult;
   final VoidCallback onHandled;
+
+  /// Danny, 05-12-2026: one touch takes the package's portal out of its group
+  /// on foot («Desagrupar») or puts it back («Agrupar»); null when neither
+  /// applies.
+  final ParcelWalkToggle? walkToggle;
 
   @override
   State<ParcelActionCard> createState() => _ParcelActionCardState();
@@ -509,6 +595,7 @@ class _ParcelActionCardState extends State<ParcelActionCard>
         child: _ParcelActionSurface(
           panelKey: _source,
           pickup: pickup,
+          walk: widget.walkToggle?.grouped == true,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             // Most useful first: what to do (and, top right, the operator
             // when the stop mixes several), where in the building, then where
@@ -523,11 +610,33 @@ class _ParcelActionCardState extends State<ParcelActionCard>
                     style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, height: 1.1))),
             ]),
             const SizedBox(height: 6),
-            Text(parcelTitle(widget.job, withOperator: false),
-                key: ValueKey('parcel-place-${widget.job['id']}'),
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-            Text('Zona ${widget.job['zone'] ?? '—'}', key: ValueKey('parcel-zone-${widget.job['id']}'),
-                style: TextStyle(color: RiderBizPalette.of(context).muted)),
+            // Where in the building on the left; on the right, level with it,
+            // the group on foot (Danny, 05-12-2026), drawn like the actions
+            // below, in the column of «No entregado».
+            Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(parcelTitle(widget.job, withOperator: false),
+                    key: ValueKey('parcel-place-${widget.job['id']}'),
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                Text('${stopCodeLabel(widget.job) == null ? '' : '${stopCodeLabel(widget.job)} · '}Zona ${widget.job['zone'] ?? '—'}', key: ValueKey('parcel-zone-${widget.job['id']}'),
+                    style: TextStyle(color: RiderBizPalette.of(context).muted)),
+              ])),
+              if (widget.walkToggle case final toggle?) ...[
+                const SizedBox(width: 10),
+                // Same column as «No entregado» below.
+                Expanded(child: OutlinedButton(
+                  key: ValueKey('parcel-walk-${widget.job['id']}'),
+                  onPressed: _busy ? null : toggle.onPressed,
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6)),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(toggle.grouped ? Icons.call_split : Icons.call_merge,
+                        color: colors.finance, size: 20),
+                    Text(toggle.grouped ? 'Desagrupar' : 'Agrupar', textAlign: TextAlign.center),
+                  ]),
+                )),
+              ],
+            ]),
             const SizedBox(height: 12),
             IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Expanded(child: OutlinedButton(
@@ -543,18 +652,115 @@ class _ParcelActionCardState extends State<ParcelActionCard>
                 key: ValueKey('fail-job-${widget.job['id']}'),
                 onPressed: _busy ? null : () => _act(pickup ? 'not_collected' : 'absent'),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.schedule_outlined, color: colors.pending),
+                  Icon(Icons.highlight_off, color: colors.pending),
                   Text(pickup ? 'No recogido' : 'No entregado', textAlign: TextAlign.center),
                 ]),
               )),
             ])),
-            ExpansionTile(title: const Text('Observaciones'),
-              tilePadding: EdgeInsets.zero,
-              children: [widget.observations],
-            ),
+            // RB-RUTA-041 (Danny, 03/12/2026): only what was noted while
+            // reading, large and in one line under the title, without opening.
+            Builder(builder: (context) {
+              final tags = [for (final tag in observationTagsOf(widget.job)) parcelObservationTags[tag]!.label];
+              final text = widget.job['observationsEnabled'] == true
+                  ? '${widget.job['observations'] ?? ''}'.trim() : '';
+              final summary = [...tags, if (text.isNotEmpty) text].join(' · ');
+              return ExpansionTile(title: const Text('Observaciones'),
+                key: ValueKey('parcel-observations-${widget.job['id']}'),
+                subtitle: summary.isEmpty ? null : Text(summary,
+                    key: ValueKey('parcel-observations-summary-${widget.job['id']}'),
+                    style: TextStyle(color: colors.finance, fontSize: 17, height: 1.2,
+                        fontWeight: FontWeight.w700)),
+                tilePadding: EdgeInsets.zero,
+                children: [widget.observations],
+              );
+            }),
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// RB-RUTA-040 P3: pending deliveries of the same portal and the same floor
+/// and door, two or more, in the order they are shown (Danny, 2/12/2026: the
+/// rider delivers door by door). Pickups, packages already sent to «Intentar
+/// más tarde» and packages whose floor is in doubt («10» or «1D») are
+/// resolved one by one.
+List<List<Map<String, dynamic>>> deliverableStopGroups(List<Map<String, dynamic>> visible) {
+  final groups = <String, List<Map<String, dynamic>>>{};
+  for (final job in visible) {
+    if (job['kind'] == 'pickup' || job['status'] != 'pending') continue;
+    final stop = job['stop'];
+    if (stop is! String) continue;
+    final floor = addressPattern('${job['address'] ?? ''}').floor;
+    if (doubtfulFloor(floor) != null) continue;
+    groups.putIfAbsent('$stop|${_floorKey(floor)}', () => []).add(job);
+  }
+  return [for (final g in groups.values) if (g.length > 1) g];
+}
+
+String _floorKey(String floor) =>
+    floor.trim().toUpperCase().replaceAll(RegExp(r'[ºª°.\s-]'), '');
+
+/// «Entregar los 8 al 1D»; without floor «Entregar los 8 · Portal 7», and
+/// the stop ID only when the label has neither.
+String deliverStopLabel(List<Map<String, dynamic>> group) {
+  final p = addressPattern('${group.first['address'] ?? ''}');
+  final floor = p.floor.trim().toUpperCase();
+  if (floor.isNotEmpty) return 'Entregar los ${group.length} al $floor';
+  if (p.portal.trim().isNotEmpty) return 'Entregar los ${group.length} · Portal ${p.portal.trim()}';
+  final codes = stopCodesFor(group);
+  return 'Entregar los ${group.length}${codes.isEmpty ? '' : ' · ${codes.join(' · ')}'}';
+}
+
+/// RB-RUTA-040 P4: summary and decision of the close of the day in one
+/// window. Returns 'close' or 'review'; null keeps the day open.
+class WorkdayClosureDialog extends StatelessWidget {
+  const WorkdayClosureDialog({required this.jobs, required this.pending, super.key});
+  final List<Map<String, dynamic>> jobs;
+  final List<Map<String, dynamic>> pending;
+
+  static String operatorsOf(List<Map<String, dynamic>> jobs) {
+    final count = <String, int>{};
+    for (final job in jobs) {
+      final name = shownOperator('${job['visibleBrand'] ?? job['carrierName'] ?? 'Operador sin identificar'}');
+      count.update(name, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return count.entries.map((e) => '${e.value} ${e.key}').join(' · ');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final delivered = jobs.where((j) => ['delivered', 'delivered_point'].contains(j['status'])).length;
+    final collected = jobs.where((j) => j['status'] == 'collected').length;
+    final n = pending.length;
+    return RiderBizGradientAlertDialog(
+      title: const Text('Cerrar jornada', key: Key('closure-summary')),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('Entregados: $delivered${collected > 0 ? ' · Recogidos: $collected' : ''}',
+            key: const Key('closure-done')),
+        if (n > 0) ...[
+          const SizedBox(height: 8),
+          Text('Sin efectuar: $n (${operatorsOf(pending)})', key: const Key('closure-pending'),
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          const Text('Vuelven al operador: cuentan como no efectuados, sin ingresos ni fecha. '
+              'El operador reasigna día y repartidor.'),
+        ],
+        const SizedBox(height: 8),
+        const Text('Se guardan el resumen diario y el informe económico.'),
+      ]),
+      actions: [
+        TextButton(key: const Key('closure-back'),
+            onPressed: () => Navigator.pop(context), child: const Text('Volver')),
+        if (n > 0)
+          TextButton(key: const Key('closure-review'),
+              onPressed: () => Navigator.pop(context, 'review'),
+              child: const Text('Revisar uno a uno')),
+        FilledButton(key: const Key('closure-confirm'),
+            onPressed: () => Navigator.pop(context, 'close'),
+            child: Text(n > 0 ? 'Devolver $n y cerrar' : 'Cerrar jornada')),
+      ],
     );
   }
 }

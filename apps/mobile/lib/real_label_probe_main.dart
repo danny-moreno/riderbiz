@@ -26,6 +26,7 @@ import 'features/label_ocr/real_label_probe.dart';
 import 'features/label_ocr/real_label_probe_session.dart';
 import 'features/label_ocr/street_fix_dialog.dart';
 import 'features/postal/address_pattern.dart' show addressPattern, doubtfulFloor, streetWithFloor;
+import 'features/postal/street_rule_e.dart' show ruleEDistance, splitStreetType;
 import 'features/workspace/stop_position_screen.dart'
     show StopCandidate, automaticStopCorrection, findStopCandidates, locateWrittenStopDetailed,
         streetListCovers, streetProposalsFromMap;
@@ -36,6 +37,7 @@ import 'features/label_ocr/mlkit_label_text_recognizer.dart';
 import 'features/label_ocr/ocr_text_observation.dart';
 import 'features/label_ocr/saved_reading_strip.dart';
 import 'features/label_ocr/ambient_light_sensor.dart';
+import 'features/postal/street_directory.dart';
 import 'features/label_ocr/container_change_panel.dart';
 import 'features/label_ocr/dhl_connect_spatial_block.dart';
 import 'features/label_ocr/ocr_frame_selection_window.dart';
@@ -43,6 +45,12 @@ import 'features/label_ocr/label_capture_layout.dart';
 import 'features/label_ocr/guided_recipient_geometry.dart';
 import 'features/label_ocr/guided_recipient_overlay.dart';
 import 'features/label_ocr/guided_recipient_reader.dart';
+import 'features/label_ocr/guided_recipient_input.dart' show guidedContextLongSide;
+import 'features/label_ocr/text_tracking.dart';
+import 'features/label_ocr/likely_operator.dart';
+import 'features/label_ocr/likely_operator_dialog.dart';
+import 'features/label_ocr/text_tracking_overlay.dart';
+import 'features/label_ocr/box_motion_tracker.dart';
 import 'features/label_ocr/amazon_model_01.dart';
 import 'features/label_ocr/ocr_capture_pacing.dart';
 import 'features/label_ocr/ocr_image_quality.dart';
@@ -186,6 +194,20 @@ class _PausedCameraCorners extends CustomPainter {
 bool containerQuestionDue(DateTime? lastSaved, DateTime now,
     {Duration idle = const Duration(seconds: 90)}) =>
     lastSaved != null && now.difference(lastSaved) >= idle;
+
+/// One choice of locality per street and portal (spacing and type aside).
+String zoneStreetKey(String street) {
+  final p = addressPattern(street);
+  return '${splitStreetType(p.name).name.replaceAll(RegExp(r'[^A-Z0-9]'), '')}|${p.portal.toUpperCase()}';
+}
+
+/// Same delivery point read twice: same portal and street at most 2 letters
+/// apart (the postcode is compared by the caller).
+bool sameNearAddress(String read, String saved) {
+  final a = addressPattern(read), b = addressPattern(saved);
+  return a.portal.isNotEmpty && a.portal.toUpperCase() == b.portal.toUpperCase() &&
+      ruleEDistance(a.name, b.name) <= 2;
+}
 
 /// Whether this frame shows that the saved label has left the camera: no
 /// address field at all, or a different package code (tests 24/11/2026).
@@ -440,6 +462,7 @@ class RealLabelOcrProbeScreen extends StatefulWidget {
     this.assignmentStore,
     this.onLoadFinished,
     this.zoneColorOf,
+    this.placementOf,
     this.beforeCaptureSaved,
     this.selectedOperator,
     this.selectedOperatorId,
@@ -450,12 +473,18 @@ class RealLabelOcrProbeScreen extends StatefulWidget {
     this.initialLightMode,
     this.soundEnabled = true,
     this.hapticEnabled = true,
+    this.readingTrailing,
   });
   final PostalRouteContext? initialPostalRoute;
   final CaptureAssignmentStore? assignmentStore;
   final Future<void> Function()? onLoadFinished;
   /// Colour of a load zone in its configuration, by zone name.
   final Color? Function(String zoneName)? zoneColorOf;
+  /// RB-RUTA-040 P2: books the stop ID of a saved label and announces where
+  /// it goes in the van; returns the line shown under the camera.
+  final Future<String?> Function(CaptureParcel parcel)? placementOf;
+  /// RB-RUTA-041: the observations icon of the «Leído» strip.
+  final Widget Function(CaptureParcel parcel)? readingTrailing;
   final Future<void> Function(String captureId)? beforeCaptureSaved;
   final String? Function()? selectedOperator;
   final String? selectedOperatorId;
@@ -502,6 +531,7 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
   String? _streetAlertKey;
   bool _labelLeftSinceSave = true;
   String? _savedPiece, _savedOperator;
+  int _savedAtMs = -1;
   String? _savedPostcode;
   // Postcodes deduced in the background for labels printed without one, per
   // street and printed place. The reading never waits for the lookup.
@@ -563,6 +593,7 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
   bool _assignmentReady = false;
   String? _assignmentLoadError;
   CaptureParcel? _zoneNoticeParcel, _confirmationParcel;
+  String? _placementLine;
   Timer? _savedNoticeTimer;
   // Container change (Danny, 24/11/2026): 90 s without saving a package
   // asks whether the rider goes on with the same operator.
@@ -617,7 +648,117 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
   final _qualitySchedule = OcrVariantSchedule();
   final _lightPolicy = OcrLightPolicy();
   final _ambientLight = AmbientLightSensor();
+  StreetDirectory? _streetDirectory;
+  final Map<String, String> _zoneChoice = {};
+  String? _zoneAskedFor;
+  int _zoneDoubtSince = -1;
+
+  List<String> _zonePostcodesFor(String street) {
+    final dir = _streetDirectory;
+    if (dir == null || _zones.isEmpty) return const [];
+    // The rider's zones: every postcode of the load zones.
+    final cps = {for (final z in _zones) for (final k in z.placeKeys) k.split(':')[1]};
+    return dir.postcodesFor(street, cps);
+  }
+
+  /// Danny, 01/12/2026: the same street and portal in several of the rider's
+  /// zones and no postcode legible on the label after a short grace: a window
+  /// shows the localities to choose from. One choice per street and portal.
+  void _askZoneIfNeeded(RealLabelProbeSnapshot snapshot) {
+    final street = snapshot.draft.fields['DIRECCION']?.trim() ?? '';
+    final key = zoneStreetKey(street);
+    if (snapshot.draft.hasAddress || street.isEmpty || addressPattern(street).portal.isEmpty ||
+        _zoneChoice.containsKey(key) || _zoneAskedFor == key || _completing || _mismatchDialogOpen) {
+      if (snapshot.draft.hasAddress) _zoneDoubtSince = -1;
+      return;
+    }
+    final cps = _zonePostcodesFor(street);
+    if (cps.length < 2) return;
+    final now = _frameClock.elapsedMilliseconds;
+    if (_zoneDoubtSince < 0) _zoneDoubtSince = now;
+    if (now - _zoneDoubtSince < 1200) return; // a printed postcode decides first
+    _zoneAskedFor = key;
+    unawaited(_askZone(key, cps));
+  }
+
+  Future<void> _askZone(String key, List<String> cps) async {
+    final options = [
+      for (final cp in cps)
+        (cp: cp, place: _postalCatalog.lookup('ES', cp)
+            .where((p) => _zones.any((z) => z.placeKeys.contains(capturePlaceKey(p)))).firstOrNull),
+    ];
+    setState(() => _completing = true);
+    try {
+      final chosen = await _timedDialog('zone_choice', showDialog<String>(
+        context: context, barrierDismissible: false,
+        builder: (dialog) => AlertDialog(
+          key: const Key('zone-choice'),
+          title: const Text('¿De qué localidad es?'),
+          content: const Text('Esta calle y portal están en varias de tus zonas de reparto.'),
+          actions: [
+            for (final o in options)
+              FilledButton(
+                key: Key('zone-choice-${o.cp}'),
+                onPressed: () => Navigator.pop(dialog, o.cp),
+                child: Text('${o.cp} ${o.place?.locality ?? ''}'.trim()),
+              ),
+            TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('Volver al escáner')),
+          ],
+        ),
+      ));
+      if (chosen != null) _zoneChoice[key] = chosen;
+    } finally {
+      if (mounted && !_disposed) {
+        _zoneDoubtSince = -1;
+        setState(() => _completing = false);
+      }
+    }
+  }
   static const _useAmbientLight = bool.fromEnvironment('AMBIENT_LIGHT', defaultValue: true);
+  // Test aid (Danny, 27/11/2026): live ambient light and image brightness on
+  // the reader, to fix the torch range with real lights. Metadata only.
+  static const _lightDebug = bool.fromEnvironment('LIGHT_DEBUG');
+  /// Outlines over the text being read and the three reading dots (Danny,
+  /// 01/12/2026). Drawing only: no extra OCR pass.
+  static const _textTracking = bool.fromEnvironment('TEXT_TRACKING', defaultValue: true);
+  List<TextMark> _textMarks = const [];
+  Timer? _textMarksTimer;
+  // Follows the label between OCR frames so the outlines move with it.
+  final _motion = BoxMotionTracker();
+  final _motionFrame = ValueNotifier<int>(0);
+  int _ocrFrameSeq = 0;
+  void _trackMotion(CameraImage image, CameraController camera) {
+    final view = _guidedView;
+    if (view == null || image.format.group != ImageFormatGroup.nv21 || image.planes.length != 1) return;
+    final orientation = switch (camera.value.deviceOrientation) {
+      DeviceOrientation.portraitUp => 0,
+      DeviceOrientation.landscapeLeft => 90,
+      DeviceOrientation.portraitDown => 180,
+      DeviceOrientation.landscapeRight => 270,
+    };
+    final rotation = (camera.description.sensorOrientation - orientation + 360) % 360;
+    final region = view.regionFor(width: image.width, height: image.height, frameRotation: rotation);
+    if (region == null) return;
+    final plane = image.planes.single;
+    final watch = Stopwatch()..start();
+    _motionFrame.value = _motion.track(plane.bytes, width: image.width, height: image.height,
+        rowStride: plane.bytesPerRow, rotation: rotation, region: region);
+    // Cost of following, so it can be checked it never slows the reading.
+    if (_ocrDiagnostics && _motion.sequence % 100 == 0) {
+      debugPrint('REAL_TRACK_COST us=${watch.elapsedMicroseconds}');
+    }
+  }
+  void _showMarks(List<TextMark> marks) {
+    if (!_textTracking || !mounted || _disposed) return;
+    _textMarksTimer?.cancel();
+    // Outlines follow the frames; one that is not seen again fades out.
+    _textMarksTimer = Timer(const Duration(milliseconds: 900), () {
+      if (mounted && !_disposed && _textMarks.isNotEmpty) setState(() => _textMarks = const []);
+    });
+    setState(() => _textMarks = marks);
+  }
+  int? _lastLuma70;
+  int _lightDebugAt = 0;
   Future<void> _lightQueue = Future<void>.value();
   OcrLightMode _lightMode = OcrLightMode.auto;
   bool _autoLightDesired = false;
@@ -637,6 +778,7 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
     WidgetsBinding.instance.addObserver(this);
     _containerTimer = Timer.periodic(const Duration(seconds: 5), (_) => _checkContainerIdle());
     unawaited(_ambientLight.start());
+    unawaited(StreetDirectory.load('31').then((d) => _streetDirectory = d, onError: (_) => null));
     _postalCatalog = widget.postalCatalog ?? riderbizNavarraPostalCatalog;
     _postalRoute =
         widget.initialPostalRoute ?? PostalRouteContext(countryCode: 'ES');
@@ -684,6 +826,10 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
             _contextCache = null;
             _contextSettled = false;
             _noOperatorSince = -1;
+            _detailLabel = false;
+            _clearBrandsSeen();
+            _zoneAskedFor = null;
+            _zoneDoubtSince = -1;
               unawaited(_refocus(const Offset(.5, .5), 'next_label'));
           }
           setState(() {});
@@ -703,6 +849,13 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
       countryCode: _postalRoute.countryCode,
       routePlaceIds: _postalRoute.placeIds,
       postcodeHint: _postcodeHint,
+      zonePostcodes: (street) {
+        final cps = _zonePostcodesFor(street);
+        // The rider already chose the locality of this street (Danny,
+        // 01/12/2026): that postcode completes the reading.
+        final chosen = _zoneChoice[zoneStreetKey(street)];
+        return chosen != null && cps.contains(chosen) ? [chosen] : cps;
+      },
       selectedOperator: () => widget.selectedOperator?.call(),
     );
     if (_ocrDiagnostics) {
@@ -718,6 +871,8 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
     _contextCache = null;
     _contextSettled = false;
     _noOperatorSince = -1;
+    _detailLabel = false;
+    _clearBrandsSeen();
     _matrixWindow = null;
     _confirmationBurstUsed = false;
     _partialTracker.clear();
@@ -736,7 +891,7 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
     final key = _mapKey(s);
     final now = _frameClock.elapsedMilliseconds;
     final check = _mapChecks.putIfAbsent(key, () {
-      final started = _MapCheck(now);
+      final started = _MapCheck(now)..snapshot = s;
       unawaited(_runMapCheck(s, started));
       return started;
     });
@@ -760,6 +915,34 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
   Future<void> _runMapCheck(RealLabelProbeSnapshot s, _MapCheck check) async {
     final read = (address: s.draft.fields['DIRECCION']?.trim() ?? '', cp: s.draft.fields['CP']?.trim() ?? '',
         locality: s.draft.fields['LOCALIDAD']?.trim() ?? '');
+    // Test 02/12/2026: 8 of 11 map checks took 1-1.4 s and the save waited
+    // for them. Street and portal found in the offline street directory
+    // (CartoCiudad) for the read postcode confirm the address at once, as
+    // approved on 01/12/2026; only the rest go to the map.
+    final directory = _streetDirectory;
+    if (directory != null && read.cp.isNotEmpty && read.address.isNotEmpty &&
+        directory.postcodesFor(read.address, [read.cp]).contains(read.cp)) {
+      check.found = true;
+      check.exact = true;
+      check.done = true;
+      if (_ocrDiagnostics) debugPrint('REAL_MAP_CHECK found=true source=callejero ms=0');
+      return;
+    }
+    // Test 02/12/2026: most map checks were misreads of one letter that rule
+    // E accepted after 1-1.5 s on the map. The same rule on the offline
+    // street list of the read postcode decides at once; the reading is then
+    // saved and corrected at the end like any rule E match.
+    final local = directory != null && read.cp.isNotEmpty ? directory.ruleEStreet(read.address, read.cp) : null;
+    if (local != null) {
+      check.found = true;
+      // Verified like a rule E match on the map: the reading is saved
+      // without waiting for the camera to repeat it (test 02/12/2026:
+      // Correos Express waited 6 s for an identical second frame).
+      check.byStreetList = true;
+      check.done = true;
+      if (_ocrDiagnostics) debugPrint('REAL_MAP_CHECK found=true source=callejero_rule_e ms=0');
+      return;
+    }
     try {
       final located = await locateWrittenStopDetailed(read, 'ES').timeout(const Duration(milliseconds: _mapBudgetMs));
       if (located != null) {
@@ -814,11 +997,20 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
     // Test 24/11/2026: repeated automatic refocus every 2-3 s kept blurring
     // the frame. Only one automatic refocus per label; taps are unlimited.
     if (reason == 'auto') _autoRefocusUsed = true;
-    if (reason == 'next_label') _autoRefocusUsed = false;
-    _lastFocusAt = now;
+    // Focus review 27/11/2026: a focus point holds the lens for 5 s (CameraX
+    // auto-cancel). Set when the previous label left, it focused on whatever
+    // was behind and kept the next label blurred. When a label leaves, the
+    // camera goes back to continuous focus instead; a point is only set when
+    // a label is in front (automatic once per label, or the rider's tap).
+    final release = reason == 'next_label';
+    if (release) {
+      _autoRefocusUsed = false;
+    } else {
+      _lastFocusAt = now;
+    }
     try {
-      if (camera.value.focusPointSupported) await camera.setFocusPoint(point);
-      if (camera.value.exposurePointSupported) await camera.setExposurePoint(point);
+      if (camera.value.focusPointSupported) await camera.setFocusPoint(release ? null : point);
+      if (camera.value.exposurePointSupported) await camera.setExposurePoint(release ? null : point);
       if (_ocrDiagnostics) debugPrint('REAL_OCR_REFOCUS reason=$reason');
     } on CameraException {
       // Focus is a help, never a blocker.
@@ -969,25 +1161,87 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
     }
   }
 
+  /// Labels corrected by hand in this load, as printed (no recipient data:
+  /// operator, postcode and street line only, kept in memory).
+  final List<({String? operator, String cp, String street})> _correctedLabels = [];
   String? _askedOperatorFor;
   int _noOperatorSince = -1;
+  static const _contextDetail = bool.fromEnvironment('OCR_CONTEXT_DETAIL', defaultValue: true);
+  static const _contextDetailSide = 1280;
+  bool _detailLabel = false;
+  /// Operators this label showed in any frame (even once), for the question.
+  // Test 02/12/2026: counted over the whole label, an Amazon seen before
+  // the next label was recognised as having left stayed and blocked a GLS
+  // for 50 s. Only the last few seconds count.
+  final Map<String, List<int>> _brandSeenAt = {};
+  Map<String, int> _recentBrands(int windowMs) {
+    final now = _frameClock.elapsedMilliseconds;
+    return {
+      for (final e in _brandSeenAt.entries)
+        if (e.value.where((t) => now - t <= windowMs).isNotEmpty)
+          e.key: e.value.where((t) => now - t <= windowMs).length,
+    };
+  }
+  void _clearBrandsSeen() => _brandSeenAt.clear();
+  RealLabelProbeSnapshot? _lastCounted;
+  String? _keepLabelBrand;
+  Future<void> _saveLabelOperator(RealLabelProbeSnapshot snapshot, ({String id, String name}) operator) async {
+    final assignments = _assignments;
+    final evidence = OperatorEvidence.fromSelected(operator.name);
+    if (assignments == null || _completing || evidence == null) return;
+    setState(() => _completing = true);
+    try {
+      final select = widget.onSelectOperator;
+      if (operator.id.isNotEmpty && operator.id != widget.selectedOperatorId && select != null) {
+        await select(operator.id);
+      }
+      if (mounted && !_disposed && _active) {
+        await _saveCheckingFloor(assignments, snapshot.withChosenOperator(evidence));
+      }
+    } finally {
+      if (mounted && !_disposed) {
+        _clearReading();
+        _nextFrameAt = 0;
+        setState(() => _completing = false);
+      }
+    }
+  }
+
   Future<void> _confirmChosenOperator(RealLabelProbeSnapshot snapshot, OperatorEvidence chosen) async {
     final assignments = _assignments;
     if (assignments == null || _completing) return;
     setState(() => _completing = true);
     try {
-      final yes = await _timedDialog('chosen_operator', showDialog<bool>(context: context, barrierDismissible: false, builder: (dialog) => AlertDialog(
-        key: const Key('confirm-chosen-operator'),
-        title: const Text('No veo el operador'),
-        content: Text('¿Este paquete es de ${chosen.brand!.name}?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Volver al escáner')),
-          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text('Sí, ${chosen.brand!.name}')),
-        ],
-      )));
-      if (yes == true && mounted && !_disposed && _active) {
-        if (_ocrDiagnostics) debugPrint('REAL_OPERATOR_SELECTED brand=${chosen.brand!.id} confirmed=true');
-        await _saveCheckingFloor(assignments, snapshot.withChosenOperator(chosen));
+      // Danny, 02/12/2026: only the most likely operator is offered (what
+      // this label showed, else the container being filled); the rest stay
+      // one tap away under «Otro operador». Replaces the one-button-per-
+      // operator question of 01/12/2026.
+      final registered = widget.operators.isNotEmpty
+          ? widget.operators
+          : [(id: '', name: chosen.brand!.name)];
+      final recent = _recentBrands(5000);
+      final likely = mostLikelyOperator(registered, seenOnLabel: recent,
+          selectedId: widget.selectedOperatorId, uses: _operatorUses)!;
+      if (_ocrDiagnostics) {
+        debugPrint('REAL_OPERATOR_LIKELY seen_on_label=${recent.isNotEmpty} '
+            'is_container=${likely.id == widget.selectedOperatorId}');
+      }
+      final others = registered.where((o) => o.id != likely.id).toList();
+      final picked = await _timedDialog('chosen_operator', showDialog<({String id, String name})>(
+        context: context, barrierDismissible: false,
+        builder: (dialog) => LikelyOperatorDialog(likely: likely, others: others,
+            onPick: (o) => Navigator.pop(dialog, o), onBack: () => Navigator.pop(dialog)),
+      ));
+      if (picked != null && mounted && !_disposed && _active) {
+        final select = widget.onSelectOperator;
+        if (picked.id.isNotEmpty && picked.id != widget.selectedOperatorId && select != null) {
+          await select(picked.id);
+        }
+        final evidence = OperatorEvidence.fromSelected(picked.name) ?? chosen;
+        if (_ocrDiagnostics) debugPrint('REAL_OPERATOR_SELECTED brand=${evidence.brand!.id} confirmed=true');
+        if (mounted && !_disposed && _active) {
+          await _saveCheckingFloor(assignments, snapshot.withChosenOperator(evidence));
+        }
       }
     } finally {
       if (mounted && !_disposed) {
@@ -1020,6 +1274,39 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
     _discardFrameSelection();
     _clearReading();
     final epoch = _completionEpoch;
+    // Test 02/12/2026: the DHL with its misprinted street was read again
+    // while lying on the table, the correction opened again and the rider
+    // filled it in: a duplicate package with another stop ID (A-02). A
+    // label already corrected in this load (same operator, postcode, portal
+    // and a street at most two letters away as printed) asks first.
+    final rawStreet = offer.draft.fields['DIRECCION']?.trim() ?? '';
+    final rawCp = offer.draft.fields['CP']?.trim() ?? '';
+    final brandId = offer.operatorEvidence.brand?.id;
+    final corrected = _correctedLabels.any((c) => c.operator == brandId && c.cp == rawCp &&
+        (c.street == rawStreet || sameNearAddress(rawStreet, c.street)));
+    if (corrected) {
+      if (_ocrDiagnostics) debugPrint('REAL_COMPLETION already_corrected=true');
+      final another = await _timedDialog('same_data', showDialog<bool>(context: context, barrierDismissible: false,
+          builder: (dialog) => AlertDialog(
+            key: const Key('already-corrected'),
+            title: const Text('Esta etiqueta ya se corrigió'),
+            content: Text('${offer.operatorEvidence.label ?? 'Mismo operador'} · misma dirección impresa. ¿Es otro paquete?'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Es el mismo')),
+              FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('Otro paquete')),
+            ],
+          )));
+      if (another != true) {
+        if (mounted && !_disposed) {
+          _labelLeftSinceSave = false;
+          _savedOperator = brandId ?? _savedOperator;
+          _savedPostcode = rawCp;
+          _nextFrameAt = 0;
+          setState(() => _completing = false);
+        }
+        return;
+      }
+    }
     try {
       final streetFix = (offer.invalidStreet || offer.streetNotFound) && offer.completionFields.length == 1;
       if (_ocrDiagnostics) {
@@ -1060,6 +1347,7 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Paquete ya leído')));
         return;
       }
+      _correctedLabels.add((operator: brandId, cp: rawCp, street: rawStreet));
       await assignments.observe(completed);
       if (mounted && !_disposed && assignments.canRegisterAnother(completed) &&
           !identical(assignments.lastSnapshot, completed) && epoch == _completionEpoch) {
@@ -1095,6 +1383,22 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
     }
     var snapshot = observed;
     _watchFocus(observed);
+    _askZoneIfNeeded(observed);
+    // Operators this label showed, counted once per camera frame (test
+    // 02/12/2026: counted later, frames that stopped earlier were missed and
+    // the question said nothing was seen).
+    if (!identical(observed, _lastCounted)) {
+      _lastCounted = observed;
+      final seenBrand = observed.operatorEvidence.brand?.id;
+      // The label just saved, still under the camera, never counts for the next.
+      final savedStillThere = !_labelLeftSinceSave && seenBrand == _savedOperator;
+      if (seenBrand != null && !observed.operatorEvidence.conflict && !savedStillThere &&
+          observed.operatorEvidence.source != OperatorEvidenceSource.selected) {
+        final times = _brandSeenAt[seenBrand] ??= [];
+        times.add(_frameClock.elapsedMilliseconds);
+        if (times.length > 12) times.removeAt(0);
+      }
+    }
     if (assignments == null || _completing || _mismatchDialogOpen ||
         assignments.busy || assignments.needsRetry || _finishingLoad) {
       return;
@@ -1115,7 +1419,20 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
     // false «Corrige dirección»; the same operator also counts as the same label.
     final sameOperator = snapshot.operatorEvidence.isKnown &&
         snapshot.operatorEvidence.brand?.id == _savedOperator;
-    if (!_labelLeftSinceSave && (snapshot.draft.fields['CP']?.trim() == _savedPostcode || sameOperator)) {
+    // Test 27/11/2026: the CTT just saved was read again while the rider
+    // took it away (one empty frame in between) and asked «¿Es otro
+    // paquete?». Riders take 50-70 s per package, so for 4 s after a save a
+    // reading of the same address (postcode, portal, street at most 2 letters
+    // apart), operator and code is the same label.
+    final justSaved = _savedAtMs >= 0 && _frameClock.elapsedMilliseconds - _savedAtMs < 4000;
+    final seen = snapshot.operatorEvidence;
+    final savedStreet = _zoneNoticeParcel?.street;
+    final nearSaved = savedStreet != null &&
+        snapshot.draft.fields['CP']?.trim() == _savedPostcode &&
+        sameNearAddress(snapshot.draft.fields['DIRECCION'] ?? '', savedStreet);
+    if ((!_labelLeftSinceSave && (snapshot.draft.fields['CP']?.trim() == _savedPostcode || sameOperator)) ||
+        (justSaved && nearSaved && !labelLeftFrame(snapshot.draft.fields, snapshot.pieceKey, _savedPiece,
+            operator: seen.isKnown && !seen.conflict ? seen.brand?.id : null, savedOperator: _savedOperator))) {
       if (_ocrDiagnostics && snapshot.accepted) debugPrint('REAL_OCR_BLOCKED reason=label_still_in_frame');
       return;
     }
@@ -1135,7 +1452,7 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
       // saved, without waiting for the camera to read it the same way again.
       String digits(RealLabelProbeSnapshot r) =>
           '${r.draft.fields['CP']?.trim()}|${(r.draft.fields['DIRECCION'] ?? '').replaceAll(RegExp(r'[^0-9]'), '')}';
-      final verified = _mapChecks.values.where((c) => c.done && (c.exact || c.auto != null) && c.snapshot != null &&
+      final verified = _mapChecks.values.where((c) => c.done && (c.exact || c.auto != null || c.byStreetList) && c.snapshot != null &&
           now - c.startedAt <= 5000 && digits(c.snapshot!) == digits(snapshot)).firstOrNull;
       if (verified != null) {
         if (_ocrDiagnostics) debugPrint('REAL_MAP_CHECK result=confirmed_by_map');
@@ -1166,6 +1483,28 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
       // it. It now runs per label: from the first confirmed reading without
       // operator until the label leaves or an operator is seen.
       if (_noOperatorSince < 0) _noOperatorSince = now;
+      // Test 02/12/2026: Correos Express was read in two frames, lost in
+      // the next ones and then asked. One operator seen in two frames of
+      // this label, and no other, is this label's operator: no question.
+      final recentSeen = _recentBrands(4000);
+      // An Amazon without its 2D code read is not saved this way: without the
+      // code, a second Amazon for the same address asked «same package?».
+      final labelOperator = recentSeen.length == 1 && recentSeen.values.single >= 2 &&
+              !(recentSeen.keys.single == 'amazon' && snapshot.pieceKey == null)
+          ? widget.operators.where((o) =>
+              OperatorEvidence.fromSelected(o.name)?.brand?.id == recentSeen.keys.single).firstOrNull
+          : null;
+      if (labelOperator != null) {
+        _askedOperatorFor = _mapKey(snapshot);
+        if (_ocrDiagnostics) debugPrint('REAL_OPERATOR_FROM_LABEL brand=${recentSeen.keys.single}');
+        unawaited(_saveLabelOperator(snapshot, labelOperator));
+        return;
+      }
+      // From now on this label's context image is taken in detail.
+      if (_contextDetail && !_detailLabel) {
+        _detailLabel = true;
+        if (_ocrDiagnostics) debugPrint('REAL_CONTEXT_DETAIL on=true');
+      }
       if (chosen != null && now - _noOperatorSince >= 1200) {
         _askedOperatorFor = _mapKey(snapshot);
         unawaited(_confirmChosenOperator(snapshot, chosen));
@@ -1179,7 +1518,18 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
     // A street printed without its name or portal cannot be routed: the rider
     // corrects it now, with the label in hand, for every operator. Once per
     // read address, so «Volver al escáner» does not reopen it in a loop.
-    if (allowCompletion && snapshot.confirmed && snapshot.invalidStreet &&
+    // Test 02/12/2026: a CTT whose street the street list had just
+    // confirmed opened the correction on one later frame that read it badly.
+    // A label whose street was confirmed in the last 2.5 s (same postcode
+    // and the same numbers)
+    // is not sent to the correction by one bad frame.
+    String digitsOf(RealLabelProbeSnapshot r) =>
+        '${r.draft.fields['CP']?.trim()}|${(r.draft.fields['DIRECCION'] ?? '').replaceAll(RegExp(r'[^0-9]'), '')}';
+    final digitsNow = digitsOf(snapshot);
+    final streetJustConfirmed = _mapChecks.values.any((c) => c.done && c.found == true &&
+        c.snapshot != null && digitsOf(c.snapshot!) == digitsNow &&
+        _frameClock.elapsedMilliseconds - c.startedAt <= 2500);
+    if (allowCompletion && snapshot.confirmed && snapshot.invalidStreet && !streetJustConfirmed &&
         snapshot.completionFields.contains('DIRECCION') &&
         _streetAlertKey != snapshot.draft.addressKey) {
       _streetAlertKey = snapshot.draft.addressKey;
@@ -1287,6 +1637,11 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
         if (!matches) {
           _clearReading();
         }
+        // Test 02/12/2026: Correos Express was read, the container switched
+        // to it by itself, and then «No veo bien el operador» asked for it:
+        // the switch had cleared what this label showed. The operator just
+        // read on this label stays known for it (seen twice: no question).
+        if (auto) _keepLabelBrand = brand.id;
         _nextFrameAt = 0;
         _warnedBrand = null;
         _warnedAddress = null;
@@ -1295,13 +1650,25 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
             assignments.operatorIssue(assignments.pendingSnapshot!) == null) {
           await assignments.retry();
         } else if (matches && _active && assignments != null &&
-            identical(_session.latest, snapshot) && snapshot.accepted) {
+            // Test 02/12/2026: an Ecoscooting read and switched to by itself
+            // was never saved, because newer frames had arrived during the
+            // switch; the rider took the label away. The reading that made
+            // the switch is saved.
+            (auto || identical(_session.latest, snapshot)) && snapshot.accepted) {
           // The selection applies to the verified capture that opened this dialog.
           // Incomplete captures resume on the next camera frame.
           await assignments.observe(snapshot);
         }
       }
     } finally {
+      final keep = _keepLabelBrand;
+      if (keep != null) {
+        _keepLabelBrand = null;
+        final now = _frameClock.elapsedMilliseconds;
+        _brandSeenAt
+          ..clear()
+          ..[keep] = [now, now];
+      }
       if (mounted && !_disposed) {
         _dialogCarrier = null;
         setState(() => _mismatchDialogOpen = false);
@@ -1355,9 +1722,11 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
           if (!mounted || _disposed) return;
           final first = snapshot.firstMatchingFrameAt;
           if (_ocrDiagnostics && first != null) {
-            debugPrint('REAL_OCR_SAVED first_matching_frame_to_save_ms=${_frameClock.elapsedMilliseconds - first}');
+            debugPrint('REAL_OCR_SAVED first_matching_frame_to_save_ms=${_frameClock.elapsedMilliseconds - first} '
+                'lux=${_ambientLight.lux?.round()} luma70=$_lastLuma70 torch=$_torchOn');
           }
           _savedPiece = snapshot.pieceKey;
+          _savedAtMs = _frameClock.elapsedMilliseconds;
           _lastSavedAt = DateTime.now();
           _containerPrompt = false;
           final usedId = widget.selectedOperatorId;
@@ -1379,12 +1748,21 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
           _savedNoticeTimer?.cancel();
           setState(() {
             _zoneNoticeParcel = parcel;
+            _placementLine = null;
             _confirmationParcel = parcel;
             // The package just saved is usually still under the camera.
             _labelLeftSinceSave = false;
             _lastFocusAt = -10000;
             _savedPostcode = parcel.postalCode;
           });
+          final placementOf = widget.placementOf;
+          if (placementOf != null) {
+            unawaited(placementOf(parcel).then((line) {
+              if (mounted && !_disposed && _zoneNoticeParcel?.id == parcel.id) {
+                setState(() => _placementLine = line);
+              }
+            }).catchError((Object _) {}));
+          }
           _savedNoticeTimer = Timer(const Duration(seconds: 2), () {
             if (mounted && !_disposed) {
               setState(() => _confirmationParcel = null);
@@ -1629,6 +2007,7 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
       }
       final generation = _modelGeneration;
       final epoch = _completionEpoch;
+      final frameSeq = _ocrFrameSeq;
       final previous = _matrixWindow;
       _matrixWindow = null;
       AmazonMatrix? earlyMatrix;
@@ -1665,6 +2044,18 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
             if (current()) _matrixWindow = (box: box, width: crop.width, height: crop.height, rotation: crop.rotation);
           }),
         isCurrent: current,
+        // Test 02/12/2026: in dim light the carrier logos were missed in the
+        // small context image and the rider had to pick the operator. While
+        // a read address waits for its operator, the context image is taken
+        // in more detail; this costs time only on those labels, which would
+        // otherwise end in the operator question (3-5 s).
+        contextLongSide: _detailLabel ? _contextDetailSide : guidedContextLongSide,
+        // Seen in two frames: one stray logo hit of the previous label
+        // (a CTT saw one on 02/12/2026) does not count.
+        amazonSeenOnLabel: (_recentBrands(3000)['amazon'] ?? 0) >= 2,
+        onMarks: _textTracking ? (marks) {
+          if (current()) _showMarks([for (final m in marks) m.at(frameSeq)]);
+        } : null,
         diagnostic: _ocrDiagnostics ? debugPrint : null);
     }
     final generation = _modelGeneration;
@@ -2409,7 +2800,8 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
   }
 
   void _observeIllumination(CameraImage image, CameraController camera) {
-    if (!_autoLight || _lightMode != OcrLightMode.auto || _lightUnavailable) {
+    final policyOn = _autoLight && _lightMode == OcrLightMode.auto && !_lightUnavailable;
+    if (!policyOn && !_lightDebug) {
       return;
     }
     try {
@@ -2420,6 +2812,14 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
         height: image.height,
         rowStride: plane.bytesPerRow,
       );
+      if (_lightDebug && _frameClock.elapsedMilliseconds - _lightDebugAt > 500 && mounted) {
+        _lightDebugAt = _frameClock.elapsedMilliseconds;
+        setState(() => _lastLuma70 = sample.percentile70);
+        if (_ocrDiagnostics) {
+          debugPrint('REAL_LIGHT_SAMPLE lux=${_ambientLight.lux?.round()} luma70=${sample.percentile70} torch=$_torchOn');
+        }
+      }
+      if (!policyOn) return;
       final desired = _lightPolicy.observe(
         luma70: sample.percentile70,
         nowMilliseconds: _frameClock.elapsedMilliseconds,
@@ -2540,6 +2940,9 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
 
   void _onFrame(CameraImage image) {
     final camera = _camera;
+    if (_textTracking && _guidedRecipientEnabled && camera != null && _active && !_disposed) {
+      _trackMotion(image, camera);
+    }
     if (!_active ||
         _disposed ||
         _mismatchDialogOpen ||
@@ -2582,6 +2985,7 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
         (camera.description.sensorOrientation - orientation + 360) % 360;
     _recordCaptureFrameDiagnostic(image, camera, rotation);
     if (_directFrames) {
+      _ocrFrameSeq = _motion.sequence;
       _nextFrameAt = _capturePacing.nextSubmissionAt(elapsed);
       _discardFrameSelection();
       final plane = image.planes.single;
@@ -2642,6 +3046,8 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
     _session.dispose();
     _savedNoticeTimer?.cancel();
     _containerTimer?.cancel();
+    _textMarksTimer?.cancel();
+    _motionFrame.dispose();
     unawaited(_ambientLight.stop());
     _assignments?.dispose();
     if (widget.assignmentStore == null) {
@@ -2692,6 +3098,13 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
             fit: StackFit.expand,
             children: [
               CameraPreview(camera),
+              // Outlines over the label's own text, in the camera's space so
+              // display cropping cannot shift them. Never a fill: the text
+              // and the reading box stay visible.
+              if (_textTracking && _textMarks.isNotEmpty && !_mismatchDialogOpen)
+                IgnorePointer(child: CustomPaint(painter: TextTrackingPainter(_textMarks,
+                    streetInDoubt: _session.latest?.streetNotFound == true,
+                    shiftSince: _motion.shiftSince, repaint: _motionFrame))),
               if (!_mismatchDialogOpen && !_guidedRecipientEnabled && _dhlVisibleRegion != null)
                 IgnorePointer(
                   child: CustomPaint(
@@ -2709,6 +3122,29 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
               _session.latest?.operatorEvidence.brand?.id == 'amazon'),
           // «Leído» under the reading box, never over it, until the next
           // confirmed reading (Danny, 24/11/2026).
+          if (_lightDebug && guide.valid)
+            Positioned(
+              top: guide.frame.top - 34,
+              left: guide.frame.left,
+              child: IgnorePointer(child: DecoratedBox(
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: .7),
+                    borderRadius: BorderRadius.circular(8)),
+                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  child: Text('Luz ${_ambientLight.lux?.round() ?? '—'} lux · imagen ${_lastLuma70 ?? '—'} · flash ${_torchOn ? 'sí' : 'no'}',
+                      key: const ValueKey('light-debug'),
+                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700))),
+              )),
+            ),
+          if (_textTracking && _guidedRecipientEnabled && guide.valid && !_mismatchDialogOpen)
+            Positioned(
+              top: guide.frame.top - (_lightDebug ? 66 : 34),
+              right: bounds.maxWidth - guide.frame.right,
+              child: ReadingDots(
+                address: (_session.latest?.draft.fields['DIRECCION'] ?? '').trim().isNotEmpty,
+                postcode: (_session.latest?.draft.fields['CP'] ?? '').trim().isNotEmpty,
+                operator: _session.latest?.operatorEvidence.brand != null,
+              ),
+            ),
           if (_containerPrompt && !_mismatchDialogOpen && guide.valid)
             Positioned(
               top: guide.frame.bottom + 12,
@@ -2730,6 +3166,8 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
                 operatorLabel: _zoneNoticeParcel!.visibleBrandName,
                 street: _zoneNoticeParcel!.street,
                 zoneName: _zoneNoticeParcel!.zoneName,
+                placement: _placementLine,
+                trailing: widget.readingTrailing?.call(_zoneNoticeParcel!),
               ),
             ),
         ]);
@@ -3294,6 +3732,7 @@ class _MapCheck {
   _MapCheck(this.startedAt);
   final int startedAt;
   bool done = false, asked = false, exact = false, candidatesDone = false, searching = false;
+  bool byStreetList = false;
   bool? found;
   List<StopCandidate> candidates = const [];
   String? auto;

@@ -1,14 +1,15 @@
 {
  "title": "Operadoras de última milla en España",
- "version": "0.6",
- "date": "2026-11-22",
+ "version": "0.7",
+ "date": "2026-12-02",
  "changes": [
   "0.1 (2026-11-14): directorio preliminar con 47 marcas.",
   "0.2 (2026-11-21): añadidos DPD, Mondial Relay y la sección de remitentes no transportistas; fuente única del catálogo de reconocimiento de RiderBiz.",
   "0.3 (2026-11-21): reconocimiento de Ecoscooting, «ePAQ24» de Correos Express y logotipo «CAI NIAO» a partir de etiquetas reales.",
   "0.4 (2026-11-21): GLS también por su producto «BusinessParcel» y su dominio «gls-group», impresos en sus etiquetas.",
   "0.5 (2026-11-22): solo operadores de última milla. Cainiao se lee como Ecoscooting (su red de reparto en España desde 2022) y DPD como SEUR; ninguno de los dos se ofrece ya para dar de alta. «PILOT – CORREOS STD» (pegatina del software del remitente) no cuenta como operador. DHL se gestiona como dos operadores de última milla con tarifas propias, DHL Express y DHL Parcel (DHL eCommerce); la etiqueta «DHL» se acepta para el que tenga dado de alta el repartidor.",
-  "0.6 (2026-11-22): RB-OPS-001 v1.1 aplicada con el registro UE de relaciones (RB-OPS-001-A). En España «Mondial Relay» se lee como InPost (la red usa la marca InPost en España y Portugal desde julio de 2022) y «TNT» como FedEx (TNT integrada en FedEx). Ninguno de los dos se ofrece ya para dar de alta. Las demás relaciones de la UE quedan documentadas en el Drive y no cambian la lectura. Ecoscooting también por «SCOOTING» o su lema «URBAN DELIVERY HEROES», y ePAQ24 tolera la Q leída como O o 0. Cainiao también por su número de seguimiento «LP» de 14 a 18 cifras y su campo «Claim weight»; con otro operador de última milla impreso, Cainiao es solo el origen («Correos (Cainiao)»)."
+  "0.6 (2026-11-22): RB-OPS-001 v1.1 aplicada con el registro UE de relaciones (RB-OPS-001-A). En España «Mondial Relay» se lee como InPost (la red usa la marca InPost en España y Portugal desde julio de 2022) y «TNT» como FedEx (TNT integrada en FedEx). Ninguno de los dos se ofrece ya para dar de alta. Las demás relaciones de la UE quedan documentadas en el Drive y no cambian la lectura. Ecoscooting también por «SCOOTING» o su lema «URBAN DELIVERY HEROES», y ePAQ24 tolera la Q leída como O o 0. Cainiao también por su número de seguimiento «LP» de 14 a 18 cifras y su campo «Claim weight»; con otro operador de última milla impreso, Cainiao es solo el origen («Correos (Cainiao)»).",
+  "0.7 (02/12/2026): pickupNetwork por operador con red de puntos de recogida (RB-PUNTO-001, aprobado por Danny). Solo nombre de la red y fuente; ninguna ubicación. PaKeterías excluida hasta tener información."
  ],
  "rule": "RiderBiz trabaja solo con operadores de última milla (decisión de Danny, 22/11/2026): el operador de un paquete es siempre quien lo entrega y cobra. Un remitente, almacén o plataforma nunca se asigna como operador. Una red que en España entrega a través de otro operador se lee como ese operador de última milla. El reconocimiento en la app usa solo el nombre exacto impreso, nunca el parecido. Las tarifas se añaden desde Añadir operador (Preparación) o desde el aviso del lector. Las relaciones entre operadores, marcas de origen y plataformas de toda la UE se registran en RB-OPS-001-A (Drive, 00_PROJECT_GOVERNANCE); en la app solo se aplican las de España con fuente verificable y relación fija.",
  "appBrands": [
@@ -176,7 +177,13 @@
    "classification": "Última milla urgente (red propia DHL Express)",
    "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
    "checked": "2026-11-22",
-   "appBrand": "dhl"
+   "appBrand": "dhl",
+   "pickupNetwork": {
+    "name": "DHL ServicePoint",
+    "button": "ServicePoint",
+    "source": "https://www.dhl.com/es-es/ecommerce/home/private-shipments/receive-a-parcel/dhl-servicepoints.html",
+    "checked": "2026-12-02"
+   }
   },
   {
    "id": "dhl_parcel",
@@ -186,7 +193,13 @@
    "classification": "Última milla e-commerce: DHL eCommerce (antes DHL Parcel Iberia)",
    "source": "https://www.alimarket.es/logistica/noticia_amp/377071/dhl-parcel-pasa-a-ser-dhl-ecommerce-tambien-en-iberia",
    "checked": "2026-11-22",
-   "appBrand": "dhl"
+   "appBrand": "dhl",
+   "pickupNetwork": {
+    "name": "DHL ServicePoint",
+    "button": "ServicePoint",
+    "source": "https://www.dhl.com/es-es/ecommerce/home/private-shipments/receive-a-parcel/dhl-servicepoints.html",
+    "checked": "2026-12-02"
+   }
   },
   {
    "id": "fedex",
@@ -206,7 +219,13 @@
    "classification": "Integradoras",
    "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
    "checked": "2026-11-14",
-   "appBrand": "ups"
+   "appBrand": "ups",
+   "pickupNetwork": {
+    "name": "UPS Access Point",
+    "button": "Access Point",
+    "source": "https://www.ups.com/mobile/locator?loc=es_ES",
+    "checked": "2026-12-02"
+   }
   },
   {
    "id": "correos",
@@ -216,7 +235,13 @@
    "classification": "Operador público",
    "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
    "checked": "2026-11-14",
-   "appBrand": "correos"
+   "appBrand": "correos",
+   "pickupNetwork": {
+    "name": "Oficinas de Correos y CityPaq",
+    "button": "Oficina o CityPaq",
+    "source": "https://www.correos.es/es/es/empresas/ecommerce/refuerza-la-logistica-de-tu-ecommerce/bases-de-datos-de-puntos-de-entrega",
+    "checked": "2026-12-02"
+   }
   },
   {
    "id": "correos_express",
@@ -226,7 +251,13 @@
    "classification": "Operador público",
    "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
    "checked": "2026-11-14",
-   "appBrand": "correos_express"
+   "appBrand": "correos_express",
+   "pickupNetwork": {
+    "name": "Paq Punto",
+    "button": "Paq Punto",
+    "source": "https://www.alimarket.es/logistica/noticia/405492/correos-express-lanza--paq-punto--con-mas-de-10-000-puntos-de-entrega-en-espana",
+    "checked": "2026-12-02"
+   }
   },
   {
    "id": "ctt_express",
@@ -236,7 +267,13 @@
    "classification": "Redes urgentes",
    "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
    "checked": "2026-11-14",
-   "appBrand": "ctt_express"
+   "appBrand": "ctt_express",
+   "pickupNetwork": {
+    "name": "Collectt Express",
+    "button": "Collectt",
+    "source": "https://www.alimarket.es/logistica/noticia/399390/ctt-crea-la-marca--collectt--para-sus-puntos-de-conveniencia-en-espana-y-portugal",
+    "checked": "2026-12-02"
+   }
   },
   {
    "id": "gls",
@@ -246,7 +283,13 @@
    "classification": "Redes urgentes",
    "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
    "checked": "2026-11-14",
-   "appBrand": "gls"
+   "appBrand": "gls",
+   "pickupNetwork": {
+    "name": "GLS ParcelShop y Parcel Locker",
+    "button": "ParcelShop",
+    "source": "https://api.gls-group.eu/ES/en/parcel-shops/",
+    "checked": "2026-12-02"
+   }
   },
   {
    "id": "mrw",
@@ -266,7 +309,13 @@
    "classification": "Redes urgentes",
    "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
    "checked": "2026-11-14",
-   "appBrand": "nacex"
+   "appBrand": "nacex",
+   "pickupNetwork": {
+    "name": "NACEX.shop",
+    "button": "NACEX.shop",
+    "source": "https://marketing4ecommerce.net/nacex-shop-ultima-milla-ecommerce-sostenible/",
+    "checked": "2026-12-02"
+   }
   },
   {
    "id": "ontime",
@@ -286,7 +335,13 @@
    "classification": "Redes urgentes",
    "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
    "checked": "2026-11-14",
-   "appBrand": "seur"
+   "appBrand": "seur",
+   "pickupNetwork": {
+    "name": "SEUR Pickup",
+    "button": "SEUR Pickup",
+    "source": "https://saladeprensa.seur.com/wp-content/uploads/2024/06/240620_SEUR-puntos-Pickup.pdf",
+    "checked": "2026-12-02"
+   }
   },
   {
    "id": "tipsa",
@@ -337,7 +392,13 @@
    "classification": "Última milla",
    "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
    "checked": "2026-11-14",
-   "appBrand": "citibox"
+   "appBrand": "citibox",
+   "pickupNetwork": {
+    "name": "Punto Celeritas",
+    "button": "Punto Celeritas",
+    "source": "https://marketing4ecommerce.net/gls-spain-puntos-conveniencia-celeritas/",
+    "checked": "2026-12-02"
+   }
   },
   {
    "id": "citylogin",
@@ -357,7 +418,13 @@
    "classification": "Última milla",
    "source": "https://www.cnmc.es/sites/default/files/6749773.pdf#page=19",
    "checked": "2026-11-14",
-   "appBrand": "inpost"
+   "appBrand": "inpost",
+   "pickupNetwork": {
+    "name": "InPost Punto Pack y Lockers",
+    "button": "Punto Pack o Locker",
+    "source": "https://www.alimarket.es/logistica/noticia/432199/inpost-aumenta-el-8--su-numero-de-puntos-de-entrega-en-nueve-meses",
+    "checked": "2026-12-02"
+   }
   },
   {
    "id": "instapack",

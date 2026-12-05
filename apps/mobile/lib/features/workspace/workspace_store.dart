@@ -1,6 +1,8 @@
+import 'stop_code.dart';
 import '../postal/street_rule_e.dart' show canonicalStopStreet;
 import 'work_expense.dart';
 import 'workday_summary.dart';
+import '../operator_identification/pickup_networks.dart';
 export 'work_expense.dart';
 
 import 'dart:convert';
@@ -25,6 +27,7 @@ const shortcutLabels = {
   'reports': 'Informe fiscal',
   'team': 'Mi equipo',
   'alerts': 'Avisos',
+  'zones': 'Zona de reparto',
 };
 
 /// Device-local settings/expenses. Production identity/tenant sync is separate.
@@ -98,6 +101,48 @@ class WorkspaceStore extends ChangeNotifier {
     ];
   }
 
+  /// RB-RUTA-040 P1: every new stop of the workday gets its fixed ID once.
+  void _stampStopCodes() {
+    final routeId = setup['workRouteId'] as String? ?? 'NATIVE-WORKSPACE-LOAD';
+    final counters = setup['stopCodeCounters'];
+    final current = counters is Map ? Map<String, dynamic>.from(counters) : null;
+    final result = stampStopCodes(jobs, routeId: routeId, counters: current);
+    // IDs booked for a load still being read belong to that load: an edit of
+    // the previous workday never discards them.
+    if (current != null && current['route'] != routeId && current['reserved'] is Map) return;
+    setup = {...setup, 'stopCodeCounters': result};
+  }
+
+  /// RB-RUTA-040 P2: books the fixed ID of a stop when its first label is
+  /// saved during the reading. A stop already in the workday keeps its ID.
+  Future<({String code, int piece})> reserveStopCode({
+    required String routeId,
+    required String stopKey,
+    required String? zone,
+    String? captureId,
+  }) async {
+    late ({String code, int piece}) result;
+    await _commit(() {
+      if (setup['workRouteId'] == routeId) {
+        final stop = jobs.where((j) => j[stopCodeKey] is String &&
+            (j['stop'] == stopKey || j['stopBeforeCorrection'] == stopKey)).toList();
+        if (stop.isNotEmpty) {
+          final mine = stop.where((j) => captureId != null && j['captureId'] == captureId).firstOrNull;
+          result = (code: stop.first[stopCodeKey] as String,
+              piece: ((mine ?? stop.first)[stopPieceKey] as num?)?.toInt() ?? 1);
+          return;
+        }
+      }
+      final counters = setup['stopCodeCounters'];
+      final booked = reserveStopCodeFor(stopKey: stopKey, zone: zone, routeId: routeId,
+          captureId: captureId,
+          counters: counters is Map ? Map<String, dynamic>.from(counters) : null);
+      result = (code: booked.code, piece: booked.piece);
+      setup = {...setup, 'stopCodeCounters': booked.counters};
+    });
+    return result;
+  }
+
   String? get readingOperatorId => setup['readingOperatorId'] as String?;
   String? get readingOperatorName => setup['readingOperatorName'] as String?;
 
@@ -128,6 +173,66 @@ class WorkspaceStore extends ChangeNotifier {
     return binding is Map ? Map<String, dynamic>.from(binding) : {};
   }
 
+  /// RB-RUTA-041: observations noted on the «Leído» strip, by capture,
+  /// until the reading is imported into the workday. Only about the package.
+  Map<String, dynamic> captureObservation(String captureId) {
+    final notes = setup['captureObservations'] as Map? ?? const {};
+    final note = notes[captureId];
+    return note is Map ? Map<String, dynamic>.from(note) : {};
+  }
+
+  Future<void> setCaptureObservation(String captureId, List<String> tags, String text) =>
+      _commit(() {
+        final clean = text.trim();
+        final shortText = clean.length > 60 ? clean.substring(0, 60) : clean;
+        final note = {
+          'observationTags': [...tags],
+          'observations': shortText,
+          'observationsEnabled': shortText.isNotEmpty,
+        };
+        final notes = Map<String, dynamic>.from(setup['captureObservations'] as Map? ?? const {});
+        if (tags.isEmpty && shortText.isEmpty) {
+          notes.remove(captureId);
+        } else {
+          notes[captureId] = note;
+        }
+        setup = {...setup, 'captureObservations': notes};
+        // A package already in the workday takes it at once.
+        jobs = [
+          for (final job in jobs)
+            if (job['captureId'] == captureId && job['resolved'] != true) {...job, ...note} else job,
+        ];
+      });
+
+  /// Imported jobs carry their observations; the copy by capture is removed
+  /// (minimisation).
+  Future<void> clearCaptureObservations(Iterable<String> captureIds) => _commit(() {
+    final notes = Map<String, dynamic>.from(setup['captureObservations'] as Map? ?? const {});
+    if (notes.isEmpty) return;
+    for (final id in captureIds) {
+      notes.remove(id);
+    }
+    setup = {...setup, 'captureObservations': notes};
+  });
+
+  /// RB-RUTA-042: stops the rider took out of a group of portals on foot,
+  /// for this workday only.
+  Set<String> get walkOff {
+    final off = setup['walkOff'];
+    if (off is! Map || off['workday'] != workdayId) return {};
+    return {for (final stop in off['stops'] as List? ?? const []) if (stop is String) stop};
+  }
+
+  Future<void> takeOutOfWalk(Iterable<String> stops) => _commit(() {
+    setup = {...setup, 'walkOff': {'workday': workdayId, 'stops': {...walkOff, ...stops}.toList()}};
+  });
+
+  /// Danny, 05-12-2026: «Agrupar» on a package card puts its portal back.
+  Future<void> putBackInWalk(Iterable<String> stops) => _commit(() {
+    setup = {...setup, 'walkOff': {'workday': workdayId,
+        'stops': walkOff.difference(stops.toSet()).toList()}};
+  });
+
   Future<void> setDeliveryMode(String mode) => _commit(() {
     if (!['optimized', 'location'].contains(mode)) throw ArgumentError.value(mode);
     setup = {...setup, 'deliveryMode': mode, 'deliveryModeRouteId': workdayId};
@@ -156,6 +261,10 @@ class WorkspaceStore extends ChangeNotifier {
     // DEC-2026-008: RiderBiz never keeps the recipient's name. Names saved
     // by earlier versions are erased from the local data on load.
     if (_eraseRecipientNames()) await _commit(() {});
+    // RB-RUTA-040 P1: a load read with an earlier version gets its IDs once.
+    if (jobs.any((j) => j['stop'] is String && j[stopCodeKey] is! String)) {
+      await _commit(_stampStopCodes);
+    }
     notifyListeners();
   }
 
@@ -299,6 +408,7 @@ class WorkspaceStore extends ChangeNotifier {
           .map((row) => Map<String, dynamic>.from(row))
           .toList();
       jobs = scenarioJobs.map((row) => Map<String, dynamic>.from(row)).toList();
+      _stampStopCodes();
       workloadHistory = history;
       expenses = scenarioExpenses;
       suggestions = [];
@@ -426,6 +536,7 @@ class WorkspaceStore extends ChangeNotifier {
         throw StateError('La jornada está cerrada. Abre una nueva carga.');
       }
       jobs = _copyCapturedJobs(value, pickup);
+      _stampStopCodes();
     });
   }
 
@@ -446,7 +557,52 @@ class WorkspaceStore extends ChangeNotifier {
     DateTime? at,
     bool retryLater = false,
     bool allowRetryOutcome = false,
+  }) => _commit(() => _applyWorkResult(id, outcome, billing: billing, at: at,
+      retryLater: retryLater, allowRetryOutcome: allowRetryOutcome));
+
+  /// RB-RUTA-040 P3: several packages of one stop resolved together, in one
+  /// write. Each keeps its own event, operator and tariff; if one cannot be
+  /// saved, none is (Danny approved, 30/11/2026).
+  /// RB-PUNTO-001: networks (ids of pickup_networks.dart) where the rider
+  /// may leave a pending package, switched on per operator with one tap.
+  Set<String> get pickupNetworks => {
+    for (final id in (setup['pickupNetworks'] as List? ?? const [])) if (id is String) id,
+  };
+
+  /// The network of [operatorName] when the rider switched it on.
+  PickupNetwork? enabledPickupNetwork(String? operatorName) {
+    final network = pickupNetworkFor(operatorName);
+    return network != null && pickupNetworks.contains(network.id) ? network : null;
+  }
+
+  Future<void> setPickupNetwork(String id, bool enabled) => _commit(() {
+    final ids = pickupNetworks;
+    enabled ? ids.add(id) : ids.remove(id);
+    setup = {...setup, 'pickupNetworks': ids.toList()..sort()};
+  });
+
+  Future<void> recordWorkResults(
+    List<({Object id, String outcome, Map<String, dynamic> billing})> results, {
+    DateTime? at,
   }) => _commit(() {
+    if (results.map((r) => r.id).toSet().length != results.length) {
+      throw StateError('Paquete repetido.');
+    }
+    final now = at ?? DateTime.now();
+    for (final r in results) {
+      _applyWorkResult(r.id, r.outcome, billing: r.billing, at: now,
+          allowRetryOutcome: true);
+    }
+  });
+
+  void _applyWorkResult(
+    Object id,
+    String outcome, {
+    Map<String, dynamic> billing = const {},
+    DateTime? at,
+    bool retryLater = false,
+    bool allowRetryOutcome = false,
+  }) {
     if (workdayClosed) throw StateError('La jornada está cerrada.');
     final index = jobs.indexWhere((j) => j['id'] == id);
     if (index < 0) throw StateError('Paquete desconocido.');
@@ -456,12 +612,12 @@ class WorkspaceStore extends ChangeNotifier {
         job['resolved'] != true &&
         ['absent', 'not_collected'].contains(job['status']);
     if ((job['status'] != 'pending' && !retryCompletion) ||
-        !(pickup ? ['collected', 'not_collected'] : ['delivered', 'absent'])
+        !(pickup ? ['collected', 'not_collected'] : ['delivered', 'absent', deliveredAtPoint])
             .contains(outcome)) {
       throw StateError('El resultado requiere un servicio pendiente.');
     }
     final now = (at ?? DateTime.now()).toIso8601String();
-    final complete = ['delivered', 'collected'].contains(outcome);
+    final complete = ['delivered', 'collected', deliveredAtPoint].contains(outcome);
     jobs[index] = {
       ...job,
       if (complete) ...billing,
@@ -479,10 +635,24 @@ class WorkspaceStore extends ChangeNotifier {
       jobs[index] = WorkdaySummary.withoutRecipient(jobs[index]);
       _purgeRecipientHistory(jobs[index]['rescheduleKey'] as String?);
     }
-  });
+  }
 
   /// Final failure belongs to this day. The operator assigns any future work.
-  Future<void> returnWorkJobToOperator(Object id, {DateTime? at}) => _commit(() {
+  Future<void> returnWorkJobToOperator(Object id, {DateTime? at}) =>
+      _commit(() => _applyReturnToOperator(id, at: at));
+
+  /// RB-RUTA-040 P4: every unresolved service returned to its operator in one
+  /// write at the close of the day. Same record as one by one: not effected,
+  /// no income and no date; the operator reassigns day and rider.
+  Future<void> returnWorkJobsToOperator(Iterable<Object> ids, {DateTime? at}) =>
+      _commit(() {
+        final now = at ?? DateTime.now();
+        for (final id in ids) {
+          _applyReturnToOperator(id, at: now);
+        }
+      });
+
+  void _applyReturnToOperator(Object id, {DateTime? at}) {
     if (workdayClosed) throw StateError('La jornada está cerrada.');
     final index = jobs.indexWhere((job) => job['id'] == id);
     if (index < 0) throw StateError('Paquete desconocido.');
@@ -511,9 +681,9 @@ class WorkspaceStore extends ChangeNotifier {
       jobs[index] = WorkdaySummary.withoutRecipient(jobs[index]);
       _purgeRecipientHistory(job['rescheduleKey'] as String?);
     }
-  });
+  }
 
-  Future<void> saveWorkObservation(Object id, {bool? enabled, String? text}) =>
+  Future<void> saveWorkObservation(Object id, {bool? enabled, String? text, List<String>? tags}) =>
       _commit(() {
         final index = jobs.indexWhere((job) => job['id'] == id);
         if (workdayClosed || index < 0 || jobs[index]['resolved'] == true ||
@@ -524,6 +694,7 @@ class WorkspaceStore extends ChangeNotifier {
           ...jobs[index],
           'observationsEnabled': ?enabled,
           'observations': ?text?.trim(),
+          'observationTags': ?tags, // RB-RUTA-041
         };
       });
 
@@ -652,7 +823,7 @@ class WorkspaceStore extends ChangeNotifier {
     final next = [
       for (final entry in due)
         {
-          ...entry.value,
+          ...withoutStopCode(entry.value),
           'id': 'NEXT-${entry.key}',
           'originalId': entry.value['originalId'] ?? entry.value['id'],
           'status': 'pending',
@@ -674,6 +845,7 @@ class WorkspaceStore extends ChangeNotifier {
       'simulationReadIds': <Object>[],
     };
     jobs = next;
+    _stampStopCodes();
     shiftStarted = true;
   });
 
@@ -732,6 +904,7 @@ class WorkspaceStore extends ChangeNotifier {
             ![
               'delivered',
               'collected',
+              deliveredAtPoint,
               'cancelled',
               'rescheduled',
             ].contains(j['status']) &&
@@ -768,7 +941,7 @@ class WorkspaceStore extends ChangeNotifier {
       setup = {
         ...setup,
         'workdayClosures': [...workdayClosures, closed],
-      };
+      }..remove('captureObservations'); // RB-RUTA-041: never kept past the day
       shiftStarted = false;
     });
     return Map<String, dynamic>.from(closed);
@@ -797,6 +970,7 @@ class WorkspaceStore extends ChangeNotifier {
       }
       setup = {...setup, 'workRouteId': routeId};
       jobs = _copyCapturedJobs(value, pickup);
+      _stampStopCodes();
     });
   }
 

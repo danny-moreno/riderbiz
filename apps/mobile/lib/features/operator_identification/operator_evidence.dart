@@ -226,6 +226,8 @@ abstract final class OperatorEvidenceResolver {
 
 /// Two separate captures, not two modalities of the same capture.
 class OperatorEvidenceConsensus {
+  final Map<String, int> _seen = {};
+  int? _lastSeenAt;
   String? _brandId;
   int? _lastAt;
   int? _frameId;
@@ -258,7 +260,17 @@ class OperatorEvidenceConsensus {
       return confirmed;
     }
     final fresh = _lastAt != null && nowMilliseconds - _lastAt! <= 3000;
-    confirmed = _brandId == evidence.brand!.id && fresh;
+    // Danny, 01/12/2026: Amazon is only recognised in the frames that read
+    // its 2D code, alternating with frames without carrier. Seen twice on
+    // the same label with no other carrier, it counts (the label leaving
+    // resets this, as every other memory of the label).
+    final id = evidence.brand!.id;
+    // Only sightings of the live label count (none older than 3 s).
+    if (_lastSeenAt != null && nowMilliseconds - _lastSeenAt! > 3000) _seen.clear();
+    _lastSeenAt = nowMilliseconds;
+    _seen[id] = (_seen[id] ?? 0) + 1;
+    final onlyThis = _seen.keys.every((k) => k == id);
+    confirmed = (_brandId == id && fresh) || (onlyThis && _seen[id]! >= 2);
     _brandId = evidence.brand!.id;
     _frameId = frameId;
     _lastAt = nowMilliseconds;
@@ -266,6 +278,8 @@ class OperatorEvidenceConsensus {
   }
 
   void reset() {
+    _seen.clear();
+    _lastSeenAt = null;
     _brandId = null;
     _lastAt = null;
     _frameId = null;

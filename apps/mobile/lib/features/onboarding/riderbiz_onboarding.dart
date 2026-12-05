@@ -1,3 +1,5 @@
+import '../operator_identification/pickup_networks.dart';
+import '../operator_settings/pickup_network_switch.dart';
 import 'package:riderbiz_mobile/theme/riderbiz_gradient_surfaces.dart';
 import 'package:flutter/material.dart';
 
@@ -51,6 +53,9 @@ class _RiderBizOnboardingState extends State<RiderBizOnboarding> {
       _subscriptionReview = _draft['planReviewed'] == true;
   bool _busy = false;
   late String? _role = _draft['role'] as String?;
+  late final Set<String> _pickupNetworks = {
+    for (final id in (_draft['pickupNetworks'] as List? ?? const [])) if (id is String) id,
+  };
   String _search = '';
   String? _error;
   late final _billingName = TextEditingController(
@@ -511,6 +516,15 @@ class _RiderBizOnboardingState extends State<RiderBizOnboarding> {
                             onChanged: (v) => _rates[name]!['pickup'] = v,
                           ),
                         ],
+                        // RB-PUNTO-001: «Entrego en <red>» with one tap.
+                        if (_rates.containsKey(name))
+                          if (pickupNetworkFor(name) case final network?)
+                            PickupNetworkSwitch(network: network,
+                              value: _pickupNetworks.contains(network.id),
+                              onChanged: (on) => setState(() {
+                                on ? _pickupNetworks.add(network.id) : _pickupNetworks.remove(network.id);
+                                _draft['pickupNetworks'] = _pickupNetworks.toList()..sort();
+                              })),
                       ],
                     ),
                   ),

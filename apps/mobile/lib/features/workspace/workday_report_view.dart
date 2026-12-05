@@ -155,7 +155,7 @@ class WorkdaySummaryScreen extends StatelessWidget {
             }),
             const SizedBox(height: 10),
             LayoutBuilder(builder: (context, box) {
-              final delivered = _Activity(label: 'Entregas', completed: _count('delivered'),
+              final delivered = _Activity(label: 'Entregas', completed: _count('delivered') + _count('deliveredAtPoint'),
                 total: jobs.where((j) => j['kind'] == 'delivery').length, icon: Icons.inventory_2_outlined);
               final collected = _Activity(label: 'Recogidas', completed: _count('collected'),
                 total: jobs.where((j) => j['kind'] == 'pickup').length, icon: Icons.move_to_inbox_outlined);
@@ -172,6 +172,10 @@ class WorkdaySummaryScreen extends StatelessWidget {
               title: '$failed ${failed == 1 ? 'no efectuado' : 'no efectuados'}',
               detail: '${_count('failedDeliveries')} entregas y ${_count('failedPickups')} recogidas no efectuadas'
                 '${_count('returnedToOperator') > 0 ? '\n${_count('returnedToOperator')} entregas devueltas al operador, incluidas en las no efectuadas.' : ''}'),
+            // RB-PUNTO-001: effected, with no amount until its tariff is confirmed.
+            if (_count('deliveredAtPoint') > 0) Text(
+              '${_count('deliveredAtPoint')} ${_count('deliveredAtPoint') == 1 ? 'entrega' : 'entregas'} en punto de recogida · tarifa pendiente',
+              key: const Key('report-delivered-at-point'), style: bodyStyle),
             if (_count('cancelled') > 0) Text('${_count('cancelled')} cancelados', style: bodyStyle),
             if (_count('pending') > 0) Text('${_count('pending')} pendientes', style: bodyStyle),
             if (_count('rescheduledDeliveries') > 0) Text('Entregas para otro día: ${_count('rescheduledDeliveries')}', style: bodyStyle),

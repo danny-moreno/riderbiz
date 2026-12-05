@@ -71,6 +71,15 @@
 	<key>NSCameraUsageDescription</key>
 	<string>RiderBiz utiliza la cámara para leer texto y códigos de etiquetas sintéticas durante la validación técnica.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>RiderBiz utiliza tu ubicación únicamente durante esta prueba técnica y no almacena las coordenadas.</string>
+	<string>RiderBiz usa tu ubicación mientras la ruta está en curso para avisarte al llegar a cada parada, también con Google Maps o Waze abiertos. No guarda tus recorridos.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>comgooglemaps</string>
+		<string>waze</string>
+	</array>
 </dict>
 </plist>

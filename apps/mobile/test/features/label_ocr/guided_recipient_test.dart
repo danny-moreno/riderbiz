@@ -227,8 +227,60 @@ void main() {
       context.complete(observation('DHL'));
     }
     final result = await work;
-    expect(result.conflictingCarrier, true);
+    // 01/12/2026: the matrix is inside the reading box, so it is this
+    // label's own mark; DHL text around the box is a label beside it.
+    expect(result.conflictingCarrier, false);
+    expect(result.amazonModel01, true);
+    expect(result.operatorText, isNot(contains('DHL')));
+  });
+
+  test('«ePAQ24» printed around the box identifies Correos Express (02/12/2026)', () async {
+    final result = await GuidedRecipientReader.read(frame: frame(), region: const LabelRegion(.25, .25, .5, .5),
+      enhance: false, isCurrent: () => true,
+      recognizeContext: (_) async => OcrTextObservation(text: 'ePAQ24', lines: const [
+        OcrTextLine('ePAQ24', left: 10, top: 2, right: 20, bottom: 5),
+      ]),
+      recognize: (_) async => observation('PERSONA DE PRUEBA\nCALLE MAYOR 12\n31610 VILLAVA'));
+    expect(result.operatorText, contains('Correos Express'));
+  });
+
+  test('«ePAQ24» inside a longer line still names Correos Express; «PAQUETE» never does', () async {
+    Future<String> operatorOf(String line) async => (await GuidedRecipientReader.read(frame: frame(),
+      region: const LabelRegion(.25, .25, .5, .5), enhance: false, isCurrent: () => true,
+      recognizeContext: (_) async => OcrTextObservation(text: line, lines: [
+        OcrTextLine(line, left: 10, top: 2, right: 20, bottom: 5),
+      ]),
+      recognize: (_) async => observation('PERSONA DE PRUEBA\nCALLE MAYOR 12\n31610 VILLAVA'))).operatorText;
+    expect(await operatorOf('93 - ePaq 24 Horas'), contains('Correos Express'));
+    expect(await operatorOf('PAQUETE 1/1'), isNot(contains('Correos Express')));
+  });
+
+  test('an Amazon label lying on a DHL one is never saved as DHL (02/12/2026)', () async {
+    var matrixTried = false;
+    final result = await GuidedRecipientReader.read(frame: frame(), region: const LabelRegion(.25, .25, .5, .5),
+      enhance: false, isCurrent: () => true, amazonSeenOnLabel: true,
+      recognizeContext: (_) async => OcrTextObservation(text: 'DHL', lines: const [
+        OcrTextLine('DHL', left: 10, top: 20, right: 16, bottom: 23),
+      ]),
+      recognize: (_) async => observation('PERSONA DE PRUEBA\nCALLE MAYOR 12\n31610 VILLAVA'),
+      matchAmazon: (_, _, _) async {
+        matrixTried = true;
+        return null;
+      });
+    expect(matrixTried, isTrue);
+    expect(result.operatorText, isNot(contains('DHL')));
+  });
+
+  test('a carrier printed inside the box with the Amazon matrix keeps the doubt', () async {
+    final result = await GuidedRecipientReader.read(frame: frame(), region: const LabelRegion(.25, .25, .5, .5),
+      enhance: false, isCurrent: () => true, recognizeContext: (_) async => observation('DHL'),
+      recognize: (_) async => OcrTextObservation(text: 'DHL\nES123456 8212', lines: const [
+        OcrTextLine('DHL', left: 1, top: 1, right: 6, bottom: 4),
+        OcrTextLine('ES123456 8212', left: 1, top: 6, right: 12, bottom: 9),
+      ]),
+      matchAmazon: (_, _, _) async => (recipient: 'Persona Prueba', suffix: '8212'));
     expect(result.amazonModel01, false);
+    expect(result.conflictingCarrier, true);
   });
 
   test('a viewport change discards an in-flight crop without a partial result', () async {

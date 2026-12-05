@@ -26,6 +26,7 @@ import kotlin.math.roundToInt
 class MainActivity : FlutterActivity() {
     private var expenseDocuments: ExpenseDocuments? = null
     private var ambientLight: AmbientLight? = null
+    private var riderVoice: RiderVoice? = null
     private var bubble: ImageButton? = null
     private val overlays: WindowManager
         get() = checkNotNull(applicationContext.getSystemService(WindowManager::class.java))
@@ -34,6 +35,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         LabelLayoutChannel.register(flutterEngine.dartExecutor.binaryMessenger)
         ambientLight = AmbientLight(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        riderVoice = RiderVoice(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "riderbiz/stop-address")
             .setMethodCallHandler { call, result ->
                 if (call.method != "resolve") {
@@ -259,6 +261,8 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         ambientLight?.stop()
+        riderVoice?.dispose()
+        riderVoice = null
         expenseDocuments?.dispose()
         expenseDocuments = null
         removeBubble()

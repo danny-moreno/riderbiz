@@ -1,4 +1,5 @@
 import '../../theme/riderbiz_more_menu.dart';
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -15,6 +16,11 @@ import 'vehicle_illustration.dart';
 import 'zone_load_card.dart';
 import 'workspace_store.dart';
 import 'vehicle_reference.dart';
+import 'work_area_map_screen.dart';
+import '../postal/zone_scope_sync.dart';
+import '../postal/postal_navarra_catalog.dart';
+import '../capture_assignment/load_zone_sync.dart' as load_zones;
+import '../capture_assignment/load_zone_sync.dart' show LoadZoneChange, captureKeysForArea;
 
 export 'vehicle_illustration.dart' show VanPainter;
 
@@ -80,11 +86,19 @@ class VehicleEditor extends StatefulWidget {
     required this.store,
     this.initialZones,
     this.showLoad = false,
+    this.syncReaderScope = syncZoneAreasToReaderScope,
+    this.syncLoadZones = load_zones.syncLoadZones,
     super.key,
   });
   final WorkspaceStore store;
   final List<Map<String, dynamic>>? initialZones;
   final bool showLoad;
+  /// Adds the localities of the given work areas to the reader scope and
+  /// returns how many were added (cambio 1, 04-12-2026).
+  final Future<int> Function(List<Map<String, dynamic>> areas) syncReaderScope;
+  /// Gives the reader's load zones the localities chosen on the map
+  /// (Danny, 05/12/2026: same map in «Personalizar zonas»).
+  final Future<int> Function(List<LoadZoneChange> changes) syncLoadZones;
   @override
   State<VehicleEditor> createState() => _VehicleEditorState();
 }
@@ -104,6 +118,88 @@ class _VehicleEditorState extends State<VehicleEditor> {
   String? _error;
   bool _busy = false, _editing = false;
   StateSetter? _canvasRefresh;
+  /// Work areas added from the map, saved with the layout.
+  final List<Map<String, dynamic>> _newAreas = [];
+  /// Area ids each zone had before its first change on the map.
+  final Map<Map<String, dynamic>, List<String>> _areaIdsBefore = Map.identity();
+
+  List<Map<String, dynamic>> get _areas => [
+        for (final a in (widget.store.setup['areas'] as List? ?? [])) Map<String, dynamic>.from(a as Map),
+        ..._newAreas,
+      ];
+
+  /// «Elegir en el mapa» (Danny, 30/11/2026): the municipalities of the
+  /// selected zone, chosen on the map of Navarra.
+  Future<void> _pickOnMap() async {
+    final zone = _zones[_selected];
+    final taken = <String, String>{
+      for (final z in _zones)
+        if (!identical(z, zone))
+          for (final id in (z['areaIds'] as List? ?? const [])) '$id': '${z['label']}',
+    };
+    final result = await Navigator.of(context).push<WorkAreaMapResult>(MaterialPageRoute(
+      builder: (_) => WorkAreaMapScreen(
+        zoneLabel: '${zone['label']}',
+        areaIds: [for (final id in (zone['areaIds'] as List? ?? const [])) '$id'],
+        takenBy: taken,
+      ),
+    ));
+    if (result == null || !mounted) return;
+    _areaIdsBefore.putIfAbsent(zone, () => [for (final id in (zone['areaIds'] as List? ?? const [])) '$id']);
+    _refresh(() {
+      final known = {for (final a in _areas) a['id']};
+      _newAreas.addAll(result.areas.where((a) => !known.contains(a['id'])));
+      zone['areaIds'] = result.areaIds;
+    });
+    _syncReaderScope(ScaffoldMessenger.maybeOf(context), _assignedAreas([result.areaIds]));
+  }
+
+  /// Work areas assigned to the given zones' area ids.
+  List<Map<String, dynamic>> _assignedAreas(Iterable<List<dynamic>> areaIds) {
+    final ids = {for (final list in areaIds) for (final id in list) '$id'};
+    return [for (final a in _areas) if (ids.contains('${a['id']}')) a];
+  }
+
+  /// The localities of the zones pass on their own to the reader, after the
+  /// rider has gone on: never blocks, one line only when something was added.
+  void _syncReaderScope(ScaffoldMessengerState? messenger, List<Map<String, dynamic>> areas) {
+    if (areas.isEmpty) return;
+    unawaited(() async {
+      try {
+        final text = readerScopeMessage(await widget.syncReaderScope(areas));
+        if (text != null) messenger?.showSnackBar(SnackBar(content: Text(text)));
+      } catch (_) {
+        debugPrint('REAL_FLOW stage=zone_scope_sync result=error');
+      }
+    }());
+  }
+
+  /// The zones changed on the map: their localities now and those of the
+  /// areas taken out.
+  List<LoadZoneChange> _loadZoneChanges() {
+    final byId = {for (final a in _areas) '${a['id']}': a};
+    Set<String> keys(Iterable<String> ids) => {
+          for (final id in ids)
+            if (byId[id] != null) ...captureKeysForArea(riderbizNavarraPostalCatalog, byId[id]!),
+        };
+    return [
+      for (final MapEntry(key: zone, value: before) in _areaIdsBefore.entries)
+        if (_zones.any((z) => identical(z, zone)))
+          () {
+            final now = keys([for (final id in (zone['areaIds'] as List? ?? const [])) '$id']);
+            return (label: '${zone['label']}', keys: now, dropped: keys(before).difference(now));
+          }(),
+    ];
+  }
+
+  /// Runs after the rider has gone on; never blocks the editor.
+  void _syncLoadZones(List<LoadZoneChange> changes) {
+    if (changes.isEmpty) return;
+    _areaIdsBefore.clear();
+    unawaited(widget.syncLoadZones(changes).then((_) {}, onError: (_) {
+      debugPrint('REAL_FLOW stage=load_zone_sync result=error');
+    }));
+  }
 
   void _refresh(VoidCallback update) {
     if (!mounted) return;
@@ -144,8 +240,19 @@ class _VehicleEditorState extends State<VehicleEditor> {
       _error = null;
     });
     try {
+      if (_newAreas.isNotEmpty) {
+        await widget.store.saveSetup({...widget.store.setup, 'areas': _areas});
+        _newAreas.clear();
+      }
       await widget.store.saveVehicleLayout(_zones, _reference.toJson());
-      if (mounted) Navigator.pop(context, true);
+      final assigned = _assignedAreas([for (final z in _zones) z['areaIds'] as List? ?? const []]);
+      final loadZones = _loadZoneChanges();
+      if (mounted) {
+        final messenger = ScaffoldMessenger.maybeOf(context);
+        Navigator.pop(context, true);
+        _syncReaderScope(messenger, assigned);
+        _syncLoadZones(loadZones);
+      }
     } catch (_) {
       if (mounted) {
         _refresh(
@@ -549,10 +656,10 @@ class _VehicleEditorState extends State<VehicleEditor> {
   });
 
   Widget _areaSettings() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    if ((widget.store.setup['areas'] as List? ?? []).isEmpty)
+    if (_areas.isEmpty)
       workNote('Puedes guardar el plano. La asignación automática de paquetes necesita áreas de trabajo asociadas.'),
     Wrap(spacing: 8, runSpacing: 8, children: [
-      for (final area in (widget.store.setup['areas'] as List? ?? []))
+      for (final area in _areas)
         FilterChip(
           label: Text('${area['name']} · ${(area['cps'] as List? ?? []).join(', ')}'),
           selected: (_zones[_selected]['areaIds'] as List).contains(area['id']),
@@ -633,6 +740,12 @@ class _VehicleEditorState extends State<VehicleEditor> {
             if (_zones.isEmpty) const Text('Agrega una zona o contenedor para empezar.') else _zoneFields(),
             OutlinedButton.icon(key: const Key('add-vehicle-zone'), onPressed: _addZone,
               icon: const Icon(Icons.add), label: const Text('Agregar zona')),
+            if (_zones.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              FilledButton.tonalIcon(key: const Key('zone-areas-map'), onPressed: _busy ? null : _pickOnMap,
+                icon: const Icon(Icons.map_outlined),
+                label: Text('Elegir en el mapa las localidades de ${_zones[_selected]['label']}')),
+            ],
             if (_zones.isNotEmpty) ExpansionTile(key: ValueKey('zone-areas-$_selected'),
               title: const Text('Áreas de reparto asociadas'), children: [_areaSettings()]),
             ExpansionTile(key: ValueKey('zone-information-$_selected'), title: const Text('Información de distribución'), children: [

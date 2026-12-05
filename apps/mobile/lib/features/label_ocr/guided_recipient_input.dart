@@ -23,10 +23,11 @@ class GuidedRecipientInput {
   static Future<GuidedRecipientInput> prepareOffThread(Uint8List bytes, {
     required int width, required int height, required int rowStride,
     required int rotation, required LabelRegion region, required bool enhance,
+    int contextLongSide = guidedContextLongSide,
   }) => Isolate.run(() {
     try {
       return prepare(bytes, width: width, height: height, rowStride: rowStride,
-          rotation: rotation, region: region, enhance: enhance);
+          rotation: rotation, region: region, enhance: enhance, contextLongSide: contextLongSide);
     } finally {
       bytes.fillRange(0, bytes.length, 0);
     }
@@ -35,6 +36,7 @@ class GuidedRecipientInput {
   static GuidedRecipientInput prepare(Uint8List bytes, {
     required int width, required int height, required int rowStride,
     required int rotation, required LabelRegion region, bool enhance = false,
+    int contextLongSide = guidedContextLongSide,
   }) {
     if (width < 2 || height < 2 || width.isOdd || height.isOdd ||
         rowStride < width || rowStride.isOdd || math.max(width, height) > 1920 ||
@@ -63,7 +65,7 @@ class GuidedRecipientInput {
       // runs the recipient and context passes one after the other, so this
       // crop's size adds directly to every frame: 720 px instead of 960 px
       // (about 44 % fewer pixels).
-      final scale = math.min(1.0, guidedContextLongSide / math.max(width, height));
+      final scale = math.min(1.0, contextLongSide / math.max(width, height));
       final w = math.max(2, (width * scale).floor() ~/ 2 * 2);
       final h = math.max(2, (height * scale).floor() ~/ 2 * 2);
       context = Uint8List(w * h * 3 ~/ 2)..fillRange(w * h, w * h * 3 ~/ 2, 128);

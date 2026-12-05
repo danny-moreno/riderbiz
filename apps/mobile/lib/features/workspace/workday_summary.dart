@@ -3,6 +3,11 @@ import 'dart:convert';
 import '../operator_identification/operator_evidence.dart' show shownOperator;
 import 'work_expense.dart';
 
+/// RB-PUNTO-001: a pending delivery left at a pickup point of its operator's
+/// network. An effected service with no amount until Danny confirms its
+/// tariff: it never takes the delivery tariff by itself.
+const deliveredAtPoint = 'delivered_point';
+
 /// Frozen operational close. It is not a tax return or an invoice.
 abstract final class WorkdaySummary {
   static Map<String, dynamic> withoutRecipient(Map<String, dynamic> job) => {
@@ -30,6 +35,9 @@ abstract final class WorkdaySummary {
       // Operator label and origin («GLS (Logisfashion)»): not personal data.
       'visibleBrand',
       'tariffAppliedAfterClose',
+      // RB-PUNTO-001: network id and the pending tariff, no point location.
+      'pickupNetwork',
+      'tariffPending',
     ])
       if (job.containsKey(key)) key: job[key],
   };
@@ -93,6 +101,7 @@ abstract final class WorkdaySummary {
         pending = 0,
         cancelled = 0,
         unpriced = 0,
+        deliveredAtPointCount = 0,
         rescheduledDeliveries = 0,
         rescheduledPickups = 0;
     for (final job in jobs) {
@@ -110,6 +119,9 @@ abstract final class WorkdaySummary {
         case 'collected':
           if (kind != 'pickup') throw StateError('Resultado incompatible.');
           collected++;
+        case deliveredAtPoint:
+          if (kind != 'delivery') throw StateError('Resultado incompatible.');
+          deliveredAtPointCount++;
         case 'absent':
           failedDeliveries++;
         case 'not_collected':
@@ -182,6 +194,7 @@ abstract final class WorkdaySummary {
         'total': jobs.length,
         'delivered': delivered,
         'collected': collected,
+        'deliveredAtPoint': deliveredAtPointCount,
         'failedDeliveries': failedDeliveries,
         'returnedToOperator': jobs.where((job) =>
             job['kind'] == 'delivery' && job['status'] == 'absent' &&
@@ -227,6 +240,7 @@ abstract final class WorkdaySummary {
       ['Resultado', 'Cantidad'],
       ['Entregas efectuadas', summary['delivered']],
       ['Recogidas efectuadas', summary['collected']],
+      ['Entregas en punto de recogida (tarifa pendiente)', summary['deliveredAtPoint'] ?? 0],
       ['Entregas no efectuadas', summary['failedDeliveries']],
       ['Recogidas no efectuadas', summary['failedPickups']],
       ['Entregas devueltas al operador', summary['returnedToOperator'] ?? 0],

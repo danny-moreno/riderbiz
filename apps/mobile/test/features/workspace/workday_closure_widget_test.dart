@@ -68,8 +68,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(close);
       await tester.pumpAndSettle(const Duration(milliseconds: 100));
-      expect(find.text('Confirmar cierre'), findsOneWidget);
-      await tester.tap(find.text('Confirmar cierre'));
+      // RB-RUTA-040 P4: one window, closed with its main action.
+      expect(find.byKey(const Key('closure-summary')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('closure-confirm')));
       await tester.pumpAndSettle(const Duration(milliseconds: 100));
       expect(store.workdayClosed, isTrue);
       expect(store.shiftStarted, isFalse);

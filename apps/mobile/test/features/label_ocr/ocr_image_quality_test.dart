@@ -168,14 +168,18 @@ void main() {
     expect(policy.observe(luma70: 20, nowMilliseconds: 100), isFalse);
   });
 
-  test('ambient light decides when the phone has a light sensor (25/11/2026)', () {
-    // Dim room: the image looks bright (auto exposure) but the torch turns on.
-    final dim = OcrLightPolicy();
-    expect(dim.observe(luma70: 150, nowMilliseconds: 0, lux: 20), isFalse);
-    expect(dim.observe(luma70: 150, nowMilliseconds: 400, lux: 20), isTrue);
-    // Dark table under good light: no torch.
+  test('torch on at the dimmer 10 % (4-5 lux), off at 30 % (9-12 lux) (27/11/2026)', () {
+    final p = OcrLightPolicy();
+    expect(p.observe(luma70: 150, nowMilliseconds: 0, lux: 0), isFalse); // settling
+    expect(p.observe(luma70: 150, nowMilliseconds: 2000, lux: 12), isFalse);
+    expect(p.observe(luma70: 150, nowMilliseconds: 3000, lux: 5), isFalse);
+    expect(p.observe(luma70: 150, nowMilliseconds: 3400, lux: 5), isTrue);
+    expect(p.observe(luma70: 150, nowMilliseconds: 4000, lux: 7), isTrue); // no flicker
+    expect(p.observe(luma70: 150, nowMilliseconds: 4500, lux: 10), isTrue);
+    expect(p.observe(luma70: 150, nowMilliseconds: 5600, lux: 10), isFalse);
     final table = OcrLightPolicy();
-    expect(table.observe(luma70: 30, nowMilliseconds: 0, lux: 300), isFalse);
-    expect(table.observe(luma70: 30, nowMilliseconds: 500, lux: 300), isFalse);
+    for (var t = 0; t < 5000; t += 500) {
+      expect(table.observe(luma70: 30, nowMilliseconds: t, lux: 42), isFalse);
+    }
   });
 }

@@ -1,3 +1,4 @@
+import 'package:riderbiz_mobile/features/route_optimization/local_approximate_route_adapter.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -50,7 +51,12 @@ class _Engine extends NativeRouteEngine {
         start, const RouteCoordinate(latitude: 42.815, longitude: -1.643)];
 }
 class _OfflineEngine extends _Engine {
-  _OfflineEngine(super.database);
+  _OfflineEngine(super.database, {this.approximateOnPhone = false});
+  final bool approximateOnPhone;
+  // Without the phone's approximate order, the offline notice appears.
+  @override
+  RouteOptimizationPort? get fallback =>
+      approximateOnPhone ? const LocalApproximateRouteAdapter() : null;
   @override
   Future<RouteCandidate> calculate(RouteOptimizationRequest input,
       RouteOptimizationCancellationSignal signal) async =>
@@ -293,6 +299,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('without the route engine the phone asks with an approximate order', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final database = RiderBizDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    final store = WorkspaceStore(memoryOnly: true)
+      ..setup = {'workRouteId': 'FLOW-APPROX', 'role': 'owner'}
+      ..shiftStarted = true
+      ..jobs = [_job(1, 'S1'), _job(2, 'S2')];
+    addTearDown(store.dispose);
+    await tester.pumpWidget(_app(WorkdayScreen(store: store, database: database,
+      engine: _OfflineEngine(database, approximateOnPhone: true), mapTileProvider: _Tiles(), simulation: true)));
+    await tester.pumpAndSettle();
+    final prepare = find.byKey(const Key('workday-prepare-route'));
+    await tester.ensureVisible(prepare);
+    await tester.tap(prepare);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('route-offline')), findsNothing);
+    expect(find.byKey(const Key('route-approximate')), findsOneWidget);
+    expect(find.byKey(const Key('route-accept-optimization')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final reduced in [false, true]) {
   testWidgets('delivery removal, pending flight, next stop and operator-return closure work together reduced=$reduced', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 1000));
@@ -342,21 +373,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Intentar más tarde'), findsOneWidget);
     expect(find.byKey(const ValueKey('retry-job-2')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('retry-job-2')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('deliver-job-2')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('confirm-parcel-result')));
+    // RB-PUNTO-001: one tap confirms the result from the pending card.
+    expect(find.byKey(const ValueKey('pending-point-2')), findsNothing); // no network switched on
+    await tester.tap(find.byKey(const ValueKey('pending-deliver-2')));
     await tester.pumpAndSettle();
     expect(store.jobs[1]['status'], 'delivered');
+    expect(find.byKey(const ValueKey('pending-identity-2')), findsNothing);
+    await tester.tap(find.byKey(const Key('pending-queue-close')));
+    await tester.pumpAndSettle();
     expect(tester.widget<PendingPackagesButton>(find.byType(PendingPackagesButton)).count, 0);
     await tester.tap(find.byTooltip('Más'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('close-workday')));
     await tester.pumpAndSettle();
+    // RB-RUTA-040 P4: the one-by-one review is still available.
+    expect(find.text('Devolver 1 y cerrar'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('closure-review')));
+    await tester.pumpAndSettle();
     expect(find.text('Revisar pendiente al cierre'), findsOneWidget);
     expect(find.byType(CalendarDatePicker), findsNothing);
-    await tester.tap(find.byKey(const Key('closure-return-to-operator')));
+    // RB-PUNTO-001: the approved pending card, also in the one-by-one review.
+    expect(find.byKey(const ValueKey('pending-identity-3')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pending-fail-3')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirmar cierre'));
     await tester.pumpAndSettle();
@@ -374,6 +412,107 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   }
+
+  testWidgets('RB-PUNTO-001: pending card leaves a package at the operator network, or retries it in the optimiser', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final database = RiderBizDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    Map<String, dynamic> failed(int id, String stop) => {..._job(id, stop),
+      'status': 'absent', 'retryToday': true, 'resolved': false, 'carrierName': 'GLS'};
+    final store = WorkspaceStore(memoryOnly: true)
+      ..setup = {'workRouteId': 'FLOW-POINT', 'role': 'owner', 'pickupNetworks': ['gls']}
+      ..shiftStarted = true
+      ..jobs = [_job(1, 'S1'), failed(2, 'S2'), failed(3, 'S3')];
+    addTearDown(store.dispose);
+    await tester.pumpWidget(_app(WorkdayScreen(store: store, database: database,
+      engine: _Engine(database), mapTileProvider: _Tiles(), simulation: true)));
+    await tester.pumpAndSettle();
+    final prepare = find.byKey(const Key('workday-prepare-route'));
+    await tester.ensureVisible(prepare);
+    await tester.tap(prepare);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('route-accept-optimization')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PendingPackagesButton));
+    await tester.pumpAndSettle();
+    // The network name of the operator, never «pick-up».
+    final point = find.byKey(const ValueKey('pending-point-2'));
+    expect(find.descendant(of: point, matching: find.text('ParcelShop')), findsOneWidget);
+    expect(find.text('No entregado · Reintento pendiente'), findsNothing);
+    await tester.tap(point);
+    await tester.pumpAndSettle();
+    final job = store.jobs[1];
+    expect(job['status'], 'delivered_point');
+    expect(job['resolved'], isTrue);
+    expect(job['pickupNetwork'], 'gls');
+    expect(job['tariffPending'], isTrue);
+    expect(job['unitPriceMinorSnapshot'], isNull); // tariff pending: no amount
+    expect(find.byKey(const ValueKey('pending-identity-2')), findsNothing);
+    // «Reintentar» puts it back in the route and asks again whether to optimise.
+    await tester.tap(find.byKey(const ValueKey('retry-job-3')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
+    expect(store.jobs[2]['status'], 'pending');
+    expect(find.text('¿Deseas optimizar?'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('RB-RUTA-042: portals on foot are proposed, shown together and can be ungrouped', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final database = RiderBizDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    Map<String, dynamic> portal(int id, int n, {String street = 'Ulzama'}) => {..._job(id, 'ADDRESS:ES:31610:villava:${street.toUpperCase()}|$n'),
+      'address': 'Calle $street $n', 'fixture': true};
+    final store = WorkspaceStore(memoryOnly: true)
+      ..setup = {'workRouteId': 'FLOW-WALK', 'role': 'owner'}
+      ..shiftStarted = true
+      ..jobs = [portal(1, 1), portal(2, 3), portal(3, 5), portal(4, 40, street: 'Mayor')];
+    addTearDown(store.dispose);
+    await tester.pumpWidget(_app(WorkdayScreen(store: store, database: database,
+      engine: _Engine(database), mapTileProvider: _Tiles(), simulation: true)));
+    await tester.pumpAndSettle();
+    final prepare = find.byKey(const Key('workday-prepare-route'));
+    await tester.ensureVisible(prepare);
+    await tester.tap(prepare);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
+    expect(find.text('3 portales a pie en 1 parada'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('route-accept-optimization')));
+    await tester.pumpAndSettle();
+    final summary = tester.widget<NextStopSummary>(find.byType(NextStopSummary));
+    expect(summary.jobs.length, 3);
+    // Danny, 05-12-2026: the heading says so; the portals and where to park.
+    expect(find.textContaining('Entregas agrupadas'), findsOneWidget);
+    expect(find.textContaining('3 paquetes en portal 1, 3, 5\nAparca cerca del 3'), findsOneWidget);
+    // Each package card takes its portal out, or puts it back, in one touch.
+    await tester.tap(find.byKey(const Key('next-stop-open-packages')).first);
+    await tester.pumpAndSettle();
+    final walk5 = find.byKey(const ValueKey('parcel-walk-3'));
+    // The sheet runs past the test screen: the button is pressed directly.
+    void press() => tester.widget<ButtonStyleButton>(walk5).onPressed!();
+    expect(find.descendant(of: walk5, matching: find.text('Desagrupar')), findsOneWidget);
+    press();
+    await tester.pumpAndSettle();
+    expect(store.walkOff, {'ADDRESS:ES:31610:villava:ULZAMA|5'});
+    expect(find.descendant(of: walk5, matching: find.text('Agrupar')), findsOneWidget);
+    press();
+    await tester.pumpAndSettle();
+    expect(store.walkOff, isEmpty);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    // «Desagrupar» on the sheet takes all the portals out at once.
+    await tester.tap(find.byKey(const Key('next-stop-ungroup')));
+    await tester.pumpAndSettle();
+    expect(store.walkOff, hasLength(3));
+    expect(tester.widget<NextStopSummary>(find.byType(NextStopSummary)).jobs.length, 1);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('the operator of a mixed stop sits top right, larger than the action', (tester) async {
     await tester.pumpWidget(_app(Scaffold(body: ListView(children: [

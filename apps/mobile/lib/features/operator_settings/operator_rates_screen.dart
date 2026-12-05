@@ -8,6 +8,10 @@ import '../../theme/riderbiz_header.dart';
 
 import '../../data/local/riderbiz_database.dart';
 import 'operator_tariff_service.dart';
+import 'operator_area_screen.dart';
+import 'pickup_network_switch.dart';
+import '../operator_identification/pickup_networks.dart';
+import '../workspace/workspace_store.dart';
 
 /// Exact cents; never rounds an agreement entered with more than two decimals.
 int? parseRateMinor(String text) {
@@ -23,8 +27,10 @@ String formatRateMinor(int minor) =>
 
 /// Reusable in onboarding step 6 and account administration.
 class OperatorRatesScreen extends StatefulWidget {
-  const OperatorRatesScreen({required this.database, super.key});
+  const OperatorRatesScreen({required this.database, this.store, super.key});
   final RiderBizDatabase database;
+  /// Keeps «Entrego en <red>» (RB-PUNTO-001); without it the switch is hidden.
+  final WorkspaceStore? store;
   @override
   State<OperatorRatesScreen> createState() => _OperatorRatesScreenState();
 }
@@ -168,9 +174,8 @@ class _OperatorRatesScreenState extends State<OperatorRatesScreen> {
                     .activeTariffsForOperator(operatorId: operator.id),
                 builder: (context, rate) {
                   final tariff = rate.data?.firstOrNull;
-                  return RiderBizGradientCard(
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    child: ListTile(
+                  final network = widget.store == null ? null : pickupNetworkFor(operator.name);
+                  final tile = ListTile(
                       title: Text(operator.name),
                       subtitle: Text(
                         tariff == null
@@ -178,10 +183,31 @@ class _OperatorRatesScreenState extends State<OperatorRatesScreen> {
                             : 'Entrega: ${formatRateMinor(tariff.unitPriceMinor)} ${tariff.currency}\n'
                                   'Recogida: ${tariff.pickupUnitPriceMinor == null ? 'sin configurar' : '${formatRateMinor(tariff.pickupUnitPriceMinor!)} ${tariff.currency}'}',
                       ),
-                      trailing: const Icon(Icons.edit_outlined),
+                      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                        IconButton(
+                          key: ValueKey('operator-area-${operator.id}'),
+                          tooltip: 'Zona de reparto',
+                          icon: const Icon(Icons.map_outlined),
+                          onPressed: () => Navigator.push(context, MaterialPageRoute(
+                              builder: (_) => OperatorAreaScreen(operatorName: operator.name))),
+                        ),
+                        const Icon(Icons.edit_outlined),
+                      ]),
                       // Every operator can be opened, also «Tarifa pendiente».
                       onTap: () => _edit(operator),
-                    ),
+                    );
+                  return RiderBizGradientCard(
+                    margin: const EdgeInsets.symmetric(vertical: 8),
+                    child: network == null ? tile : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      tile,
+                      // One tap, without opening the rates (RB-PUNTO-001).
+                      Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: ListenableBuilder(listenable: widget.store!,
+                          builder: (_, _) => PickupNetworkSwitch(network: network,
+                            value: widget.store!.pickupNetworks.contains(network.id),
+                            onChanged: (on) => widget.store!.setPickupNetwork(network.id, on)))),
+                    ]),
                   );
                 },
               ),

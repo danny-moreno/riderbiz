@@ -17,15 +17,31 @@ class VanPainter extends CustomPainter {
   static Rect cargoBounds(Size size) => VehicleReference.presets.first.cargoBounds(size);
   static Rect editorCargoBounds(Size size, VehicleReference reference) => reference.cargoBounds(size);
 
+  /// Scale that fits [width] × [height] text into the box, at most 1.
+  static double fitScale(double width, double height, double? maxWidth, double? maxHeight) =>
+      math.min(1.0, math.min(maxWidth == null ? 1.0 : math.max(1.0, maxWidth) / math.max(1.0, width),
+        maxHeight == null ? 1.0 : math.max(1.0, maxHeight) / math.max(1.0, height)));
+
+  /// RB-RUTA-041 (Danny, 03/12/2026): in a zone at least 1.6 times taller
+  /// than wide whose name does not fit across, the name runs upwards along
+  /// the zone, larger.
+  static bool verticalCaption(double width, double height, double maxWidth, double maxHeight) =>
+      maxHeight >= maxWidth * 1.6 &&
+      fitScale(width, height, maxHeight, maxWidth) > fitScale(width, height, maxWidth, maxHeight);
+
   void _caption(Canvas canvas, String label, Offset center, double font, Color color,
-      {double? maxWidth, double? maxHeight}) {
+      {double? maxWidth, double? maxHeight, bool allowVertical = false}) {
     final text = TextPainter(text: TextSpan(text: label,
       style: TextStyle(fontFamily: 'Poppins', fontSize: font, color: color, fontWeight: FontWeight.w600)),
       textDirection: TextDirection.ltr)..layout();
-    final scale = math.min(1.0, math.min(maxWidth == null ? 1.0 : math.max(1.0, maxWidth) / math.max(1.0, text.width),
-      maxHeight == null ? 1.0 : math.max(1.0, maxHeight) / math.max(1.0, text.height)));
+    final vertical = allowVertical && maxWidth != null && maxHeight != null &&
+        verticalCaption(text.width, text.height, maxWidth, maxHeight);
+    final scale = vertical
+        ? fitScale(text.width, text.height, maxHeight, maxWidth)
+        : fitScale(text.width, text.height, maxWidth, maxHeight);
     canvas.save();
     canvas.translate(center.dx, center.dy);
+    if (vertical) canvas.rotate(-math.pi / 2);
     canvas.scale(scale);
     text.paint(canvas, Offset(-text.width / 2, -text.height / 2));
     canvas.restore(); text.dispose();
@@ -119,7 +135,8 @@ class VanPainter extends CustomPainter {
       }
       _caption(canvas, '${zone['label']}', rect.center, 20,
         ZoneLoadCard.foregroundOn(color, const Color(0xFF202A37)),
-        maxWidth: math.max(1.0, rect.width - 8), maxHeight: math.max(1.0, rect.height - 8));
+        maxWidth: math.max(1.0, rect.width - 8), maxHeight: math.max(1.0, rect.height - 8),
+        allowVertical: true);
     }
     canvas.restore();
     _caption(canvas, 'PASILLO', floor.center, 8, const Color(0xFFE8EEF5), maxWidth: aisleWidth - 3);

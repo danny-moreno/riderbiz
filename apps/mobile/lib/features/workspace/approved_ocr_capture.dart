@@ -8,10 +8,13 @@ import 'package:flutter/material.dart';
 import '../../data/local/capture_assignment_database.dart';
 import '../../real_label_probe_main.dart';
 import '../capture_assignment/capture_assignment_store.dart';
+import '../capture_assignment/load_zone_sync.dart';
 import '../label_models/label_models_screen.dart';
 import '../label_ocr/ocr_light_policy.dart';
 import '../postal/persistent_postal_scope.dart';
 import '../postal/postal_resolver.dart';
+import 'load_announcement.dart';
+import 'parcel_observations.dart';
 import 'workspace_store.dart';
 
 Map<String, dynamic> capturedParcelJob(CaptureParcel parcel) => {
@@ -39,7 +42,8 @@ Future<void> reconcileCaptureLoad(CaptureAssignmentDatabase database, WorkspaceS
 List<Map<String, dynamic>> preparationCaptureJobs(WorkspaceStore workspace, List<CaptureParcel> parcels) {
   final imported = {for (final job in workspace.jobs) job['captureId']: job};
   return [for (final parcel in parcels)
-    imported[parcel.id] ?? {...capturedParcelJob(parcel), ...workspace.captureOperator(parcel.id)},
+    imported[parcel.id] ?? {...capturedParcelJob(parcel), ...workspace.captureOperator(parcel.id),
+      ...workspace.captureObservation(parcel.id)},
   ];
 }
 
@@ -55,10 +59,12 @@ Future<void> importConfirmedCaptures(
       : <Map<String, dynamic>>[];
   final byId = {for (final job in current) job['id']: job};
   for (final parcel in parcels) {
-    final job = {...capturedParcelJob(parcel), ...workspace.captureOperator(parcel.id)};
+    final job = {...capturedParcelJob(parcel), ...workspace.captureOperator(parcel.id),
+      ...workspace.captureObservation(parcel.id)};
     byId.putIfAbsent(job['id'], () => job);
   }
   await workspace.replaceWorkload(byId.values.toList(), routeId);
+  await workspace.clearCaptureObservations(parcels.map((parcel) => parcel.id));
 }
 
 class ApprovedOcrCapture extends StatefulWidget {
@@ -89,10 +95,36 @@ class _ApprovedOcrCaptureState extends State<ApprovedOcrCapture> {
   late final _database = widget.captureDatabase ?? CaptureAssignmentDatabase();
   CaptureAssignmentStore? _store;
   Future<void>? _ready;
+  final _voice = RiderVoice();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.workspace.sound) unawaited(_voice.warmUp());
+  }
+
   @override
   void dispose() {
+    unawaited(_voice.stop());
     if (widget.captureDatabase == null) unawaited(_database.close());
     super.dispose();
+  }
+
+  /// RB-RUTA-040 P2: books the fixed ID of the stop and says where the
+  /// package goes in the van, while the rider still holds it.
+  Future<String?> _placement(CaptureParcel parcel) async {
+    final stop = capturedParcelJob(parcel)['stop'] as String;
+    final booked = await widget.workspace.reserveStopCode(
+      routeId: 'OCR-LOAD-${parcel.loadId}',
+      stopKey: stop,
+      zone: parcel.zoneName,
+      captureId: parcel.id,
+    );
+    final slot = vehicleSlotFor(widget.workspace.zones, parcel.zoneName);
+    if (widget.workspace.sound) {
+      unawaited(_voice.say(spokenPlacement(booked.code, slot, piece: booked.piece)));
+    }
+    return placementLine(booked.code, slot, piece: booked.piece);
   }
 
   Future<void> _prepare(PostalCatalog catalog) async {
@@ -113,23 +145,9 @@ class _ApprovedOcrCaptureState extends State<ApprovedOcrCapture> {
         for (final area in areas.where(
           (a) => (zone['areaIds'] as List).contains(a['id']),
         )) {
-          if (area['kind'] != 'municipality') continue;
-          final names = {
-            normalizePostalName(area['name'] as String),
-            ...(area['name'] as String).split('/').map(normalizePostalName),
-          };
-          for (final place in catalog.places) {
-            final aliases = {
-              normalizePostalName(place.municipality),
-              normalizePostalName(place.locality),
-              ...place.aliases.map(normalizePostalName),
-            };
-            if (!place.requiresAddressReview &&
-                (area['cps'] as List).contains(place.postalCode) &&
-                names.intersection(aliases).isNotEmpty) {
-              keys.add(capturePlaceKey(place));
-            }
-          }
+          // Municipalities by name and postcode; postcode areas of the map
+          // (05/12/2026) with their own localities.
+          keys.addAll(captureKeysForArea(catalog, area));
         }
         if (keys.isEmpty || keys.intersection(used).isNotEmpty) continue;
         await store.saveZone(name: zone['label'] as String, placeKeys: keys);
@@ -211,6 +229,30 @@ class _ApprovedOcrCaptureState extends State<ApprovedOcrCapture> {
                 onSelectOperator: widget.onSelectOperator,
                 onAddOperator: widget.onAddOperator,
                 onLoadFinished: _finish,
+                placementOf: _placement,
+                // RB-RUTA-041: observations noted while reading, 2 taps.
+                readingTrailing: (parcel) => ListenableBuilder(
+                  listenable: widget.workspace,
+                  builder: (context, _) {
+                    final note = widget.workspace.captureObservation(parcel.id);
+                    final tags = [for (final t in note['observationTags'] as List? ?? const []) '$t'];
+                    final text = note['observations'] as String? ?? '';
+                    return ParcelObservationButton(
+                      filled: tags.isNotEmpty || text.isNotEmpty,
+                      onPressed: () async {
+                        final result = await showParcelObservationSheet(context, tags: tags, text: text);
+                        if (result == null) return;
+                        try {
+                          await widget.workspace.setCaptureObservation(parcel.id, result.tags, result.text);
+                        } catch (_) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                content: Text('No se pudo guardar la observación. Reintenta.')));
+                          }
+                        }
+                      },
+                    );
+                  }),
                 zoneColorOf: (name) {
                   for (final zone in widget.workspace.zones) {
                     final label = '${zone['label'] ?? zone['name'] ?? ''}'.trim().toUpperCase();

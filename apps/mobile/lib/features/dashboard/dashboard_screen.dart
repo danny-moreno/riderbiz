@@ -4,6 +4,7 @@ import '../simulation/simulation_team.dart';
 import '../simulation/simulation_session.dart';
 import '../workspace/later_tariffs.dart';
 import '../operator_settings/operator_rates_screen.dart';
+import '../operator_settings/operator_area_screen.dart';
 import '../workspace/workday_summary.dart';
 import '../workspace/native_route_engine.dart';
 
@@ -246,7 +247,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return;
     }
     if (page == 'operators') {
-      _open(OperatorRatesScreen(database: _db));
+      _open(OperatorRatesScreen(database: _db, store: _store));
+      return;
+    }
+    if (page == 'zones') {
+      unawaited(_openDeliveryArea());
       return;
     }
 
@@ -269,6 +274,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _open(
         AccountAdministrationScreen(
           database: _db,
+          store: _store,
           presentation: widget.presentation,
           simulationSession: _store.isSimulation
               ? SimulationSession(_store, _db)
@@ -341,7 +347,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int get _workCompleted => _store.jobs.isEmpty
       ? _finance!.completed
       : _store.jobs
-            .where((j) => ['delivered', 'collected'].contains(j['status']))
+            .where((j) => ['delivered', 'collected', deliveredAtPoint].contains(j['status']))
             .length;
   int get _workPending => _store.jobs.isEmpty
       ? _finance!.pending
@@ -417,7 +423,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (id is String) {
         stops[id] =
             (stops[id] ?? true) &&
-            ['delivered', 'collected'].contains(job['status']);
+            ['delivered', 'collected', deliveredAtPoint].contains(job['status']);
       }
     }
     final completedStops = stops.values.where((complete) => complete).length;
@@ -660,6 +666,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               icon: Icons.local_shipping_outlined,
               onTap: () => _go('operators'),
             ),
+          if (_owner)
+            _homeLink(context,
+              panelKey: const Key('module-zones'),
+              title: 'Zona de reparto',
+              subtitle: 'Elegir en el mapa',
+              icon: Icons.map_outlined,
+              onTap: () => _go('zones'),
+            ),
         ]
         else if (module == 'reports')
           _homeLink(context,
@@ -724,7 +738,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ]);
   }
 
+  /// «Zona de reparto» from the home (Danny, 30/11/2026): the map of the
+  /// operator; with several operators, the rider picks one first.
+  Future<void> _openDeliveryArea() async {
+    final operators = await (_db.select(_db.logisticsOperators)
+          ..where((row) => row.isActive.equals(true)))
+        .get();
+    if (!mounted) return;
+    if (operators.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Añade primero un operador en Operadores y tarifas.')));
+      return;
+    }
+    final name = operators.length == 1
+        ? operators.single.name
+        : await showModalBottomSheet<String>(
+            context: context,
+            builder: (sheet) => SafeArea(child: ListView(shrinkWrap: true, children: [
+              const ListTile(title: Text('Zona de reparto de…')),
+              for (final o in operators)
+                ListTile(
+                  key: ValueKey('zones-operator-${o.id}'),
+                  leading: const Icon(Icons.local_shipping_outlined),
+                  title: Text(o.name),
+                  onTap: () => Navigator.pop(sheet, o.name),
+                ),
+            ])),
+          );
+    if (name == null || !mounted) return;
+    _open(OperatorAreaScreen(operatorName: name));
+  }
+
   static IconData _icon(String id) => switch (id) {
+    'zones' => Icons.map_outlined,
     'scanner' => Icons.crop_free,
     'deliveries' => Icons.calendar_today_outlined,
     'expense' => Icons.add_card_outlined,

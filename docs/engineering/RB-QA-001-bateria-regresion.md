@@ -38,5 +38,10 @@
 | Acceso a «Operadores y tarifas» desde el dashboard y desde Preparación de jornada | `add_operator_test.dart` |
 | Piso dudoso («10» por «1D»): nunca se da por bueno, se avisa al leer y en la parada | `real_label_layouts_test.dart` (doubtfulFloor) |
 | Piso dudoso: se elige con un toque al leer («¿10 o 1D?») | `real_label_layouts_test.dart` (streetWithFloor) |
+| ID de parada fijo (RB-RUTA-040 P1): no cambia al reordenar, corregir o deshacer; mismo destino 8212/9957 comparte ID con pieza 1 y 2; un borrado no libera su número | `stop_code_test.dart` |
+| Hueco y voz al leer (RB-RUTA-040 P2): el ID reservado al leer es el que queda en la jornada; hueco según el dibujo de la zona; la voz solo dice ID y hueco | `load_announcement_test.dart` |
+| Entregar todo un portal (RB-RUTA-040 P3): solo paquetes pendientes del mismo portal; una escritura; si uno falla no se guarda ninguno; cada paquete conserva su operador | `deliver_stop_test.dart` |
+| Cierre de jornada en una ventana (RB-RUTA-040 P4): devolver pendientes al operador y cerrar en 2 toques; nunca se marca nada como entregado por defecto; si uno no se puede devolver, no se devuelve ninguno; «Revisar uno a uno» se conserva | `workday_closure_two_taps_test.dart`, `workday_closure_widget_test.dart`, `parcel_workflow_widget_test.dart` |
+| Sin motor de rutas: el móvil propone un orden aproximado (línea recta + 2-opt) marcado como aproximado, respeta paradas fijadas y urgentes, y no se guarda hasta aceptar | `local_approximate_route_adapter_test.dart`, `ocr_route_bridge_test.dart` (engine unreachable) |
 | Enfoque: reenfoque automático y al tocar; nunca bloquea la lectura | prueba en el teléfono (`REAL_OCR_REFOCUS` en el registro) |
 | Nombre del destinatario: nunca se guarda ni se muestra; se borra lo antiguo | `recipient_name_erasure_test.dart` |

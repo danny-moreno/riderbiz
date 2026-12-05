@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
+import '../postal/street_rule_e.dart';
+import '../postal/address_pattern.dart';
 
 import '../../data/local/capture_assignment_database.dart';
 import '../label_ocr/real_label_probe_session.dart';
@@ -91,6 +93,47 @@ class CaptureAssignmentStore {
           mappings.where((m) => m.zoneId == row.id).map((m) => m.placeKey),
         ),
     ];
+  }
+
+  /// Operators are matched by name, spacing and case aside.
+  static String operatorKey(String name) => name.trim().toLowerCase().replaceAll(RegExp(r'[\s._-]+'), '');
+
+  /// Every locality of the load zones: the rider's usual area.
+  Future<Set<String>> usualArea() async =>
+      (await database.select(database.captureZonePlaces).get()).map((m) => m.placeKey).toSet();
+
+  /// The delivery area of an operator; its usual area when none was set.
+  Future<Set<String>> operatorArea(String operatorName) async {
+    final rows = await database.customSelect(
+      'SELECT place_key FROM capture_operator_areas WHERE operator_key = ?',
+      variables: [Variable.withString(operatorKey(operatorName))],
+    ).get();
+    return rows.isEmpty ? usualArea() : {for (final r in rows) r.read<String>('place_key')};
+  }
+
+  /// Areas set explicitly, by operator key.
+  Future<Map<String, Set<String>>> operatorAreas() async {
+    final rows = await database.customSelect('SELECT operator_key, place_key FROM capture_operator_areas').get();
+    final out = <String, Set<String>>{};
+    for (final r in rows) {
+      out.putIfAbsent(r.read<String>('operator_key'), () => <String>{}).add(r.read<String>('place_key'));
+    }
+    return out;
+  }
+
+  Future<void> saveOperatorArea(String operatorName, Set<String> placeKeys) async {
+    final key = operatorKey(operatorName);
+    final known = {for (final p in catalog.places) capturePlaceKey(p)};
+    if (key.isEmpty || placeKeys.isEmpty || placeKeys.length > 2000 || !known.containsAll(placeKeys)) {
+      throw const CaptureAssignmentException(CaptureAssignmentProblem.invalidZone);
+    }
+    await database.transaction(() async {
+      await database.customStatement('DELETE FROM capture_operator_areas WHERE operator_key = ?', [key]);
+      for (final place in placeKeys) {
+        await database.customStatement(
+            'INSERT INTO capture_operator_areas (operator_key, place_key) VALUES (?, ?)', [key, place]);
+      }
+    });
   }
 
   Future<void> saveZone({
@@ -331,6 +374,26 @@ class CaptureAssignmentStore {
           variables: [Variable.withString(loadId), Variable.withString(fingerprint),
             Variable.withString(brand), Variable.withInt(piece == null || piece.startsWith('X:') ? 0 : 1), Variable.withString(piece ?? '')],
         ).get()).where((row) => parcelOrigin(row.read<String>('name')) == origin).toList();
+        // Test 27/11/2026: the same CTT label, read again with one letter of
+        // the street different, was saved as a second package. Without a
+        // package code, a near-identical address (same postcode, place and
+        // portal, street at most 2 letters apart) of the same operator also
+        // asks, never adds silently.
+        if (duplicate.isEmpty && (piece == null || piece.startsWith('X:'))) {
+          final near = await (database.select(database.captureParcels)
+                ..where((r) => r.loadId.equals(loadId) & r.visibleBrandId.equals(brand) &
+                    r.postalCode.equals(place.postalCode) & r.placeId.equals(place.id)))
+              .get();
+          final read = addressPattern(street);
+          for (final other in near) {
+            if (parcelOrigin(other.visibleBrandName) != origin) continue;
+            final saved = addressPattern(other.street);
+            if (saved.portal.toUpperCase() == read.portal.toUpperCase() && read.portal.isNotEmpty &&
+                ruleEDistance(read.name, saved.name) <= 2) {
+              throw const CaptureAssignmentException(CaptureAssignmentProblem.duplicateAddress);
+            }
+          }
+        }
         if (duplicate.isNotEmpty) {
           throw const CaptureAssignmentException(
             CaptureAssignmentProblem.duplicateAddress,

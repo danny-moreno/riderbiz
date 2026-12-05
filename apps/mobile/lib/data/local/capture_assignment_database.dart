@@ -66,7 +66,7 @@ class CaptureAssignmentDatabase extends _$CaptureAssignmentDatabase {
     : super(driftDatabase(name: 'riderbiz_capture_assignments_v1'));
   CaptureAssignmentDatabase.forTesting(super.executor);
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   Future<void> retireClosedLoad(Set<String> closedRouteIds) async {
     if (closedRouteIds.isEmpty) return;
@@ -93,11 +93,19 @@ class CaptureAssignmentDatabase extends _$CaptureAssignmentDatabase {
     'piece_key TEXT NOT NULL, parcel_id TEXT NOT NULL UNIQUE REFERENCES capture_parcels(id) '
     'ON DELETE CASCADE, PRIMARY KEY (load_id, brand_id, piece_key))',
   );
+  /// Delivery area of each operator (Danny, 27/11/2026): the localities
+  /// where the rider delivers for it. No row for an operator means the
+  /// rider's usual area (every locality of the load zones).
+  Future<void> _createOperatorAreas() => customStatement(
+    'CREATE TABLE IF NOT EXISTS capture_operator_areas (operator_key TEXT NOT NULL, '
+    'place_key TEXT NOT NULL, PRIMARY KEY (operator_key, place_key))',
+  );
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await _createPieceKeys();
+      await _createOperatorAreas();
       await customStatement(
         'CREATE UNIQUE INDEX one_active_capture_load ON capture_loads(active) WHERE active = 1',
       );
@@ -107,6 +115,7 @@ class CaptureAssignmentDatabase extends _$CaptureAssignmentDatabase {
     },
     onUpgrade: (_, from, to) async {
       if (from < 2) await _createPieceKeys();
+      if (from < 3) await _createOperatorAreas();
     },
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),
   );

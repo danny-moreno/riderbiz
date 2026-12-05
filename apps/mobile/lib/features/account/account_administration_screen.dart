@@ -8,6 +8,7 @@ import '../../theme/riderbiz_header.dart';
 
 import '../../data/local/riderbiz_database.dart';
 import '../operator_settings/operator_rates_screen.dart';
+import '../workspace/workspace_store.dart';
 import '../startup/pending_access_reminder.dart';
 import '../team/team_screen.dart';
 import '../team/team_pairing.dart';
@@ -18,8 +19,11 @@ class AccountAdministrationScreen extends StatelessWidget {
     this.presentation = AccountPresentation.owner,
     this.pairingGateway,
     this.simulationSession,
+    this.store,
     super.key,
   });
+  /// Keeps «Entrego en <red>» in Operadores y tarifas (RB-PUNTO-001).
+  final WorkspaceStore? store;
   final RiderBizDatabase database;
   final AccountPresentation presentation;
   final TeamPairingGateway? pairingGateway;
@@ -48,7 +52,7 @@ class AccountAdministrationScreen extends StatelessWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute<void>(
-                builder: (_) => OperatorRatesScreen(database: database),
+                builder: (_) => OperatorRatesScreen(database: database, store: store),
               ),
             ),
           ),

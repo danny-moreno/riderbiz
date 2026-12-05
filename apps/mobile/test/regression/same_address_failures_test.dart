@@ -134,4 +134,31 @@ void main() {
     expect(await save(label('CTT EXPRESS', null)), CaptureAssignmentProblem.duplicateAddress);
     expect(await store.count(load.id), 8);
   });
+
+  test('the same CTT read again with a street letter misread is not a new package (27/11/2026)', () async {
+    final db = CaptureAssignmentDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final store = CaptureAssignmentStore(database: db, catalog: riderbizNavarraPostalCatalog);
+    final load = await store.activeLoad();
+    final place = riderbizNavarraPostalCatalog.lookup('ES', '31610').first;
+    await store.saveZone(name: 'A', placeKeys: {capturePlaceKey(place)});
+    RealLabelProbeSnapshot ctt(String street) => RealLabelProbeSnapshot(
+        RealLabelProbeParser.parse('PERSONA DE PRUEBA\n$street\n31610 VILLAVA',
+            recipientBlock: true, postalCatalog: riderbizNavarraPostalCatalog, countryCode: 'ES'),
+        true, 10, 400, operatorRepeated: true,
+        operatorEvidence: OperatorEvidenceResolver.resolve(text: 'CTT EXPRESS', visualBrands: const []));
+    Future<Object?> save(RealLabelProbeSnapshot s) async {
+      try {
+        await store.assign(snapshot: s, loadId: load.id, attemptId: newCaptureId());
+        return null;
+      } on CaptureAssignmentException catch (e) {
+        return e.problem;
+      }
+    }
+    expect(await save(ctt('CALLE MAYOR 12')), isNull);
+    expect(await save(ctt('CALLE MAYDR 12')), CaptureAssignmentProblem.duplicateAddress);
+    expect(await save(ctt('CALLE NAVARRERIA 12')), isNull); // another street: another package
+    expect(await save(ctt('CALLE MAYOR 14')), isNull); // another portal: another package
+    expect(await store.count(load.id), 3);
+  });
 }

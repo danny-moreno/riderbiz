@@ -7,6 +7,7 @@ import '../simulation/simulation_capture.dart';
 import 'package:riderbiz_mobile/theme/riderbiz_gradient_surfaces.dart';
 
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:io' show Platform;
 import '../../data/local/capture_assignment_database.dart' show CaptureAssignmentDatabase, CaptureParcel;
 
@@ -42,13 +43,24 @@ import 'vehicle_editor.dart';
 import 'route_optimization_overlay.dart';
 import 'next_stop_sheet.dart';
 import 'workday_summary_screen.dart';
+import 'workday_summary.dart' show deliveredAtPoint;
+import '../operator_identification/pickup_networks.dart';
 import 'parcel_workflow.dart';
+import 'next_stop_announcement.dart';
+import 'walk_groups.dart';
+import 'parcel_observations.dart' show observationTagsOf;
+import 'load_announcement.dart' show RiderVoice;
 import 'later_tariffs.dart';
 import '../operator_settings/operator_rates_screen.dart';
 import '../operator_identification/operator_evidence.dart' show shownOperator;
 import '../postal/street_rule_e.dart' show splitStreetType;
 import 'parcel_motion.dart';
 import 'workday_preparation.dart';
+import 'stop_code.dart' show stopCodesFor;
+import '../navigation_handoff/arrival_notifications.dart';
+import '../navigation_handoff/navigation_app.dart';
+import '../navigation_handoff/navigation_launcher.dart';
+import '../navigation_handoff/stop_arrival.dart';
 
 List<Map<String, dynamic>> fiftyPackageFixture() => List.generate(50, (i) {
   final z = i % 4, s = (i ~/ 4) % 5;
@@ -71,6 +83,7 @@ bool unresolvedJob(Map<String, dynamic> job) =>
     ![
       'delivered',
       'collected',
+      deliveredAtPoint,
       'cancelled',
       'rescheduled',
     ].contains(job['status']) &&
@@ -107,6 +120,8 @@ class WorkdayScreen extends StatefulWidget {
     this.onRepartoChanged,
     this.simulation = false,
     this.mapTileProvider,
+    this.navigationLauncher,
+    this.arrivalNotifications,
     super.key,
   });
   final WorkspaceStore store;
@@ -116,11 +131,31 @@ class WorkdayScreen extends StatefulWidget {
   final bool initialReading, initialResume, simulation;
   final TileProvider? mapTileProvider;
   final ValueChanged<bool>? onRepartoChanged;
+  /// RB-NAV-001: sustituibles en pruebas; por defecto Google Maps/Waze y
+  /// avisos locales.
+  final NavigationLauncher? navigationLauncher;
+  final ArrivalNotifications? arrivalNotifications;
   @override
   State<WorkdayScreen> createState() => _WorkdayScreenState();
 }
 
-class _WorkdayScreenState extends State<WorkdayScreen> {
+class _WorkdayScreenState extends State<WorkdayScreen> with WidgetsBindingObserver {
+  // RB-NAV-001 (aprobado por Danny, 04-12-2026): «Empezar reparto» /
+  // «Navegar», aviso de llegada que abre la parada y apertura de la
+  // siguiente parada tras resolver la actual.
+  late final NavigationLauncher _navigator = widget.navigationLauncher ??
+      NavigationLauncher(opener: const UrlLauncherOpener(),
+          platform: Platform.isIOS ? NavigationPlatform.ios : NavigationPlatform.android);
+  late final ArrivalNotifications _notices =
+      widget.arrivalNotifications ?? LocalArrivalNotifications();
+  final _arrivals = ArrivalNoticeGate();
+  /// The rider tapped «Empezar reparto» in this workday: GPS keeps running
+  /// with Maps in front and the next stop opens by itself.
+  bool _navigationStarted = false;
+  bool _foreground = true, _navigating = false;
+  Set<String> _navigationStops = {};
+  Timer? _autoNavigateTimer;
+  String? _autoNavigateLabel;
   bool _route = false, _optimizing = false, _reading = false;
   bool _byLocation = false;
   DateTime? _positionAt;
@@ -189,6 +224,11 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
   late Future<RouteIncomeEstimate?> _estimate;
   String? _error;
   int _cursor = 0;
+  final _departure = DepartureWatch();
+  final _arrivalVoiced = <String>{};
+  // One change per install (RB-QA-001): built off until its own install.
+  static const _nextStopVoice = bool.fromEnvironment('NEXT_STOP_VOICE', defaultValue: true);
+  final _voice = RiderVoice();
   late final _database =
       widget.database ??
       RiderBizDatabase(name: SyntheticDailySessionService.databaseName);
@@ -199,6 +239,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
   List<RouteCoordinate> _path = [];
   RouteCoordinate? _position;
   StreamSubscription<Position>? _gps;
+  Timer? _virtualRoute;
   bool _mapReady = false;
   int _generation = 0;
   Timer? _routeRevealTimer;
@@ -206,6 +247,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _reading = widget.initialReading;
     _reparto = widget.initialResume;
     _byLocation = widget.store.deliveryByLocation;
@@ -276,6 +318,8 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _autoNavigateTimer?.cancel();
     widget.store.removeListener(_refreshPreparation);
     _captureSubscription?.cancel();
     final captures = _captureDb;
@@ -286,6 +330,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
     if (_routeRevealReady?.isCompleted == false) _routeRevealReady!.complete();
     _signal?.cancel();
     _gps?.cancel();
+    _virtualRoute?.cancel();
     _locationClock?.cancel();
     _mapController.dispose();
     if (widget.database == null) unawaited(_database.close());
@@ -348,7 +393,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
 
   Future<void> _addOperator() async {
     final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => AddOperatorScreen(database: _database),
+      builder: (_) => AddOperatorScreen(database: _database, store: widget.store),
     ));
     if (!mounted || saved != true) return;
     await _loadOperators();
@@ -366,7 +411,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
     // The operator notice is a dialog on the root navigator; the form must be
     // pushed there too, or it opens underneath it and the reader looks frozen.
     final saved = await Navigator.of(context, rootNavigator: true).push<bool>(MaterialPageRoute(
-      builder: (_) => AddOperatorScreen(database: _database, initialName: suggestedName),
+      builder: (_) => AddOperatorScreen(database: _database, initialName: suggestedName, store: widget.store),
     ));
     if (!mounted || saved != true) return false;
     await _loadOperators();
@@ -631,7 +676,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
 
   Future<void> _openOperators() async {
     await Navigator.of(context).push<void>(MaterialPageRoute<void>(
-        builder: (_) => OperatorRatesScreen(database: _database)));
+        builder: (_) => OperatorRatesScreen(database: _database, store: widget.store)));
     // A tariff completed there prices the services that had none.
     if (!widget.store.isSimulation) {
       try {
@@ -644,6 +689,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
   void _showPreparation() {
     _generation++;
     _gps?.cancel();
+    _endNavigation();
     _mapReady = false;
     final estimate = _loadEstimate();
     setState(() {
@@ -683,7 +729,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
   );
 
   Widget _completionStatus() {
-    final delivered = _jobs.where((job) => job['status'] == 'delivered').length;
+    final delivered = _jobs.where((job) => ['delivered', deliveredAtPoint].contains(job['status'])).length;
     final deliveries = _jobs.where((job) => job['kind'] != 'pickup').length;
     return WorkPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       workHeading(_retryPackages.isEmpty ? 'Servicios del día resueltos' : 'Revisa los paquetes pendientes',
@@ -788,7 +834,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
     if (mounted) setState(() {});
   }
 
-  List<String> get _stops {
+  List<String> get _baseStops {
     final pending = _jobs
         .where((j) => j['status'] == 'pending')
         .map((j) => j['stop'] as String)
@@ -798,6 +844,70 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
       ...saved.where(pending.contains),
       ...pending.where((id) => !saved.contains(id)),
     ].where((id) => !_deferred.contains(id)).toList();
+  }
+
+  /// RB-RUTA-042: groups of portals delivered on foot from one stop.
+  List<WalkGroup> _walkGroupsFor(List<String> order) {
+    final byStop = <String, List<Map<String, dynamic>>>{};
+    for (final job in _jobs.where((j) => j['status'] == 'pending')) {
+      byStop.putIfAbsent(job['stop'] as String, () => []).add(job);
+    }
+    return walkGroups(order, byStop, off: widget.store.walkOff);
+  }
+
+  List<WalkGroup> get _walkGroups => _byLocation ? const [] : _walkGroupsFor(_baseStops);
+
+  /// The portals of a group come one after the other in the route.
+  List<String> get _stops {
+    final base = _baseStops;
+    return _byLocation ? base : walkOrder(base, _walkGroupsFor(base));
+  }
+
+  /// The stops shown together as the next one: its group on foot, or itself.
+  List<String> _walkStopsOf(String stop) =>
+      _walkGroups.where((g) => g.stops.contains(stop)).firstOrNull?.stops ?? [stop];
+
+  /// «Desagrupar» on the next stop (Danny, 05-12-2026): all its portals
+  /// leave the group in one touch.
+  Future<void> _ungroup(String stop) async {
+    final group = _walkGroups.where((g) => g.stops.contains(stop)).firstOrNull;
+    if (group == null) return;
+    await widget.store.takeOutOfWalk(group.stops);
+    debugPrint('REAL_FLOW stage=walk_ungroup portals=${group.stops.length} size=${group.stops.length}');
+    if (mounted) setState(() {});
+  }
+
+  /// One touch on a package card: «Desagrupar» takes its portal out (the
+  /// whole group when only one portal would be left); «Agrupar» puts it
+  /// back, with the portals it was grouped with. Null when neither applies.
+  ParcelWalkToggle? _walkToggleOf(String stop) {
+    if (_byLocation) return null;
+    final group = _walkGroups.where((g) => g.stops.contains(stop)).firstOrNull;
+    if (group != null) {
+      return (grouped: true, onPressed: () async {
+        final left = group.stops.where((id) => id != stop).length;
+        await widget.store.takeOutOfWalk(left < 2 ? group.stops : [stop]);
+        debugPrint('REAL_FLOW stage=walk_ungroup portals=1 size=${group.stops.length}');
+        if (mounted) setState(() {});
+      });
+    }
+    final off = widget.store.walkOff;
+    if (!off.contains(stop)) return null;
+    // Back with the portals of its street that were also taken out.
+    final street = streetKeyOf(stop);
+    final back = {for (final id in off) if (streetKeyOf(id) == street) id};
+    final byStop = <String, List<Map<String, dynamic>>>{};
+    for (final job in _jobs.where((j) => j['status'] == 'pending')) {
+      byStop.putIfAbsent(job['stop'] as String, () => []).add(job);
+    }
+    final again = walkGroups(_baseStops, byStop, off: off.difference(back))
+        .where((g) => g.stops.contains(stop)).firstOrNull;
+    if (again == null) return null;
+    return (grouped: false, onPressed: () async {
+      await widget.store.putBackInWalk(again.stops);
+      debugPrint('REAL_FLOW stage=walk_regroup portals=${again.stops.length}');
+      if (mounted) setState(() {});
+    });
   }
 
   bool get _simulation => widget.simulation || widget.store.isSimulation;
@@ -940,6 +1050,13 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
       if (!mounted || generation != _generation) return;
       setState(() => _optimizing = false);
       _flowLog('route_dialog');
+      // RB-RUTA-042: portals on foot, in one line; «Desagrupar» stays on the card.
+      final walk = _walkGroupsFor(_baseStops);
+      final walkPortals = walk.fold<int>(0, (n, g) => n + g.stops.length);
+      if (walk.isNotEmpty) {
+        _flowLog('walk_group groups=${walk.length} portals=$walkPortals '
+            'numbering=${walk.where((g) => g.byNumbering).length}');
+      }
       final finish = proposal.estimatedFinish;
       final time = '${finish.hour.toString().padLeft(2, '0')}:${finish.minute.toString().padLeft(2, '0')}';
       final optimize = await showDialog<bool>(context: context,
@@ -949,6 +1066,21 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text('¿Deseas optimizar?'),
+              // No engine: the phone proposes an approximate order. The
+              // uncertainty is never hidden (quality rules).
+              if (walk.isNotEmpty)
+                Padding(padding: const EdgeInsets.only(top: 12), child: Row(children: [
+                  const Icon(Icons.directions_walk, size: 18),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(
+                    '$walkPortals portales a pie en ${walk.length} ${walk.length == 1 ? 'parada' : 'paradas'}',
+                    key: const Key('route-walk-groups'))),
+                ])),
+              if (proposal.approximate)
+                const Padding(padding: EdgeInsets.only(top: 12), child: Text(
+                  'Orden aproximado calculado en el móvil, sin calles ni tráfico: '
+                  'no hay conexión con el motor de rutas.',
+                  key: Key('route-approximate'))),
               // One line only when RiderBiz corrected addresses by itself; it
               // never delays the answer. Review is optional.
               if (_autoCorrectedJobs.isNotEmpty)
@@ -997,7 +1129,9 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
       final accepted = await proposal.accept(signal);
       await widget.store.setDeliveryMode('optimized');
       List<RouteCoordinate> path = [];
-      try {
+      // An approximate order has no street path: nothing is drawn rather
+      // than straight lines that look like streets.
+      if (!proposal.approximate) try {
         path = await _engine.geometry(_jobs, accepted.stopOrder, start);
       } catch (_) {
         if (mounted && generation == _generation) {
@@ -1125,28 +1259,41 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
     }
   }
 
+  /// RB-RUTA-041: «En la próxima parada, á 1, tienes 3 entregas. Uno es
+  /// voluminoso.» once per stop, when the van moves off towards it. Only with
+  /// an ordered route and the app's sound on; no new permission.
+  void _announceIfDeparting(Position p) {
+    if (!_nextStopVoice || !_route || _byLocation || !widget.store.sound) return;
+    final stops = _stops;
+    if (stops.isEmpty) return;
+    final next = stops[_cursor.clamp(0, stops.length - 1)];
+    if (!_departure.update(stop: next, lat: p.latitude, lon: p.longitude,
+        speed: p.speed, at: p.timestamp)) {
+      return;
+    }
+    final jobs = [for (final stop in _walkStopsOf(next))
+      ..._jobs.where((j) => j['stop'] == stop && j['status'] == 'pending')];
+    if (jobs.isEmpty) return;
+    unawaited(_voice.say(nextStopAnnouncement(jobs)));
+    // Metadata only: never the address or the observations.
+    debugPrint('REAL_FLOW stage=next_stop_announced packages=${jobs.length} '
+        'notes=${jobs.where((j) => observationTagsOf(j).isNotEmpty || '${j['observations'] ?? ''}'.trim().isNotEmpty).length}');
+  }
+
   void _startGps() {
+    // The simulated workday drives the virtual van, whatever its packages
+    // (fixtures or labels read in the simulation).
+    if (_simulation) {
+      _startSimulatedGps();
+      return;
+    }
     if (_jobs.every((j) => j['fixture'] == true)) return;
     _gps?.cancel();
     _gps =
         Geolocator.getPositionStream(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
-            distanceFilter: 10,
-          ),
+          locationSettings: _gpsSettings(),
         ).listen(
-          (p) {
-            if (mounted) {
-              _positionAt = p.timestamp;
-              _positionAccuracy = p.accuracy;
-              setState(
-                () => _position = RouteCoordinate(
-                  latitude: p.latitude,
-                  longitude: p.longitude,
-                ),
-              );
-            }
-          },
+          _onPosition,
           onError: (Object _) {
             _positionAt = null;
             if (mounted) {
@@ -1158,6 +1305,322 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
           },
         );
   }
+
+  void _onPosition(Position p) {
+    if (!mounted) return;
+    _positionAt = p.timestamp;
+    _positionAccuracy = p.accuracy;
+    setState(
+      () => _position = RouteCoordinate(
+        latitude: p.latitude,
+        longitude: p.longitude,
+      ),
+    );
+    if (mounted) _announceIfDeparting(p);
+    if (mounted) _sayArrival();
+    if (mounted) _noticeArrival();
+  }
+
+  /// Danny, 05-12-2026: near the stop in course the voice says the same as
+  /// when moving off, after «Has llegado.», with Maps in front or not. Once
+  /// per stop (or group on foot).
+  void _sayArrival() {
+    if (!_nextStopVoice || !_navigationStarted || !_route || _byLocation || !widget.store.sound) return;
+    final here = stopAtLocation(_jobs, _position,
+        observedAt: _positionAt, accuracy: _positionAccuracy);
+    final stops = _stops;
+    if (here == null || stops.isEmpty) return;
+    final current = {..._walkStopsOf(stops[_cursor.clamp(0, stops.length - 1)]),
+        ..._navigationStops};
+    if (!current.contains(here)) return;
+    final key = _walkStopsOf(here).first;
+    final jobs = _pendingOfGroup(key);
+    if (jobs.isEmpty || !_arrivalVoiced.add(key)) return;
+    unawaited(_voice.say(nextStopAnnouncement(jobs, arrived: true)));
+    debugPrint('REAL_FLOW stage=arrival_announced packages=${jobs.length}');
+  }
+
+  /// Jornada simulada (Danny, 05-12-2026): after «Empezar reparto» a virtual
+  /// van drives towards the stop in course at 30 km/h and waits 10 m from it
+  /// until the stop is resolved, so the voice («Próxima parada…») and the
+  /// arrival notice over Maps come as in the street. Maps itself still shows
+  /// the real position. Fixtures only: never a real workday, and nothing is
+  /// stored as a real position.
+  static const virtualSpeed = 30 / 3.6; // m/s
+  static const virtualTick = Duration(seconds: 1);
+  static const virtualMaxStart = 600.0; // metres
+
+  /// Danny, 05-12-2026: with a GPS simulator (Lockito) playing a route, Maps
+  /// moves and RiderBiz follows those positions; the virtual van stops. Without
+  /// one, the virtual van drives. Real positions are used only before
+  /// «Empezar reparto» and never with the example packages.
+  bool _mockedGps = false;
+
+  void _startSimulatedGps() {
+    final drive = _navigationStarted && _route && !_byLocation;
+    debugPrint('REAL_FLOW stage=sim_gps drive=$drive byLocation=$_byLocation mocked=$_mockedGps');
+    // Android: the stream also keeps the «Ruta en curso» service, so RiderBiz
+    // keeps running behind Maps.
+    if (Platform.isAndroid) {
+      _gps?.cancel();
+      _gps = Geolocator.getPositionStream(locationSettings: _gpsSettings()).listen((p) {
+        if (p.isMocked) {
+          if (!_mockedGps) debugPrint('REAL_FLOW stage=sim_gps mocked=true');
+          _mockedGps = true;
+          _virtualRoute?.cancel();
+          _virtualRoute = null;
+          _onPosition(p);
+        } else if (!_mockedGps && _virtualRoute == null &&
+            !_jobs.every((j) => j['fixture'] == true)) {
+          _onPosition(p);
+        }
+      }, onError: (Object _) {});
+    }
+    if (drive && !_mockedGps) _startVirtualRoute();
+  }
+
+  void _startVirtualRoute() {
+    if (_virtualRoute != null) return;
+    debugPrint('REAL_FLOW stage=virtual_route start=true');
+    _virtualRoute = Timer.periodic(virtualTick, (_) => _virtualStep());
+  }
+
+  void _virtualStep() {
+    if (!mounted || !_route || !_navigationStarted || _byLocation) {
+      _virtualRoute?.cancel();
+      _virtualRoute = null;
+      return;
+    }
+    final stops = _stops;
+    var from = _position;
+    if (stops.isEmpty || from == null) return;
+    final target = _navigationTargetOf(stops[_cursor.clamp(0, stops.length - 1)]);
+    if (target == null) return;
+    final to = target.destination;
+    var left = DepartureWatch.distanceMetres(
+        from.latitude, from.longitude, to.latitude, to.longitude);
+    // Far from the stop (the real position at home): the van starts 600 m
+    // away, so each stop takes about a minute.
+    if (left > virtualMaxStart) {
+      final f = 1 - virtualMaxStart / left;
+      from = RouteCoordinate(
+        latitude: from.latitude + (to.latitude - from.latitude) * f,
+        longitude: from.longitude + (to.longitude - from.longitude) * f);
+      left = virtualMaxStart;
+    }
+    final step = math.min(virtualSpeed * virtualTick.inMilliseconds / 1000,
+        math.max(0.0, left - 10));
+    final f = left == 0 ? 0.0 : step / left;
+    _onPosition(Position(
+      latitude: from.latitude + (to.latitude - from.latitude) * f,
+      longitude: from.longitude + (to.longitude - from.longitude) * f,
+      timestamp: DateTime.now(),
+      accuracy: 5,
+      altitude: 0,
+      altitudeAccuracy: 0,
+      heading: 0,
+      headingAccuracy: 0,
+      speed: step / (virtualTick.inMilliseconds / 1000),
+      speedAccuracy: 0,
+      isMocked: true,
+    ));
+  }
+
+  // ---- RB-NAV-001 -------------------------------------------------------
+
+  /// Only after «Empezar reparto»: Android keeps the position coming with a
+  /// foreground service («Ruta en curso», no address); iOS with «Mientras se
+  /// usa» and the location background mode, never «Siempre».
+  LocationSettings _gpsSettings() {
+    if (_navigationStarted && _route && Platform.isAndroid) {
+      return AndroidSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 10,
+        foregroundNotificationConfig: const ForegroundNotificationConfig(
+          notificationTitle: 'Ruta en curso',
+          notificationText: 'RiderBiz te avisará al llegar a la parada.',
+          notificationChannelName: 'Ruta en curso',
+          notificationIcon: AndroidResource(
+              name: LocalArrivalNotifications.smallIcon, defType: 'drawable'),
+          setOngoing: true,
+        ),
+      );
+    }
+    if (_navigationStarted && _route && Platform.isIOS) {
+      return AppleSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 10,
+        activityType: ActivityType.automotiveNavigation,
+        pauseLocationUpdatesAutomatically: false,
+        allowBackgroundLocationUpdates: true,
+        showBackgroundLocationIndicator: true,
+      );
+    }
+    return const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 10);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Maps in front leaves RiderBiz paused (Android) or hidden.
+    _foreground = state == AppLifecycleState.resumed || state == AppLifecycleState.inactive;
+  }
+
+  /// Pending packages of [stop] and of its group on foot.
+  List<Map<String, dynamic>> _pendingOfGroup(String stop) => [
+    for (final id in _walkStopsOf(stop))
+      ..._jobs.where((j) => j['stop'] == id && j['status'] == 'pending'),
+  ];
+
+  StopNavigationTarget? _navigationTargetOf(String stop) =>
+      navigationTargetFor(_pendingOfGroup(stop),
+          parkAtPortal: _walkGroups.where((g) => g.stops.contains(stop)).firstOrNull?.anchor);
+
+  /// One tap, no dialogs: Google Maps, or Waze when Maps is not installed.
+  /// Only coordinates leave RiderBiz, never the address.
+  Future<void> _navigate(String stop) async {
+    if (_navigating) return;
+    final target = _navigationTargetOf(stop);
+    if (target == null) return;
+    _navigating = true;
+    try {
+      final first = !_navigationStarted;
+      _navigationStops = _walkStopsOf(stop).toSet();
+      if (first) {
+        setState(() => _navigationStarted = true);
+        // The simulated workday gives the same notices over Maps.
+        try {
+          // The permission prompt (Android 13+, iOS) comes once, before Maps.
+          await _notices.prepare(_openArrival);
+        } catch (_) {}
+        if (!mounted) return;
+        if (_route) _startGps();
+      }
+      final opened = await _navigator.navigateWithFallback(
+        apps: const [NavigationApp.googleMaps, NavigationApp.waze],
+        destination: target.destination,
+      );
+      // Metadata only: never the address or the coordinates.
+      debugPrint('REAL_FLOW stage=navigate app=${opened.app.storageKey} '
+          'result=${opened.outcome.name} approximate=${target.approximate} first=$first');
+      if (opened.outcome == NavigationLaunchOutcome.failed && mounted) {
+        setState(() => _error = 'No se pudo abrir Google Maps ni Waze.');
+      }
+    } catch (_) {
+      debugPrint('REAL_FLOW stage=navigate result=error');
+      if (mounted) setState(() => _error = 'No se pudo abrir Google Maps ni Waze.');
+    } finally {
+      _navigating = false;
+    }
+  }
+
+  /// With RiderBiz behind Maps: one notice when the van reaches the stop in
+  /// course (or the one Maps was opened for), by the same 50 m rule as the
+  /// delivery by location. Never repeated for the same stop.
+  void _noticeArrival() {
+    if (_foreground || !_navigationStarted || !_route || _byLocation) return;
+    final here = stopAtLocation(_jobs, _position,
+        observedAt: _positionAt, accuracy: _positionAccuracy);
+    final stops = _stops;
+    if (here == null || stops.isEmpty) return;
+    final current = {..._walkStopsOf(stops[_cursor.clamp(0, stops.length - 1)]),
+        ..._navigationStops};
+    if (!current.contains(here)) return;
+    final key = _walkStopsOf(here).first;
+    final notice = ArrivalNotice.of(key, _pendingOfGroup(key));
+    if (notice == null || !_arrivals.claim(key)) return;
+    _arrivals.shown(notice);
+    unawaited(_notices.show(notice).catchError((Object _) {}));
+    debugPrint('REAL_FLOW stage=arrival_notice packages=${_pendingOfGroup(key).length}');
+  }
+
+  /// Tapping the notice brings RiderBiz to the front with the stop open.
+  void _openArrival(int id) {
+    final stop = _arrivals.stopOf(id);
+    if (stop == null || !mounted) return;
+    debugPrint('REAL_FLOW stage=arrival_open');
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _route) _stopDetails(stop);
+    });
+  }
+
+  void _stopResolved(Set<String> stops, Set<String> current) {
+    for (final id in _arrivals.takeShownFor(stops)) {
+      unawaited(_notices.dismiss(id).catchError((Object _) {}));
+    }
+    if (!mounted) return;
+    setState(() => _cursor = 0);
+    _scheduleAutoNavigate(current);
+  }
+
+  /// After the last package of the stop in course: «Siguiente: A1-07 ·
+  /// Cancelar» for 1.5 s, then Maps opens with the next stop. Not with
+  /// packages left there, nor after a retry, nor without stops left.
+  void _scheduleAutoNavigate(Set<String> resolved) {
+    if (resolved.isEmpty || !_navigationStarted || !_route || _byLocation || _closing) return;
+    if (_jobs.any((j) => resolved.contains(j['stop']) && j['status'] == 'pending')) return;
+    final stops = _stops;
+    if (stops.isEmpty) return;
+    final next = stops[_cursor.clamp(0, stops.length - 1)];
+    if (_navigationTargetOf(next) == null) return;
+    final codes = stopCodesFor(_pendingOfGroup(next));
+    _autoNavigateTimer?.cancel();
+    setState(() => _autoNavigateLabel =
+        codes.isEmpty ? 'Siguiente parada' : 'Siguiente: ${codes.join(' · ')}');
+    _autoNavigateTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (!mounted || _autoNavigateLabel == null) return;
+      setState(() => _autoNavigateLabel = null);
+      final stopsNow = _stops;
+      if (!_route || stopsNow.isEmpty) return;
+      debugPrint('REAL_FLOW stage=auto_navigate result=opened');
+      unawaited(_navigate(stopsNow[_cursor.clamp(0, stopsNow.length - 1)]));
+    });
+  }
+
+  void _cancelAutoNavigate({bool log = true}) {
+    if (_autoNavigateLabel == null && _autoNavigateTimer == null) return;
+    final pending = _autoNavigateLabel != null;
+    _autoNavigateTimer?.cancel();
+    _autoNavigateTimer = null;
+    if (pending && log) debugPrint('REAL_FLOW stage=auto_navigate result=cancelled');
+    if (mounted && pending) setState(() => _autoNavigateLabel = null);
+  }
+
+  /// Back to preparation or the workday closed: no foreground GPS, no
+  /// notices left on screen, «Empezar reparto» again next time.
+  void _endNavigation() {
+    _cancelAutoNavigate(log: false);
+    for (final id in _arrivals.takeAllShown()) {
+      unawaited(_notices.dismiss(id).catchError((Object _) {}));
+    }
+    _arrivals.reset();
+    _arrivalVoiced.clear();
+    _mockedGps = false;
+    _virtualRoute?.cancel();
+    _virtualRoute = null;
+    _navigationStarted = false;
+    _navigationStops = {};
+  }
+
+  Widget _autoNavigateStrip(String label) => Positioned(
+    top: 28, left: 12, right: 12,
+    child: Semantics(liveRegion: true, child: Material(
+      key: const Key('auto-navigate-strip'),
+      color: Theme.of(context).colorScheme.surface,
+      elevation: 3,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 16),
+        child: Row(children: [
+          const Icon(Icons.navigation_outlined, size: 20),
+          const SizedBox(width: 8),
+          Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
+          TextButton(key: const Key('auto-navigate-cancel'),
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: _cancelAutoNavigate, child: const Text('Cancelar')),
+        ]),
+      ),
+    )),
+  );
 
   void _recenter() {
     final p = _position;
@@ -1255,6 +1718,63 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
       _accepted != null &&
       _accepted!.routeId == _engine.routeId(widget.store) &&
       _accepted!.stopOrder.toSet().containsAll(_stops);
+  Future<Map<String, dynamic>> _billingFor(Map<String, dynamic> job, String outcome) async {
+    final complete = ['delivered', 'collected'].contains(outcome);
+    if (!complete || (job['fixture'] == true && !widget.store.isSimulation)) return const {};
+    final operators = await (_database.select(_database.logisticsOperators)
+          ..where((row) => row.isActive.equals(true))).get();
+    final carrier = operators.where((operator) => operator.id == job['carrierId']).firstOrNull;
+    OperatorTariff? tariff;
+    if (carrier != null) {
+      tariff = (await OperatorTariffService(_database)
+          .activeTariffsForOperator(operatorId: carrier.id)).firstOrNull;
+    }
+    return {
+      'carrierId': carrier?.id,
+      'carrierName': carrier?.name,
+      'tariffId': tariff?.id,
+      'tariffVersionSnapshot': tariff?.version,
+      'unitPriceMinorSnapshot': outcome == 'collected'
+          ? tariff?.pickupUnitPriceMinor : tariff?.unitPriceMinor,
+      'currencySnapshot': tariff?.currency,
+    };
+  }
+
+  /// RB-RUTA-040 P3: every pending delivery of one portal confirmed with one
+  /// button and one confirmation. Only packages of the same stop, never of
+  /// the whole street; each one keeps its operator for the accounts.
+  Future<bool> _deliverStop(List<Map<String, dynamic>> group) async {
+    if (_handlingParcel || _closing || group.isEmpty) return false;
+    final byOperator = <String, int>{};
+    for (final job in group) {
+      final name = shownOperator('${job['visibleBrand'] ?? job['carrierName'] ?? 'Operador sin identificar'}');
+      byOperator.update(name, (n) => n + 1, ifAbsent: () => 1);
+    }
+    setState(() => _handlingParcel = true);
+    try {
+      final saved = await showDialog<bool>(context: context,
+        builder: (_) => ParcelConfirmationDialog(
+          title: '¿Confirmar ${group.length} entregas?',
+          message: '${parcelTitle(group.first, withOperator: false)}\n'
+              '${byOperator.entries.map((e) => '${e.value} ${e.key}').join(' · ')}\n'
+              'Se guarda una entrega por paquete.',
+          successLabel: '${group.length} entregas confirmadas',
+          onConfirm: () async {
+            final results = [
+              for (final job in group)
+                (id: job['id'] as Object, outcome: 'delivered',
+                    billing: await _billingFor(job, 'delivered')),
+            ];
+            await widget.store.recordWorkResults(results);
+            if (mounted) setState(() => _error = null);
+          },
+        ));
+      return saved == true;
+    } finally {
+      if (mounted) setState(() => _handlingParcel = false);
+    }
+  }
+
   Future<void> _saveParcelOutcome(Object id, String outcome) async {
     final job = _jobs.firstWhere((entry) => entry['id'] == id);
     final complete = ['delivered', 'collected'].contains(outcome);
@@ -1284,6 +1804,81 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
       },
     );
     if (mounted) setState(() => _error = null);
+  }
+
+  /// RB-PUNTO-001: one tap on the card of a package left for later. The
+  /// result is saved at once and the card leaves the list.
+  Future<void> _pendingResult(Map<String, dynamic> job, String outcome) async {
+    if (_handlingParcel || _closing) return;
+    setState(() => _handlingParcel = true);
+    try {
+      await _applyPendingResult(job, outcome);
+      if (mounted) setState(() => _error = null);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'No se pudo guardar el resultado. Reintenta.');
+    } finally {
+      if (mounted) setState(() => _handlingParcel = false);
+    }
+  }
+
+  /// Saves one result of the approved pending card (pending list and the
+  /// one-by-one review at the close) and confirms it in a short message.
+  Future<void> _applyPendingResult(Map<String, dynamic> job, String outcome) async {
+    final id = job['id'] as Object;
+    final messenger = ScaffoldMessenger.of(context);
+    final network = pickupNetworkFor('${job['carrierName'] ?? job['visibleBrand'] ?? ''}');
+    if (outcome == 'returned') {
+      await widget.store.returnWorkJobToOperator(id);
+    } else if (outcome == deliveredAtPoint) {
+      if (network == null) return;
+      await widget.store.recordWorkResult(id, deliveredAtPoint,
+        allowRetryOutcome: true,
+        billing: {
+          'carrierId': job['carrierId'],
+          'carrierName': job['carrierName'],
+          'pickupNetwork': network.id,
+          // The tariff of a delivery at a pickup point is pending Danny's
+          // confirmation: no amount is ever applied by default.
+          'tariffPending': true,
+        });
+    } else {
+      await _saveParcelOutcome(id, outcome);
+    }
+    messenger.removeCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(duration: const Duration(milliseconds: 1400),
+      content: Text(switch (outcome) {
+        'returned' => job['kind'] == 'pickup' ? 'Recogida devuelta al operador' : 'Devuelto al operador',
+        'collected' => 'Recogida confirmada',
+        'delivered' => 'Entrega confirmada',
+        _ => 'Entregado en ${network?.name ?? 'punto de recogida'}',
+      })));
+  }
+
+  /// The approved pending card (RB-PUNTO-001) with its one-tap results.
+  /// [onResult] receives 'retry', 'delivered'/'collected', deliveredAtPoint
+  /// or 'returned'.
+  Widget _pendingCard(Map<String, dynamic> job, void Function(String) onResult) =>
+      ParcelIdentityCard(job: job,
+        onRetry: ['absent', 'not_collected'].contains(job['status'])
+            ? () => onResult('retry') : null,
+        onDelivered: () => onResult(job['kind'] == 'pickup' ? 'collected' : 'delivered'),
+        network: widget.store.enabledPickupNetwork(
+            '${job['carrierName'] ?? job['visibleBrand'] ?? ''}'),
+        onNetwork: () => onResult(deliveredAtPoint),
+        onNotDelivered: () => onResult('returned'));
+
+  /// RB-PUNTO-001: «Reintentar» puts the package back in the route and asks
+  /// again whether to optimise (never applied by itself).
+  Future<void> _retryInRoute(Map<String, dynamic> job) async {
+    if (_handlingParcel || _closing || _optimizing) return;
+    try {
+      await widget.store.retryWorkJob(job['id'] as Object);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'No se pudo volver a incluir el paquete. Reintenta.');
+      return;
+    }
+    if (!mounted) return;
+    if (_unlocatedStops.isEmpty) await _prepareRoute();
   }
 
   Future<bool> _result(Object id, String outcome, {
@@ -1328,26 +1923,54 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
     }
   }
 
+  /// RB-RUTA-040 P4 (approved by Danny): the day closes from one window.
+  /// Tap 1 opens it, tap 2 closes: pending services go back to their
+  /// operator by default (never marked as delivered). «Revisar uno a uno»
+  /// keeps the previous review for whoever wants it.
   Future<void> _closeWorkday() async {
     if (_closing || _handlingParcel || !_canReviewClosure) return;
     setState(() => _closing = true);
     try {
+      final pending = _jobs.where(unresolvedJob).toList();
+      final choice = await showDialog<String>(context: context,
+        builder: (context) => WorkdayClosureDialog(jobs: _jobs, pending: pending));
+      if (choice == null || !mounted) return;
+      if (choice == 'close') {
+        if (pending.isNotEmpty) {
+          await widget.store.returnWorkJobsToOperator(
+              pending.map((job) => job['id'] as Object));
+        }
+        await widget.store.closeWorkday();
+        await _gps?.cancel();
+        _endNavigation();
+        if (mounted) setState(() { _route = false; _reading = false; _error = null; });
+        return;
+      }
       while (mounted) {
         final job = _jobs.where(unresolvedJob).firstOrNull;
         if (job == null) break;
-        final id = job['id'] as Object;
-        final pickup = job['kind'] == 'pickup';
-        final resolved = await showDialog<bool>(context: context,
-          builder: (_) => ParcelConfirmationDialog(
-            title: 'Revisar pendiente al cierre',
-            job: Map<String, dynamic>.from(job),
-            message: '${parcelTitle(job)}\n${pickup ? 'La recogida' : 'El paquete'} volverá al operador si eliges Intentar otro día. El operador reasigna día y repartidor; no se programa una fecha.',
-            confirmLabel: pickup ? 'Recogido' : 'Entregado',
-            successLabel: pickup ? 'Recogida confirmada' : 'Entrega confirmada',
-            onConfirm: () => _saveParcelOutcome(id, pickup ? 'collected' : 'delivered'),
-            onReturn: () => widget.store.returnWorkJobToOperator(id),
+        // RB-PUNTO-001: the same approved pending card, one tap per result.
+        final outcome = await showDialog<String>(context: context,
+          builder: (dialog) => RiderBizGradientAlertDialog(
+            // Wider than a default dialog: the card keeps its buttons on one line.
+            insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
+            contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            title: const Text('Revisar pendiente al cierre'),
+            content: SingleChildScrollView(child: _pendingCard(Map<String, dynamic>.from(job),
+                (outcome) => Navigator.pop(dialog, outcome))),
+            actions: [
+              TextButton(key: const Key('closure-review-back'),
+                  onPressed: () => Navigator.pop(dialog), child: const Text('Volver')),
+            ],
           ));
-        if (resolved != true || !mounted) return;
+        if (outcome == null || !mounted) return;
+        if (outcome == 'retry') {
+          // Back into the route: the day stays open.
+          _closing = false;
+          await _retryInRoute(job);
+          return;
+        }
+        await _applyPendingResult(job, outcome);
       }
       if (!mounted || !_canCloseWorkday) return;
       final confirmed = await showDialog<bool>(context: context,
@@ -1364,6 +1987,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
       if (confirmed != true || !mounted) return;
       await widget.store.closeWorkday();
       await _gps?.cancel();
+      _endNavigation();
       if (mounted) setState(() { _route = false; _reading = false; _error = null; });
     } catch (_) {
       if (mounted) {
@@ -1459,8 +2083,13 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
     ];
     if (visible.isEmpty) return;
     _packageSheetOpen = true;
-    // Fixed when the sheet opens, so the cards do not change as they are marked.
-    final mixedOperators = severalOperators(visible);
+    _cancelAutoNavigate(log: false);
+    // RB-NAV-001: resolving the stop the rider is navigating to opens the
+    // next one; a retry from the pending list never does.
+    final routeStops = _stops;
+    final currentGroup = retryOnly || routeStops.isEmpty ? <String>{}
+        : _walkStopsOf(routeStops[_cursor.clamp(0, routeStops.length - 1)]).toSet();
+    final resolvesCurrent = ids.any(currentGroup.contains);
     final address = visible.first['address'] as String? ?? 'Parada';
     final pendingAnchor = GlobalKey();
     String? notice;
@@ -1486,11 +2115,32 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
               Text(address, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
               if (notice != null) Semantics(liveRegion: true,
                 child: Text(notice!, style: TextStyle(color: RiderBizColors.of(context).pending))),
+              if (!retryOnly)
+                for (final group in deliverableStopGroups(visible))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: FilledButton.icon(
+                      key: ValueKey('deliver-stop-${group.first['id']}'),
+                      onPressed: _handlingParcel ? null : () async {
+                        update(() => notice = null);
+                        final saved = await _deliverStop(group);
+                        if (!saved || !context.mounted) return;
+                        final done = group.map((j) => j['id']).toSet();
+                        visible.removeWhere((entry) => done.contains(entry['id']));
+                        if (visible.isNotEmpty) { update(() {}); return; }
+                        Navigator.pop(context);
+                        _stopResolved(ids, resolvesCurrent ? currentGroup : const {});
+                      },
+                      icon: const Icon(Icons.done_all),
+                      label: Text(deliverStopLabel(group), textAlign: TextAlign.center),
+                    ),
+                  ),
               for (final job in visible)
                 ParcelActionCard(
                   key: ValueKey('parcel-actions-${job['id']}'),
                   job: job,
-                  showOperator: mixedOperators,
+                  showOperator: true, // always (Danny, 03/12/2026)
+                  walkToggle: retryOnly ? null : _walkToggleOf(job['stop'] as String),
                   observations: _observationsFor(job),
                   onResult: (outcome, source) async {
                     update(() => notice = null);
@@ -1506,7 +2156,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
                     visible.removeWhere((entry) => entry['id'] == job['id']);
                     if (visible.isNotEmpty) { update(() {}); return; }
                     Navigator.pop(context);
-                    if (mounted) setState(() => _cursor = 0);
+                    _stopResolved(ids, resolvesCurrent ? currentGroup : const {});
                   },
                 ),
             ],
@@ -1659,15 +2309,27 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
     final next = stops.isEmpty
         ? null
         : stops[_cursor.clamp(0, stops.length - 1)];
+    final nextStops = next == null ? const <String>[] : _walkStopsOf(next);
     final nextJobs = next == null
         ? <Map<String, dynamic>>[]
-        : _jobs
-              .where((j) => j['stop'] == next && j['status'] == 'pending')
-              .toList();
+        : [for (final stop in nextStops)
+            ..._jobs.where((j) => j['stop'] == stop && j['status'] == 'pending')];
     final pendingByStop = <String, List<Map<String, dynamic>>>{};
     for (final job in _jobs.where(unresolvedJob)) {
       pendingByStop.putIfAbsent(job['stop'] as String, () => []).add(job);
     }
+    final walkStops = {for (final g in _walkGroups) ...g.stops};
+    final target = next == null ? null : _navigationTargetOf(next);
+    final navigation = target == null ? null : NextStopNavigation(
+      // A route taken up again (some package already resolved) continues.
+      label: _navigationStarted || _jobs.any((j) => j['status'] != 'pending')
+          ? 'Continuar reparto' : 'Empezar reparto',
+      approximate: target.approximate,
+      onPressed: () {
+        _cancelAutoNavigate();
+        unawaited(_navigate(next!));
+      },
+    );
     return LayoutBuilder(builder: (context, box) => Stack(
       children: [
         Positioned.fill(
@@ -1715,14 +2377,26 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
                         ),
                         width: 40,
                         height: 40,
-                        child: IconButton(
-                          tooltip: 'Información de la parada',
-                          onPressed: () => _stopDetails(id),
-                          icon: const Icon(
-                            Icons.location_on,
-                            color: rbMidnight,
-                          ),
-                        ),
+                        child: walkStops.contains(id)
+                            // A group on foot: its own colour and a walker
+                            // (Danny, 05-12-2026).
+                            ? IconButton(
+                                key: ValueKey('reparto-walk-marker-$id'),
+                                tooltip: 'Parada agrupada a pie',
+                                onPressed: () => _stopDetails(id),
+                                icon: const Stack(alignment: Alignment(0, -.45), children: [
+                                  Icon(Icons.location_on, color: RiderBizPalette.walkLight),
+                                  Icon(Icons.directions_walk, size: 11, color: Colors.white),
+                                ]),
+                              )
+                            : IconButton(
+                                tooltip: 'Información de la parada',
+                                onPressed: () => _stopDetails(id),
+                                icon: const Icon(
+                                  Icons.location_on,
+                                  color: rbMidnight,
+                                ),
+                              ),
                       ),
                   if (_position != null)
                     Marker(
@@ -1751,7 +2425,8 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
         ),
         if (next != null) Positioned(
           right: 12,
-          bottom: NextStopSheet.minimumHeightFor(context, box.maxWidth, nextJobs)
+          bottom: NextStopSheet.minimumHeightFor(context, box.maxWidth, nextJobs,
+                      withNavigation: navigation != null)
                   .clamp(0.0, box.maxHeight * .68) + 12,
           child: IconButton.filled(
             tooltip: 'Centrar',
@@ -1770,11 +2445,14 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
           NextStopSheet(
             jobs: nextJobs,
             onDetails: next == null ? _pending : () => _stopDetails(next),
+            onUngroup: nextStops.length > 1 ? () => _ungroup(next!) : null,
+            navigation: navigation,
             children: [
               for (final group in pendingStreetGroups(<String>{...stops, ...pendingByStop.keys}, pendingByStop))
                 _pendingStopEntry(group.ids.first, group.jobs, stopIds: group.ids),
             ],
           ),
+        if (_autoNavigateLabel case final label?) _autoNavigateStrip(label),
       ],
     ));
   }
@@ -1807,7 +2485,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
             for (final job in here) ParcelActionCard(
               key: ValueKey('location-parcel-${job['id']}'), job: job,
-              showOperator: severalOperators(here),
+              showOperator: true, // always (Danny, 03/12/2026)
               observations: _observationsFor(job),
               onResult: (outcome, source) => _result(job['id'] as Object, outcome,
                 source: source, target: _pendingRouteAnchor),
@@ -1873,9 +2551,11 @@ class _WorkdayScreenState extends State<WorkdayScreen> {
             if (_retryPackages.isEmpty) const Text('No hay paquetes para reintentar.'),
             for (final job in _retryPackages)
               Padding(padding: const EdgeInsets.only(bottom: 16),
-                child: ParcelIdentityCard(job: job,
-                  onRetry: () => _afterSheetCloses(context,
-                    () => _stopDetails(job['stop'] as String, retryOnly: true)))),
+                // RB-PUNTO-001: «Reintentar» takes it back into the route
+                // optimiser; each result button confirms only its own result.
+                child: _pendingCard(job, (outcome) => outcome == 'retry'
+                    ? _afterSheetCloses(context, () => _retryInRoute(job))
+                    : _pendingResult(job, outcome))),
             workNote('Solo los servicios completados generan ingresos.'),
           ],
         ),

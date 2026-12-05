@@ -1,3 +1,4 @@
+import '../postal/address_pattern.dart';
 import '../postal/postal_resolver.dart';
 import 'dhl_connect_text_block.dart';
 
@@ -271,7 +272,16 @@ class RealLabelProbeConsensus {
       reset();
       return false;
     }
-    final rawStreet = _plain(draft.fields['DIRECCION'] ?? '');
+    // Test 27/11/2026 (Correos Express, 15 s to confirm): the floor of a
+    // faint label alternates between «1D» and «10», and the two reads never
+    // agreed. That one doubtful pair counts as the same floor here (the rider
+    // confirms it with one tap before saving); any other floor still differs.
+    final pattern = addressPattern(draft.fields['DIRECCION'] ?? '');
+    final floor = pattern.floor.trim().toUpperCase().replaceAll(RegExp(r'[ºª°.\s-]'), '');
+    final named = _plain(pattern.name);
+    final portal = _plain(pattern.portal);
+    final rawStreet = named.isEmpty || portal.isEmpty ? _plain(draft.fields['DIRECCION'] ?? '')
+        : '$named$portal${_plain(doubtfulFloor(floor) ?? floor)}';
     final read = (
       street: rawStreet.replaceAll(RegExp(r'[0-9]'), ''),
       digits: rawStreet.replaceAll(RegExp(r'[^0-9]'), ''),

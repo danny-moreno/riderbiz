@@ -31,6 +31,15 @@ class RiderBizPalette {
   static const navyInk = Color(0xFF080F27);
   static const frost = Color(0xFFF7F8FC);
 
+  // Proposal (Danny, 05-12-2026): stops delivered on foot from one parking
+  // place get their own colour, used nowhere else (Volt marks pickups, the
+  // status colours mark results). Magenta: #A3196F on white 7:1 and on the
+  // light card tints ≥ 6:1; #FF8AD8 on #091739 9:1.
+  static const walkLight = Color(0xFFA3196F);
+  static const walkDark = Color(0xFFFF8AD8);
+  static Color walk(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? walkDark : walkLight;
+
   final Color background,
       surface,
       foreground,

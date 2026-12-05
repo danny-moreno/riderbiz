@@ -12,11 +12,18 @@ class SavedReadingStrip extends StatelessWidget {
     required this.operatorLabel,
     required this.street,
     required this.zoneName,
+    this.placement,
+    this.trailing,
   });
+
+  /// RB-RUTA-041: the observations icon, the only touchable part.
+  final Widget? trailing;
 
   final String operatorLabel;
   final String street;
   final String zoneName;
+  /// RB-RUTA-040 P2: stop ID and slot in the van («A1-07 · Delante izquierda»).
+  final String? placement;
 
   static const _surface = Color(0xFF191F2D);
   static const _lime = Color(0xFFC1F019);
@@ -35,10 +42,10 @@ class SavedReadingStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final line2 = details(street, zoneName);
-    return IgnorePointer(
+    final strip = IgnorePointer(
       child: Semantics(
         liveRegion: true,
-        label: 'Leído, $operatorLabel. $line2',
+        label: 'Leído, $operatorLabel. ${placement == null ? '' : '$placement. '}$line2',
         excludeSemantics: true,
         child: DecoratedBox(
           key: const ValueKey('saved-reading-strip'),
@@ -48,7 +55,7 @@ class SavedReadingStrip extends StatelessWidget {
             border: Border.all(color: _lime, width: 2),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: EdgeInsets.fromLTRB(14, 10, trailing == null ? 14 : 64, 10),
             child: Row(children: [
               Container(
                 width: 34,
@@ -66,6 +73,12 @@ class SavedReadingStrip extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+                    if (placement != null)
+                      Text(placement!,
+                          key: const ValueKey('saved-reading-placement'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: _lime, fontSize: 18, fontWeight: FontWeight.w700)),
                     if (line2.isNotEmpty)
                       Text(line2,
                           maxLines: 1,
@@ -79,5 +92,10 @@ class SavedReadingStrip extends StatelessWidget {
         ),
       ),
     );
+    if (trailing == null) return strip;
+    return Stack(children: [
+      strip,
+      Positioned(top: 8, right: 8, child: trailing!),
+    ]);
   }
 }

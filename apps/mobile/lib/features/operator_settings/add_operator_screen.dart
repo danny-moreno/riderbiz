@@ -13,11 +13,20 @@ import '../../data/local/riderbiz_database.dart';
 import '../../theme/riderbiz_palette.dart';
 import '../workspace/workspace_components.dart';
 import 'add_operator_service.dart';
+import 'pickup_network_switch.dart';
+import '../operator_identification/pickup_networks.dart';
+import '../workspace/workspace_store.dart';
+import 'operator_area_screen.dart';
 import 'operator_rates_screen.dart' show parseRateMinor;
 
 class AddOperatorScreen extends StatefulWidget {
-  const AddOperatorScreen({required this.database, this.initialName = '', super.key});
+  const AddOperatorScreen({required this.database, this.initialName = '', this.askArea = true,
+    this.store, super.key});
   final RiderBizDatabase database;
+  /// Keeps «Entrego en <red>» (RB-PUNTO-001); without it the switch is hidden.
+  final WorkspaceStore? store;
+  /// Opens «Zona de reparto» after saving (off in widget tests).
+  final bool askArea;
   /// Carrier read on a label; the rider can still edit it.
   final String initialName;
 
@@ -33,6 +42,7 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
   final _pickup = TextEditingController();
   OperatorDuration _duration = OperatorDuration.today;
   bool _saving = false;
+  bool? _pickupPoints; // null: as saved for that network
   String? _error, _submittedValues;
   AddOperatorRequest? _submitted;
 
@@ -71,8 +81,21 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
     });
     try {
       await AddOperatorService(widget.database).save(_submitted!);
+      final network = pickupNetworkFor(_submitted!.name);
+      final pickupPoints = _pickupPoints;
+      if (network != null && widget.store != null && pickupPoints != null &&
+          pickupPoints != widget.store!.pickupNetworks.contains(network.id)) {
+        await widget.store!.setPickupNetwork(network.id, pickupPoints);
+      }
       if (!mounted) return;
       setState(() => _saving = false);
+      // New step (Danny, 27/11/2026): the operator's delivery area, filled
+      // with the usual area; confirming keeps it.
+      if (widget.askArea) {
+        await Navigator.push<bool>(context, MaterialPageRoute(
+            builder: (_) => OperatorAreaScreen(operatorName: _submitted!.name)));
+        if (!mounted) return;
+      }
       Navigator.pop(context, true);
     } on OperatorAlreadyConfigured {
       if (!mounted) return;
@@ -232,6 +255,11 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
                         ? 'Indica un importe desde 0, con hasta 2 decimales'
                         : null,
                   ),
+                  if (widget.store != null)
+                    if (pickupNetworkFor(_name.text) case final network?)
+                      PickupNetworkSwitch(network: network,
+                        value: _pickupPoints ?? widget.store!.pickupNetworks.contains(network.id),
+                        onChanged: _saving ? null : (on) => setState(() => _pickupPoints = on)),
                   workNote('Los servicios anteriores conservan su tarifa.'),
                   const Divider(height: 28),
                   workNote('Impuestos según la factura correspondiente.'),

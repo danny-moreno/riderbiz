@@ -11,6 +11,7 @@ import 'guided_recipient_input.dart';
 import 'label_ocr_session.dart';
 import 'ocr_text_observation.dart';
 import 'real_label_probe_session.dart';
+import 'text_tracking.dart';
 
 /// Reads both regions from one camera frame. Context text is reduced to brand
 /// names before it leaves this method; it never supplies address fields.
@@ -39,11 +40,14 @@ class GuidedRecipientReader {
     Future<AmazonLabelRead?> Function(LabelOcrFrame, OcrTextObservation, String)? matchAmazon,
     Future<String?> Function(Uint8List, int, int)? decodeDhl,
     void Function(String)? diagnostic,
+    void Function(List<TextMark>)? onMarks,
+    int contextLongSide = guidedContextLongSide,
+    bool amazonSeenOnLabel = false,
   }) async {
     final clock = Stopwatch()..start();
     final input = await GuidedRecipientInput.prepareOffThread(frame.bytes,
         width: frame.width, height: frame.height, rowStride: frame.bytesPerRow,
-        rotation: frame.rotation, region: region, enhance: enhance);
+        rotation: frame.rotation, region: region, enhance: enhance, contextLongSide: contextLongSide);
     try {
       if (!isCurrent()) throw StateError('Guide changed.');
       LabelOcrFrame wrap(bool recipient) {
@@ -61,7 +65,7 @@ class GuidedRecipientReader {
       final watch = Stopwatch()..start();
       var addressMs = -1, contextMs = -1, amazonMs = -1;
       Future<void> readAddress() async {
-        address = await recognize(crop);
+        address = recipientSideOnly(await recognize(crop));
         addressMs = watch.elapsedMilliseconds;
         if (!isCurrent()) throw StateError('Guide changed.');
         addressText = guidedRecipientText(address);
@@ -93,8 +97,46 @@ class GuidedRecipientReader {
       // A carrier logo line framed with the recipient («GLS.», or the name
       // followed only by its tracking number) also identifies the carrier.
       // A brand word inside an address or a name line never does.
+      // Danny, 01/12/2026: two Amazon labels were saved as DHL because the
+      // DHL label lying beside them was in the picture. Only carrier marks of
+      // the label being read count: the lines of the whole view in the same
+      // column as its address. A mark elsewhere is another package.
+      // The context image masks the recipient box, so its address lines are
+      // never in it: the label is located by the box itself (upright pixels).
+      final ctx = input.operatorContext;
+      final upright = ctx.rotation == 90 || ctx.rotation == 270
+          ? (w: ctx.height.toDouble(), h: ctx.width.toDouble())
+          : (w: ctx.width.toDouble(), h: ctx.height.toDouble());
+      final box = (left: region.x * upright.w, top: region.y * upright.h,
+          right: region.right * upright.w, bottom: region.bottom * upright.h);
+      final nearLines = context.lines.isEmpty ? const <OcrTextLine>[]
+          : sameLabelLines(context, addressText, box: box, diagnostic: diagnostic);
+      final nearText = context.lines.isEmpty
+          ? sameLabelText(context, addressText) : nearLines.map((l) => l.text).join('\n');
+      if (onMarks != null) {
+        final rec = uprightSize(input.recipient.width, input.recipient.height, input.recipient.rotation);
+        final framedSender = senderFramed(addressText, context);
+        final marks = [
+          if (!framedSender) ...addressMarks(address, region: region, width: rec.w, height: rec.h),
+          ...operatorMarks(nearLines, width: upright.w, height: upright.h),
+        ];
+        diagnostic?.call('REAL_TRACKING marks=${marks.length} '
+            'street=${marks.where((m) => m.kind == TextMarkKind.street).length} '
+            'place=${marks.where((m) => m.kind == TextMarkKind.place).length} '
+            'operator=${marks.where((m) => m.kind == TextMarkKind.operator).length} '
+            'ms=${clock.elapsedMilliseconds}');
+        onMarks(marks);
+      }
       final brands = {
-        ...OperatorEvidenceResolver.textBrands(context.text),
+        ...OperatorEvidenceResolver.textBrands(nearText),
+        // Test 02/12/2026: Correos Express showed «ePAQ24» around the box
+        // but its logo was never read; that product line is its own.
+        ...carrierLogoLines(nearLines.map((l) => l.text)).where((id) => id == 'correos_express'),
+        // Test 02/12/2026: the product line was not always alone on its line.
+        // «ePAQ24» anywhere in a line still names Correos Express («PAQUETE»
+        // never matches: it needs the «24»).
+        if ([...nearLines.map((l) => l.text), ...address.lines.map((l) => l.text)]
+            .any((t) => _epaq.hasMatch(t))) 'correos_express',
         ...carrierLogoLines(address.lines.map((l) => l.text)),
       };
       final onlyDhl = brands.length == 1 && brands.contains('dhl');
@@ -105,25 +147,58 @@ class GuidedRecipientReader {
       final clearlyOther = destination != null ||
           (depot != null && brands.length == 1 && !brands.contains('amazon')) ||
           (brands.isNotEmpty && !brands.contains('amazon'));
-      if (!attemptedAmazon && matchAmazon != null && (!clearlyOther || hasReference)) {
+      // Test 02/12/2026: an Amazon label lying on a DHL one was saved as
+      // DHL; the DHL text below skipped the matrix search. Once this label
+      // showed the Amazon logo, the matrix is always looked for.
+      if (!attemptedAmazon && matchAmazon != null && (!clearlyOther || hasReference || amazonSeenOnLabel)) {
         amazonRead = await matchAmazon(crop, address, addressText);
       }
-      final operatorText = visibleOperatorBrands
+      // Test 01/12/2026: an Amazon label was saved as DHL because the DHL
+      // label beside it fell inside the column searched for carrier marks.
+      // The Amazon matrix is found inside the reading box itself, so it is
+      // this label's own mark and wins over any text around the box; only
+      // another carrier printed inside the box keeps the doubt.
+      final boxBrands = carrierLogoLines(address.lines.map((l) => l.text));
+      final amazonInBox = amazonRead != null && boxBrands.every((id) => id == 'amazon');
+      // Same test: without its matrix in this frame, another carrier's text
+      // around an Amazon label is not taken as its operator. The rider is
+      // asked (Amazon offered first) instead of saving it for the other one.
+      final aroundOnly = amazonSeenOnLabel && amazonRead == null &&
+          boxBrands.isEmpty && brands.isNotEmpty && !brands.contains('amazon');
+      if (aroundOnly) {
+        diagnostic?.call('REAL_AMAZON_SEEN dropped_around=${brands.length}');
+        brands.clear();
+      }
+      if (amazonInBox && brands.any((id) => id != 'amazon')) {
+        diagnostic?.call('REAL_AMAZON_PRIORITY dropped=${brands.where((id) => id != 'amazon').length}');
+      }
+      final operatorText = amazonInBox ? '' : visibleOperatorBrands
           .where((brand) => brands.contains(brand.id))
           .map((brand) => brand.name)
           // A warehouse or platform printed on the label is only reported
           // beside the operator («GLS (Logisfashion)»).
-          .followedBy(OperatorEvidenceResolver.originBrands(context.text)).join('\n');
-      final match = brands.every((id) => id == 'amazon') ? amazonRead : null;
+          .followedBy(OperatorEvidenceResolver.originBrands(nearText)).join('\n');
+      final match = amazonInBox || brands.every((id) => id == 'amazon') ? amazonRead : null;
       // GLS prints the recipient block without a postcode: the destination
       // postcode sits beside the big routing code. Only that postcode is
       // taken from outside the frame, and only on a GLS label.
       final glsText = match == null && brands.length == 1 && brands.contains('gls')
-          ? glsRecipientWithPostcode(addressText, context, diagnostic: diagnostic) : null;
+          // Never the sender's postcode (Logisfashion prints it just above).
+          ? glsRecipientWithPostcode(addressText, recipientSideOnly(context), diagnostic: diagnostic) : null;
       final text = match?.recipient ?? glsText ?? addressText;
+      // Danny, 27/11/2026: while framing, the box can hold only the sender's
+      // block (close to the recipient's on CTT). When the whole view shows a
+      // recipient heading, a postcode read in the box that is not in the
+      // recipient's block is the sender's: the frame gives no address.
+      if (senderFramed(addressText, context)) {
+        diagnostic?.call('REAL_RECIPIENT_GUARD sender_framed=true');
+        return TemplateOcrRead('', recipientBlock: true,
+            operatorText: operatorText, operatorTextOnly: true, isCurrentAtUse: isCurrent);
+      }
       final amazon = match != null;
-      final printed = printedPieceKey('${context.text}\n${address.text}');
-      final dhl = destination == null ? null : await dhlMatrixPiece(
+      // The package code of this label only, never one of a label beside it.
+      final printed = printedPieceKey(amazonInBox ? address.text : '$nearText\n${address.text}');
+      final dhl = destination == null || aroundOnly ? null : await dhlMatrixPiece(
           frame, region, destination.postal, destination.pitch, decode: decodeDhl ?? _readDhlMatrix);
       if (!isCurrent()) {
         throw StateError('Guide changed.');
@@ -144,7 +219,7 @@ class GuidedRecipientReader {
           'brand_tokens=${_brandTokens('${context.text}\n${address.text}')} '
           'address_ms=$addressMs context_ms=$contextMs amazon_ms=$amazonMs');
       return TemplateOcrRead(text,
-        parsingText: match == null ? destination?.text ?? depot ??
+        parsingText: match == null ? (aroundOnly ? null : destination?.text) ?? depot ??
             recipientAboveDepotLine(address.text) ?? glsText ?? text : text,
         recipientBlock: true,
         operatorText: operatorText, operatorTextOnly: true,
@@ -378,6 +453,143 @@ String? recipientAboveDepotLine(String raw) {
 /// Preserve a clearly printed floor/door or a wrapped street number rather
 /// than losing the row between the street and the postcode. Other parsers
 /// keep their existing behavior.
+String _plainLine(String v) => v.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9ÑÁÉÍÓÚÜ]'), '');
+
+/// Text of the label being read, taken from the whole view: the lines in
+/// the column of its address (found by the address lines themselves), from
+/// well above it (logos sit at the top) to a little below. Empty when the
+/// address is not found in the view: then no mark of the view counts.
+String sameLabelText(OcrTextObservation view, String addressText, {
+  ({double left, double top, double right, double bottom})? box,
+  void Function(String)? diagnostic,
+}) {
+  // No line geometry (some test doubles, other recognisers): nothing to
+  // locate the label with, so the whole text is used as before.
+  if (view.lines.isEmpty && view.text.length <= 16000) return view.text;
+  return sameLabelLines(view, addressText, box: box, diagnostic: diagnostic).map((l) => l.text).join('\n');
+}
+
+/// The lines of [sameLabelText], with their position (for the tracking marks).
+List<OcrTextLine> sameLabelLines(OcrTextObservation view, String addressText, {
+  ({double left, double top, double right, double bottom})? box,
+  void Function(String)? diagnostic,
+}) {
+  if (view.lines.length > 400 || addressText.length > 16000) return const [];
+  final wanted = {
+    for (final l in addressText.split(RegExp(r'\r?\n')))
+      if (_plainLine(l).length >= 6) _plainLine(l),
+  };
+  final anchors = wanted.isEmpty ? <OcrTextLine>[] : view.lines.where((l) {
+    if (!l.valid) return false;
+    final p = _plainLine(l.text);
+    return p.length >= 6 && wanted.any((w) => w == p || w.contains(p) || p.contains(w));
+  }).toList();
+  if (anchors.isEmpty) {
+    // Test 01/12/2026: on the phone the context image masks the recipient
+    // box, so no address line is ever found and no carrier mark counted.
+    // The box itself locates the label: its column, from well above it
+    // (logos sit at the top) to a little below.
+    if (box == null || !(box.right > box.left && box.bottom > box.top)) return const [];
+    final bw = box.right - box.left, bh = box.bottom - box.top;
+    final kept = view.lines.where((l) {
+      final cx = (l.left + l.right) / 2;
+      return l.valid && cx >= box.left - bw * .6 && cx <= box.right + bw * .6 &&
+          l.bottom >= box.top - bh * 3 && l.top <= box.bottom + bh * 1.5;
+    }).toList();
+    diagnostic?.call('REAL_SAME_LABEL anchor=box lines=${view.lines.length} kept=${kept.length}');
+    return kept;
+  }
+  final left = anchors.map((l) => l.left).reduce((a, b) => a < b ? a : b);
+  final right = anchors.map((l) => l.right).reduce((a, b) => a > b ? a : b);
+  final top = anchors.map((l) => l.top).reduce((a, b) => a < b ? a : b);
+  final bottom = anchors.map((l) => l.bottom).reduce((a, b) => a > b ? a : b);
+  final h = anchors.map((l) => l.height).reduce((a, b) => a + b) / anchors.length;
+  final w = right - left;
+  bool near(OcrTextLine l) {
+    final cx = (l.left + l.right) / 2;
+    return l.valid && cx >= left - w * .6 && cx <= right + w * .6 &&
+        l.bottom >= top - h * 35 && l.top <= bottom + h * 15;
+  }
+  return view.lines.where(near).toList();
+}
+
+/// Labels that print their blocks with a heading (CTT Express prints
+/// «DESTINATARIO»; also Bring, ORLEN or Austrian Post in RB-RES-LBL-001):
+/// only the recipient block is read. Test 27/11/2026: a CTT label framed
+/// with its sender block above gave the sender's address. Without a heading
+/// in the frame nothing changes (two postcodes still leave the reading in
+/// doubt and nothing is saved).
+OcrTextObservation recipientSideOnly(OcrTextObservation observation) {
+  if (observation.lines.length > 160) return observation;
+  final recipient = RegExp(r'^\s*(?:DESTINATARIO|DESTINO|ENTREGAR\s+A|CONSIGNEE|SHIP\s+TO|DELIVER\s+TO|EMPF[ÄA]NGER|DESTINATAIRE|ODBIORCA)\b',
+      caseSensitive: false);
+  final sender = RegExp(r'^\s*(?:REMITENTE|REMITE|ORIGEN|SENDER|SHIPPER|FROM|ABSENDER|EXP[ÉE]DITEUR|NADAWCA)\b',
+      caseSensitive: false);
+  final heads = observation.lines.where((l) => l.valid && recipient.hasMatch(l.text)).toList();
+  if (heads.isEmpty) {
+    // Only a sender heading in the frame: its block is never the address.
+    final senders = observation.lines.where((l) => l.valid && sender.hasMatch(l.text)).toList();
+    if (senders.length != 1) return observation;
+    // Only its column (DHL prints «REMITENTE» beside the recipient) and only
+    // down to the end of the sender's address: its postcode or country line,
+    // at most 5 lines (Logisfashion prints «ORIGEN:» just above the GLS
+    // recipient, in the same column).
+    final head = senders.single;
+    final cut = head.top - head.height * .3;
+    final column = observation.lines.where((l) => l.valid && l.top >= cut &&
+        l.left >= head.left - head.height * 2).toList()..sort((a, b) => a.top.compareTo(b.top));
+    final block = <OcrTextLine>[];
+    for (final l in column) {
+      block.add(l);
+      if (_postcode.hasMatch(l.text) && !RegExp(r'^\s*(?:ESPA[ÑN]A|SPAIN)\b', caseSensitive: false).hasMatch(l.text)) {
+        // The country line right below the postcode belongs to the sender too.
+        final next = column.skip(column.indexOf(l) + 1).firstOrNull;
+        if (next != null && RegExp(r'^\s*(?:ESPA[ÑN]A|SPAIN)\s*$', caseSensitive: false).hasMatch(next.text)) block.add(next);
+        break;
+      }
+      if (block.length >= 5) break;
+    }
+    final kept = observation.lines.where((l) => l.valid && !block.contains(l)).toList();
+    if (kept.length == observation.lines.length) return observation;
+    return OcrTextObservation(text: kept.map((l) => l.text).join('\n'), lines: kept);
+  }
+  if (heads.length != 1) return observation;
+  final head = heads.single;
+  final senderBelow = observation.lines
+      .where((l) => l.valid && sender.hasMatch(l.text) && l.top > head.bottom)
+      .map((l) => l.top)
+      .fold<double?>(null, (a, b) => a == null || b < a ? b : a);
+  final kept = observation.lines.where((l) => l.valid &&
+      l.top >= head.top - head.height * .3 &&
+      (senderBelow == null || l.top < senderBelow - head.height * .3)).toList()
+    ..sort((a, b) => (a.top - b.top).abs() > a.height * .5 ? a.top.compareTo(b.top) : a.left.compareTo(b.left));
+  if (kept.length == observation.lines.length) return observation;
+  // The heading itself is not part of the address.
+  final body = [
+    for (final l in kept)
+      if (identical(l, head))
+        OcrTextLine(l.text.replaceFirst(recipient, '').replaceFirst(RegExp(r'^\s*[:.\-]\s*'), ''),
+            left: l.left, top: l.top, right: l.right, bottom: l.bottom)
+      else
+        l,
+  ].where((l) => l.text.trim().isNotEmpty).toList();
+  return OcrTextObservation(text: body.map((l) => l.text).join('\n'), lines: body);
+}
+
+final _postcode = RegExp(r'(?<![A-Z0-9])(?:0[1-9]|[1-4][0-9]|5[0-2])[0-9]{3}(?![A-Z0-9])', caseSensitive: false);
+
+/// Whether the reading box holds the sender's block: the whole view shows a
+/// recipient heading, and the box's postcode is not in the recipient block.
+bool senderFramed(String boxText, OcrTextObservation view) {
+  if (boxText.length > 16000) return false;
+  final recipientSide = recipientSideOnly(view);
+  if (identical(recipientSide, view)) return false; // no heading in view
+  final box = _postcode.allMatches(boxText).map((m) => m[0]!).toSet();
+  final recipient = _postcode.allMatches(recipientSide.text).map((m) => m[0]!).toSet();
+  if (box.isEmpty || recipient.isEmpty) return false;
+  return box.intersection(recipient).isEmpty;
+}
+
 String guidedRecipientText(OcrTextObservation observation) {
   final text = DhlConnectSpatialBlock.clean(observation, recipientBlock: true);
   final lines = text.split(RegExp(r'\r?\n')).map((s) => s.trim())
@@ -408,6 +620,8 @@ String guidedRecipientText(OcrTextObservation observation) {
 }
 
 const _diagnosticBrandTokens = ['SCOOT', 'ECO', 'URBAN', 'PAQ', 'CORREOS', 'EXPRESS', 'CAI', 'NIAO', 'GLS', 'DHL', 'CTT', 'AMAZON'];
+final _epaq = RegExp(r'E\s?-?\s?PA[QO0]\s?-?\s?24', caseSensitive: false);
+
 String _brandTokens(String text) {
   final upper = text.toUpperCase();
   final seen = [for (final t in _diagnosticBrandTokens) if (upper.contains(t)) t];

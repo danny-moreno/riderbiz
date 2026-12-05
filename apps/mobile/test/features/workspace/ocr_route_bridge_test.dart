@@ -10,6 +10,7 @@ import 'package:riderbiz_mobile/features/workspace/workspace_finance.dart';
 import 'package:riderbiz_mobile/features/workspace/workday_screen.dart';
 import 'package:riderbiz_mobile/features/route_optimization/route_optimization_models.dart';
 import 'package:riderbiz_mobile/features/route_optimization/route_optimization_port.dart';
+import 'package:riderbiz_mobile/features/route_optimization/local_approximate_route_adapter.dart';
 
 class TestRoutePort implements RouteOptimizationPort {
   RouteOptimizationRequest? last;
@@ -109,6 +110,22 @@ void main() {
       throwsA(isA<RouteOptimizationFailure>()),
     );
     expect(port.last, isNull);
+  });
+  test('engine unreachable: the phone proposes an approximate order, still to be accepted', () async {
+    final db = RiderBizDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final store = WorkspaceStore(memoryOnly: true);
+    await store.replaceWorkload(fiftyPackageFixture(), 'fifty-offline');
+    final port = TestRoutePort()..fail = true;
+    final engine = NativeRouteEngine(database: db, adapter: port,
+        fallback: const LocalApproximateRouteAdapter());
+    final proposal = await engine.propose(store,
+        const RouteCoordinate(latitude: 42.8125, longitude: -1.6458),
+        RouteOptimizationCancellationSignal());
+    expect(proposal.approximate, isTrue);
+    expect(proposal.snapshot.stopOrder.toSet().length, proposal.snapshot.stopOrder.length);
+    // Nothing is saved until the rider accepts (the optimisation never applies itself).
+    expect(await engine.load(store), isNull);
   });
   test('adapter failure or partial solution preserves the previously accepted route', () async {
     final db = RiderBizDatabase.forTesting(NativeDatabase.memory());

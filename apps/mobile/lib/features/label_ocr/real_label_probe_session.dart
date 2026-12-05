@@ -418,6 +418,7 @@ class RealLabelProbeSession<T> {
     this.recognizeTemplateText,
     this.operatorDiagnostics = false,
     this.postcodeHint,
+    this.zonePostcodes,
     this.selectedOperator,
     this.postalCatalog,
     // Preserve the public named argument while route state remains private.
@@ -441,6 +442,9 @@ class RealLabelProbeSession<T> {
   final PostalCatalog? postalCatalog;
   /// Cached postcode for a street printed without one; null starts a lookup.
   final ({String cp, String locality})? Function(String street, String locality, String province)? postcodeHint;
+  /// Postcodes of the rider's zones where the read street has the read portal
+  /// (street directory, Danny 01/12/2026).
+  final List<String> Function(String street)? zonePostcodes;
   /// Name of the operator chosen for this reading (fallback when no carrier is visible).
   final String? Function()? selectedOperator;
   String? _countryCode;
@@ -469,6 +473,12 @@ class RealLabelProbeSession<T> {
   // One complete reading can survive an intervening blurry frame. It can
   // only confirm a second complete reading of the same matrix AND address.
   ({String piece, String suffix, String address, int rotation, int at})? _lastAmazon;
+  // Test 02/12/2026: two Amazon labels for the same address. The second was
+  // saved on a frame where its 2D code was not found, so it had no package
+  // code and the reader asked «same package?». The code confirmed a moment
+  // ago on this same label is kept for its next frames (same address and
+  // orientation, within 3 s, Amazon still the operator).
+  ({String piece, String suffix, String address, int rotation, int at})? _stableAmazon;
   static const _unreadableFrameMessage = 'No se pudo leer esta imagen. Mantén la etiqueta visible.';
   String? error;
   bool _busy = false;
@@ -548,6 +558,7 @@ class RealLabelProbeSession<T> {
         return;
       }
       if (read?.isCurrentAtUse?.call() == false) {
+        onDiagnostic?.call('REAL_READING_RESET reason=guide_changed');
         latest = null;
         _timedReading = null;
         _matrixHistory.clear();
@@ -620,6 +631,34 @@ class RealLabelProbeSession<T> {
                 draft = RealLabelProbeDraft(rawText: draft.rawText,
                     fields: {...reparsed.fields, 'CP_DEDUCIDO': '1'}, ambiguous: reparsed.ambiguous,
                     postalResolution: reparsed.postalResolution, textLayoutName: draft.textLayoutName);
+              }
+            }
+          }
+        }
+      }
+      // Danny, 01/12/2026: street and portal confirm the address against the
+      // streets of the rider's zones; when they exist in a single zone, its
+      // postcode completes the reading without waiting for the printed one,
+      // marked as taken from the zone. Several zones: nothing is taken (the
+      // printed postcode decides). The portal is always the one read.
+      final zones = zonePostcodes;
+      if (zones != null && !draft.hasAddress) {
+        final street = draft.fields['DIRECCION']?.trim() ?? '';
+        if (street.isNotEmpty && addressPattern(street).portal.isNotEmpty) {
+          final cps = zones(street);
+          onDiagnostic?.call('REAL_ZONE_CP matches=${cps.length}');
+          if (cps.length == 1) {
+            final place = postalCatalog?.lookup(countryCode ?? 'ES', cps.single)
+                .where((p) => routePlaceIds.isEmpty || routePlaceIds.contains(p.id)).firstOrNull;
+            if (place != null) {
+              final reparsed = RealLabelProbeParser.parse('$street\n${place.postalCode} ${place.locality}',
+                  recipientBlock: true, postalCatalog: postalCatalog, countryCode: countryCode,
+                  routePlaceIds: routePlaceIds);
+              if (reparsed.hasAddress) {
+                draft = RealLabelProbeDraft(rawText: draft.rawText,
+                    fields: {...draft.fields, ...reparsed.fields, 'DIRECCION': street, 'CP_DEDUCIDO': '1', 'CP_ZONA': '1'},
+                    ambiguous: reparsed.ambiguous, postalResolution: reparsed.postalResolution,
+                    textLayoutName: draft.textLayoutName);
               }
             }
           }
@@ -810,6 +849,16 @@ class RealLabelProbeSession<T> {
       _amazonVote = amazonVote;
       final stablePiece = stable || repeatedParcel ||
           (amazonPiece != null && (confirmed || (sameDestination && fieldsSettled)) && matrixRepeated);
+      if (stablePiece && amazonPiece != null && suffix != null && addressKey != null) {
+        _stableAmazon = (piece: amazonPiece, suffix: suffix, address: addressKey, rotation: rotation, at: now);
+      }
+      final keptAmazon = _stableAmazon;
+      final carriedAmazon = !stablePiece && suffix == null && piece == null && keptAmazon != null &&
+              !evidence.conflict && evidence.brand?.id == 'amazon' &&
+              draft.addressKeyFor(includeRecipient: false) == keptAmazon.address &&
+              rotation == keptAmazon.rotation && now >= keptAmazon.at && now - keptAmazon.at <= 3000
+          ? keptAmazon : null;
+      if (carriedAmazon != null) onDiagnostic?.call('REAL_AMAZON_PIECE_KEPT');
       final timingKey = draft.hasAddress && !draft.ambiguous && evidence.isKnown && !evidence.conflict
           ? (evidence.brand?.id, addressKey, rotation) : null;
       if (_timedReading != timingKey || frameStarted < _previousFrameAt || frameStarted - _previousFrameAt > 3000) {
@@ -825,13 +874,13 @@ class RealLabelProbeSession<T> {
         firstMatchingFrameAt: timingKey == null ? null : _firstFrameAt,
         operatorEvidence: evidence,
         operatorRepeated: repeated || repeatedParcel,
-        pieceKey: stablePiece ? piece : null,
+        pieceKey: stablePiece ? piece : carriedAmazon?.piece,
         // Only codes with a known format are waited for; another reference
         // number is used when it is stable but never holds the save (test
         // 24/11/2026: waiting for it stopped Correos Express from saving).
         readingPiece: piece != null && !stablePiece && !piece.startsWith('X:'),
         amazonModel01Confirmed: amazonConfirmed,
-        amazonPieceSuffix: matrixRepeated || (stablePiece && amazonPiece != null) ? suffix : null,
+        amazonPieceSuffix: matrixRepeated || (stablePiece && amazonPiece != null) ? suffix : carriedAmazon?.suffix,
         reviewPieceKey: read?.pieceKey,
         reviewBlocked: read?.conflictingPiece == true || conflictingCarrier || evidence.conflict ||
             (draft.ambiguous && (!draft.postalResolution.blocksAddress ||
@@ -930,7 +979,9 @@ class RealLabelProbeSession<T> {
   /// The label in front changed: nothing seen on the previous one carries over.
   void forgetCarrier() {
     _lastCarrier = null;
+    _stableAmazon = null;
     _labelVia.clear();
+    _operatorConsensus.reset();
   }
 
   void clear() {
@@ -942,6 +993,7 @@ class RealLabelProbeSession<T> {
     error = null;
     _matrixHistory.clear();
     _amazonReads.clear();
+    _stableAmazon = null;
     _lastAmazon = null;
     _amazonVote = null;
     _pieceVote = null;

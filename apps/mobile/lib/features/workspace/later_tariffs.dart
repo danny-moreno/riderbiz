@@ -28,7 +28,7 @@ Future<void> fixUnpricedFromReport(BuildContext context, WorkspaceStore store,
     RiderBizDatabase database, String closureId, {required bool replaceReport}) async {
   final navigator = Navigator.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
-  await navigator.push<void>(MaterialPageRoute<void>(builder: (_) => OperatorRatesScreen(database: database)));
+  await navigator.push<void>(MaterialPageRoute<void>(builder: (_) => OperatorRatesScreen(database: database, store: store)));
   int priced;
   try {
     priced = await applyLaterTariffs(store, database);

@@ -193,7 +193,7 @@ void main() {
         ),
         home: Builder(builder: (context) => Scaffold(body: TextButton(
           onPressed: () => Navigator.push<bool>(context, MaterialPageRoute(
-            builder: (_) => AddOperatorScreen(database: database),
+            builder: (_) => AddOperatorScreen(database: database, askArea: false),
           )),
           child: const Text('Abrir'),
         ))),

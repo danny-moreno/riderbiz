@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RB-NAV-001: icono pequeño de los avisos «Ruta en curso» y de llegada,
+     referenciado por nombre desde Dart; R8 no debe eliminarlo. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/riderbiz_icon_monochrome" />
