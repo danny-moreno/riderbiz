@@ -597,6 +597,7 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
   Timer? _savedNoticeTimer;
   // Container change (Danny, 24/11/2026): 90 s without saving a package
   // asks whether the rider goes on with the same operator.
+  // ignore: unused_field
   static const _containerIdle = Duration(seconds: 90);
   static const _containerQuestion = bool.fromEnvironment('CONTAINER_PROMPT', defaultValue: true);
   Timer? _containerTimer;
@@ -1333,6 +1334,7 @@ class _RealLabelOcrProbeScreenState extends State<RealLabelOcrProbeScreen>
         }
         if (!mounted || _disposed || epoch != _completionEpoch) return;
       }
+      if (!mounted) return;
       final completed = await _timedDialog('complete_data', showDialog<RealLabelProbeSnapshot>(
           context: context, barrierDismissible: false,
           builder: (_) => streetFix

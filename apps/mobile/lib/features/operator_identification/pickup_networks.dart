@@ -9,7 +9,7 @@ class PickupNetwork {
   /// Network id: one per network, shared by DHL Express and DHL Parcel.
   final String id;
 
-  /// Full name, shown on the operator switch: «Entrego en <name>».
+  /// Full name, shown on the operator switch: «Entrego en `<name>`».
   final String name;
 
   /// Short name, shown on the button of the pending-package card.

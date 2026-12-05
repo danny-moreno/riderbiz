@@ -29,7 +29,7 @@ String formatRateMinor(int minor) =>
 class OperatorRatesScreen extends StatefulWidget {
   const OperatorRatesScreen({required this.database, this.store, super.key});
   final RiderBizDatabase database;
-  /// Keeps «Entrego en <red>» (RB-PUNTO-001); without it the switch is hidden.
+  /// Keeps «Entrego en `<red>`» (RB-PUNTO-001); without it the switch is hidden.
   final WorkspaceStore? store;
   @override
   State<OperatorRatesScreen> createState() => _OperatorRatesScreenState();

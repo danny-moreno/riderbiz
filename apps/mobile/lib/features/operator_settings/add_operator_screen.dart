@@ -23,7 +23,7 @@ class AddOperatorScreen extends StatefulWidget {
   const AddOperatorScreen({required this.database, this.initialName = '', this.askArea = true,
     this.store, super.key});
   final RiderBizDatabase database;
-  /// Keeps «Entrego en <red>» (RB-PUNTO-001); without it the switch is hidden.
+  /// Keeps «Entrego en `<red>`» (RB-PUNTO-001); without it the switch is hidden.
   final WorkspaceStore? store;
   /// Opens «Zona de reparto» after saving (off in widget tests).
   final bool askArea;

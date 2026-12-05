@@ -173,7 +173,7 @@ void main() {
     test('names keep their place while panning', () {
       final k = whole * 8;
       final focus = pamplona.bounds.center;
-      final toGeo = (Offset p) => Offset((p.dx - 190) / (k * k0) + focus.dx, focus.dy - (p.dy - 270) / k);
+      Offset toGeo(Offset p) => Offset((p.dx - 190) / (k * k0) + focus.dx, focus.dy - (p.dy - 270) / k);
       final first = at(k, focus);
       final memory = <Object, ZoneLabelMemory>{
         for (final l in first) l.key: (point: toGeo(l.rect.center), text: l.text, slot: l.slot),

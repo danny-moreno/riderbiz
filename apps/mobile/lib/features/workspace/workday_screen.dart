@@ -750,7 +750,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> with WidgetsBindingObserv
   Widget _preparationActions(BuildContext context) {
     final theme = Theme.of(context);
     final unlocated = _unlocatedStops.length;
-    final pending = [for (final id in _unlocatedStops) if (_pendingStop(id) case final job?) job];
+    final pending = [for (final id in _unlocatedStops) ?_pendingStop(id)];
     final needsText = pending.any(needsStopTextReview);
     final allReviewed = pending.isNotEmpty && pending.every((job) => job['addressReviewed'] == true);
     bool notFoundStop(Map<String, dynamic> job) => _notFound.contains((widget.store.workdayId, job['stop'] as String));
@@ -1131,14 +1131,16 @@ class _WorkdayScreenState extends State<WorkdayScreen> with WidgetsBindingObserv
       List<RouteCoordinate> path = [];
       // An approximate order has no street path: nothing is drawn rather
       // than straight lines that look like streets.
-      if (!proposal.approximate) try {
-        path = await _engine.geometry(_jobs, accepted.stopOrder, start);
-      } catch (_) {
-        if (mounted && generation == _generation) {
-          setState(
-            () => _error =
-                'Ruta guardada. El trazado del mapa no se ha podido cargar.',
-          );
+      if (!proposal.approximate) {
+        try {
+          path = await _engine.geometry(_jobs, accepted.stopOrder, start);
+        } catch (_) {
+          if (mounted && generation == _generation) {
+            setState(
+              () => _error =
+                  'Ruta guardada. El trazado del mapa no se ha podido cargar.',
+            );
+          }
         }
       }
       signal.throwIfCancelled();
@@ -1950,6 +1952,7 @@ class _WorkdayScreenState extends State<WorkdayScreen> with WidgetsBindingObserv
         final job = _jobs.where(unresolvedJob).firstOrNull;
         if (job == null) break;
         // RB-PUNTO-001: the same approved pending card, one tap per result.
+        if (!mounted) break;
         final outcome = await showDialog<String>(context: context,
           builder: (dialog) => RiderBizGradientAlertDialog(
             // Wider than a default dialog: the card keeps its buttons on one line.

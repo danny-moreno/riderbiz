@@ -4,7 +4,7 @@ import '../../theme/riderbiz_palette.dart';
 import '../operator_identification/pickup_networks.dart';
 
 /// RB-PUNTO-001 (approved by Danny, 02/12/2026): under an operator with a
-/// pickup-point network, one tap switches on «Entrego en <red>». Off by
+/// pickup-point network, one tap switches on «Entrego en `<red>`». Off by
 /// default. When on, the card of a package left for later shows the
 /// network's button.
 class PickupNetworkSwitch extends StatelessWidget {

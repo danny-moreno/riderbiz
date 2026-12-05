@@ -11,6 +11,7 @@ import 'workspace_store.dart';
 /// keeps its place on the axis but is never drawn as 0 € (Danny, 25/11/2026).
 class AccountsBalancePoint {
   const AccountsBalancePoint(this.date, this.income, this.spending,
+    // ignore: prefer_initializing_formals
     {DateTime? end, this.future = false}) : _end = end;
   final DateTime date;
   final DateTime? _end;

@@ -22,7 +22,7 @@ class AccountAdministrationScreen extends StatelessWidget {
     this.store,
     super.key,
   });
-  /// Keeps «Entrego en <red>» in Operadores y tarifas (RB-PUNTO-001).
+  /// Keeps «Entrego en `<red>`» in Operadores y tarifas (RB-PUNTO-001).
   final WorkspaceStore? store;
   final RiderBizDatabase database;
   final AccountPresentation presentation;
