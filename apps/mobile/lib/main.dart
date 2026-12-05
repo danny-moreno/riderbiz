@@ -4,6 +4,7 @@ import 'features/onboarding/riderbiz_native_app.dart';
 import 'features/startup/native_build.dart';
 import 'features/postal/persistent_postal_scope.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riderbiz_mobile/scanner_screen.dart';
@@ -12,6 +13,11 @@ import 'package:riderbiz_mobile/features/route_optimization/route_validation_scr
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // ADR-003 §26.1: native encryption library bundled by package:sqlite3.
+  LicenseRegistry.addLicense(() => Stream.value(const LicenseEntryWithLineBreaks(
+    ['SQLite3 Multiple Ciphers'],
+    'MIT License. Copyright (c) Ulrich Telle. '
+    'https://github.com/utelle/SQLite3MultipleCiphers/blob/main/LICENSE')));
   final store = LocalPackageStore();
   const approvedUi = bool.fromEnvironment('APPROVED_UI', defaultValue: true);
   if (approvedUi) {

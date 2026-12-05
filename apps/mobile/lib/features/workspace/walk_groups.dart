@@ -196,3 +196,59 @@ List<String> walkOrder(List<String> order, List<WalkGroup> groups) {
         }(),
   ];
 }
+
+/// Danny, 05-12-2026: the cards of the stop window go from the portal where
+/// the van stopped outwards: parked at 2, «2, 3, 5»; parked at 5, «5, 3, 2».
+///
+/// [van]: the van's position; the portal nearest to it (80 m at most, exact
+/// positions only) is where it parked. Without it, [anchor] (the portal
+/// suggested for parking). With exact positions for every package the order
+/// is by metres from that portal; otherwise by portal number. Packages of the
+/// same portal keep their order, and those without a portal number go last.
+List<Map<String, dynamic>> nearestFirst(List<Map<String, dynamic>> jobs,
+    {({double lat, double lon})? van, String? anchor}) {
+  if (jobs.length < 2) return jobs;
+  int? number(Map<String, dynamic> j) => int.tryParse(
+      RegExp(r'^\d+').firstMatch(addressPattern('${j['address'] ?? ''}').portal)?.group(0) ?? '');
+  bool exact(Map<String, dynamic> j) =>
+      j['positionApproximate'] != true && j['lat'] is num && j['lon'] is num;
+  double metres(Map<String, dynamic> j, double lat, double lon) =>
+      walkDistance((j['lat'] as num).toDouble(), (j['lon'] as num).toDouble(), lat, lon);
+  final allExact = jobs.every(exact);
+  final anchorNumber = int.tryParse(RegExp(r'^\d+').firstMatch(anchor ?? '')?.group(0) ?? '');
+  final atAnchor = anchorNumber == null ? null
+      : jobs.where((j) => number(j) == anchorNumber).firstOrNull;
+  Map<String, dynamic>? parked;
+  if (van != null && allExact) {
+    final best = jobs.map((j) => metres(j, van.lat, van.lon)).reduce(math.min);
+    if (best <= 80) {
+      // As near as the best (1 m): the suggested portal wins.
+      final near = jobs.where((j) => metres(j, van.lat, van.lon) <= best + 1).toList();
+      parked = near.contains(atAnchor) ? atAnchor : near.first;
+    }
+  }
+  parked ??= atAnchor;
+  if (parked == null) return jobs;
+  final from = parked;
+  final fromNumber = number(from);
+  // By portal number: same side first when two portals are as far.
+  double byNumber(Map<String, dynamic> j) {
+    final n = number(j);
+    if (n == null || fromNumber == null) return double.infinity;
+    return (n - fromNumber).abs() + (n.isEven == fromNumber.isEven ? 0 : 0.5);
+  }
+  // By metres, to the metre; ties (same geocoded point) go by number.
+  double byMetres(Map<String, dynamic> j) => !allExact || number(j) == null ? 0
+      : metres(j, (from['lat'] as num).toDouble(), (from['lon'] as num).toDouble()).roundToDouble();
+  final indexed = [
+    for (var i = 0; i < jobs.length; i++)
+      (i: i, job: jobs[i], metres: byMetres(jobs[i]), number: byNumber(jobs[i])),
+  ];
+  // Same portal together, in the order they came.
+  indexed.sort((a, b) {
+    var c = a.metres.compareTo(b.metres);
+    if (c == 0) c = a.number.compareTo(b.number);
+    return c != 0 ? c : a.i.compareTo(b.i);
+  });
+  return [for (final e in indexed) e.job];
+}

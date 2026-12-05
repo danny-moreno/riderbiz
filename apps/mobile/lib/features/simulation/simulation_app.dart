@@ -36,7 +36,7 @@ class _SimulationAppState extends State<SimulationApp> {
       widget.database ?? RiderBizDatabase(name: SimulationSession.databaseName);
   late final _session = SimulationSession(_store, _database);
   late final _engine = SimulationRouteEngine(database: _database);
-  late final _liveEngine = NativeRouteEngine(database: _database);
+  late final _liveEngine = NativeRouteEngine(database: _database, measureOrders: true);
   final _navigator = GlobalKey<NavigatorState>();
   bool _ready = false;
   bool _controlsOpen = false;

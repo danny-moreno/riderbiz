@@ -14,8 +14,8 @@ import 'walk_groups.dart';
 /// (DEC-2026-008, DEC-2026-009).
 ///
 /// Danny, 05-12-2026: two notices with the same content. When the van moves
-/// off: «En la próxima parada, á 1, tienes 3 entregas agrupadas. Aparca
-/// cerca del 3. A pie: 1, 3 y 5. Uno es voluminoso.» Near the stop
+/// off: «En la próxima parada, á 1, tienes 3 paquetes en portales 1, 3 y 5.
+/// Aparca cerca del 3. Uno es voluminoso.» Near the stop
 /// ([arrived]): «Has llegado. En esta parada, á 1, tienes…».
 String nextStopAnnouncement(List<Map<String, dynamic>> jobs, {bool arrived = false}) {
   final codes = stopCodesFor(jobs);
@@ -35,23 +35,29 @@ String nextStopAnnouncement(List<Map<String, dynamic>> jobs, {bool arrived = fal
   for (final job in jobs) {
     if (job['stop'] is String) byStop.putIfAbsent(job['stop'] as String, () => []).add(job);
   }
-  String? park;
+  // Danny, 05-12-2026: «tienes 6 paquetes en portales 2, 3 y 5. Aparca
+  // cerca del 2.» The old «A pie:» was read by the voice as «ap».
+  WalkGroup? group;
   if (byStop.length > 1) {
     final groups = walkGroups(byStop.keys.toList(), byStop);
-    if (groups.length == 1 && groups.single.stops.length == byStop.length) {
-      final p = groups.single.portals;
-      park = 'Aparca cerca del ${groups.single.anchor}. A pie: '
-          '${p.length == 1 ? p.single : '${p.sublist(0, p.length - 1).join(', ')} y ${p.last}'}.';
-    }
+    if (groups.length == 1 && groups.single.stops.length == byStop.length) group = groups.single;
   }
   final pickups = jobs.where((j) => j['kind'] == 'pickup').length;
   final deliveries = jobs.length - pickups;
   String count(int n, String one, String many) => n == 1 ? '1 $one' : '$n $many';
-  parts.add('$where tienes ${[
+  final kinds = [
     if (deliveries > 0) count(deliveries, 'entrega', 'entregas'),
     if (pickups > 0) count(pickups, 'recogida', 'recogidas'),
-  ].join(' y ')}${park == null ? '' : ' agrupadas'}.');
-  if (park != null) parts.add(park);
+  ].join(' y ');
+  if (group == null) {
+    parts.add('$where tienes $kinds.');
+  } else {
+    final p = group.portals;
+    final what = pickups == 0 ? count(jobs.length, 'paquete', 'paquetes') : kinds;
+    parts.add('$where tienes $what en portales '
+        '${p.sublist(0, p.length - 1).join(', ')} y ${p.last}.');
+    parts.add('Aparca cerca del ${group.anchor}.');
+  }
   for (final entry in parcelObservationTags.entries) {
     final n = jobs.where((j) => observationTagsOf(j).contains(entry.key)).length;
     if (n == 0) continue;
@@ -59,6 +65,8 @@ String nextStopAnnouncement(List<Map<String, dynamic>> jobs, {bool arrived = fal
         ? 'Es ${entry.value.one}.'
         : n == 1 ? 'Uno es ${entry.value.one}.' : '$n son ${entry.value.many}.');
   }
+  // F4: the tightest window of the stop («Antes de las 14:00.»).
+  if (stopWindowOf(jobs) case final w?) parts.add('${w.label}.');
   final texts = [
     for (final job in jobs)
       if (job['observationsEnabled'] == true && '${job['observations'] ?? ''}'.trim().isNotEmpty)

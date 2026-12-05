@@ -76,4 +76,33 @@ void main() {
     final order = [_stop(1), _stop(40, street: 'MAYOR'), _stop(3), _stop(5)];
     expect(walkOrder(order, [g]), [_stop(1), _stop(3), _stop(5), _stop(40, street: 'MAYOR')]);
   });
+
+  group('nearestFirst (Danny, 05-12-2026): from where the van stopped', () {
+    List<String> portals(List<Map<String, dynamic>> jobs) =>
+        [for (final j in jobs) '${j['address']}'.split(' ').last];
+    final route = [_job(5, exact: false), _job(2, exact: false), _job(3, exact: false)];
+
+    test('without positions, from the portal to park at', () {
+      expect(portals(nearestFirst(route, anchor: '2')), ['2', '3', '5']);
+      expect(portals(nearestFirst(route, anchor: '5')), ['5', '3', '2']);
+      expect(portals(nearestFirst(route)), ['5', '2', '3']);
+    });
+
+    test('with positions, from the portal nearest to the van', () {
+      final jobs = [_job(5), _job(2), _job(3)];
+      ({double lat, double lon}) at(Map<String, dynamic> j) =>
+          (lat: (j['lat'] as num).toDouble(), lon: (j['lon'] as num).toDouble());
+      expect(portals(nearestFirst(jobs, van: at(jobs[1]), anchor: '3')), ['2', '3', '5']);
+      expect(portals(nearestFirst(jobs, van: at(jobs[0]), anchor: '3')), ['5', '3', '2']);
+      // Far from every portal: the suggested one.
+      expect(portals(nearestFirst(jobs, van: (lat: 42.9, lon: -1.6), anchor: '5')), ['5', '3', '2']);
+    });
+
+    test('packages of the same portal stay together and in order', () {
+      final a = {..._job(3, exact: false), 'id': 'a'};
+      final b = {..._job(3, exact: false), 'id': 'b'};
+      final out = nearestFirst([a, _job(5, exact: false), b], anchor: '3');
+      expect([for (final j in out) j['id'] ?? '${j['address']}'.split(' ').last], ['a', 'b', '5']);
+    });
+  });
 }

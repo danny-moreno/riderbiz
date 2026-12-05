@@ -1,0 +1,65 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#2a2a2a;font-family:Roboto,Helvetica,Arial,sans-serif;display:flex;gap:26px;padding:26px}
+.ph{width:360px;height:760px;background:#FAFAFA;color:#080F27;border-radius:28px;overflow:hidden;position:relative;border:6px solid #000;box-sizing:border-box}
+.top{height:52px;display:flex;align-items:center;padding:0 16px;font-weight:700;color:#102D33}
+.in{padding:0 18px}.p{font-size:13px;color:#4A566D}
+.prog{height:4px;background:#D4DAE4;border-radius:2px;margin:6px 0 14px}.prog div{height:4px;background:#08244E;border-radius:2px}
+h2{font-size:24px;font-weight:500;margin:0 0 12px}
+.field{border:1px solid #BEC7D5;background:#fff;border-radius:10px;padding:12px;font-size:14px;margin:8px 0}
+.field small{display:block;color:#4A566D;font-size:11px;margin-bottom:3px}
+.chip{display:inline-block;border:1px solid #BEC7D5;border-radius:8px;padding:6px 10px;font-size:13px;margin:4px 4px 0 0;background:#fff}
+.chip.on{background:#ECF0F6;border-color:#080F27}
+.note{background:#ECF0F6;border-radius:10px;padding:10px;font-size:12px;color:#4A566D;margin-top:12px}
+.cta{position:absolute;left:18px;right:18px;bottom:22px;background:#B9F227;color:#102D33;text-align:center;font-weight:600;border-radius:24px;padding:13px}
+.tb{text-align:center;font-size:14px;padding:11px;color:#080F27}
+.dim{position:absolute;inset:0;background:rgba(8,15,39,.45)}
+.dlg{position:absolute;left:14px;right:14px;top:70px;background:#fff;border-radius:22px;padding:18px}
+.save{background:#ECF0F6;border:1.5px solid #080F27;border-radius:12px;padding:10px 12px;font-size:18px;font-weight:700;margin:10px 0}
+.save small{display:block;font-weight:400;font-size:12px;color:#4A566D;margin-top:2px}
+.van{margin:8px auto;width:150px;height:170px;border:2px solid #080F27;border-radius:30px 30px 8px 8px;position:relative;font-size:11px}
+.cab{text-align:center;color:#4A566D;padding-top:8px}
+.z{position:absolute;left:10px;right:10px;border:1px solid #BEC7D5;background:#ECF0F6;border-radius:6px;padding:4px 6px}
+.dr{text-align:center;font-size:11px;color:#4A566D}
+.step{display:flex;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.n{width:24px;height:24px;border-radius:12px;background:#ECF0F6;display:flex;align-items:center;justify-content:center;font-size:12px}
+.new{font-size:10px;background:#08244E;color:#fff;border-radius:5px;padding:1px 5px}
+.cap{color:#ddd;font-size:13px;width:350px;margin-top:8px}
+</style></head><body>
+<div><div class="ph"><div class="top">Orden de la primera configuración</div><div class="in">
+<div class="step"><span class="n">1</span>Correo y verificación</div>
+<div class="step"><span class="n">2</span>Condiciones y privacidad</div>
+<div class="step"><span class="n">3</span>Tu perfil y cómo trabajas</div>
+<div class="step"><span class="n">4</span>Tus operadores</div>
+<div class="step"><span class="n">5</span><b>Dónde cargas</b> <span class="new">NUEVO</span></div>
+<div class="step"><span class="n">6</span>Tus zonas de reparto</div>
+<div class="step"><span class="n">7</span><b>Carga recomendada</b> <span class="new">NUEVO</span></div>
+<div class="step"><span class="n">8</span>Elige tu plan</div>
+<div class="step"><span class="n">9</span>Todo listo</div>
+<div class="note">Cada paso usa el anterior: con los operadores sabemos para quién cargas; con el centro y las zonas, RiderBiz calcula el orden de reparto y recomienda cómo cargar. Zonas y centros se cambian después en la app.</div>
+</div></div><div class="cap">1. Orden propuesto. Los pasos 5 y 7 son nuevos; el resto ya existe.</div></div>
+
+<div><div class="ph"><div class="top">RiderBiz</div><div class="in">
+<div class="p">Paso 5 de 9</div><div class="prog"><div style="width:55%"></div></div>
+<h2>¿Dónde cargas la furgoneta?</h2>
+<div class="p">El punto desde el que sale tu reparto. Solo se usa para calcular tu ruta y se guarda en tu móvil.</div>
+<div class="field"><small>Centro de carga</small>Pol. Ind. Ejemplo, calle A, 12 · 31000</div>
+<div class="p" style="margin:4px 0 6px">Para SEUR, GLS y CTT. <b style="color:#080F27">¿Algún operador carga en otro sitio?</b></div>
+<div><span class="chip on">Buscar dirección</span><span class="chip">Marcar en el mapa</span><span class="chip">Estoy aquí ahora</span></div>
+<div class="note">¿Prefieres no indicarlo? Usaremos tu ubicación al empezar cada jornada. Puedes cambiarlo en Ajustes.</div>
+</div><div class="cta">Continuar</div></div><div class="cap">2. Un centro para todo por defecto. Solo si tu empresa multioperador te hace cargar en otro sitio para algún operador, se añade ese centro. Opcional: sin él, la ruta sale de donde estés.</div></div>
+
+<div><div class="ph"><div class="top">RiderBiz</div><div class="in"><div class="p">Paso 7 de 9</div><div class="prog"><div style="width:77%"></div></div><h2>Organiza tu furgoneta</h2></div>
+<div class="dim"></div>
+<div class="dlg">
+<div style="font-size:20px">Carga recomendada</div>
+<div class="save">⏱ Ahorras unos 14 min por jornada<small>frente a cargar sin seguir el orden de reparto</small></div>
+<div class="van"><div class="cab">Cabina</div>
+<div class="z" style="top:28px;height:30px"><b>3 · C3</b> Burlada · al fondo</div>
+<div class="z" style="top:70px;height:30px"><b>2 · A1</b> Casco Antiguo</div>
+<div class="z" style="top:112px;height:34px;border:2px solid #080F27"><b>1 · B2</b> Txantrea · puerta</div></div>
+<div class="dr">Puertas traseras</div>
+<div class="p" style="margin-top:8px">Lo primero que repartes, junto a la puerta; lo último, al fondo. Calculado desde tu centro de carga.</div>
+<div style="background:#B9F227;color:#102D33;text-align:center;font-weight:600;border-radius:24px;padding:12px;margin-top:12px">Aceptar recomendación</div>
+<div class="tb">Hazlo tú mismo</div>
+</div></div><div class="cap">3. La ventana con las 2 opciones y el ahorro destacado. «Hazlo tú mismo» abre el dibujo de la furgoneta vacío de recomendaciones.</div></div>
+</body></html>

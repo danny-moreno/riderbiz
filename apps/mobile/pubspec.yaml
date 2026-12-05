@@ -124,3 +124,9 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# ADR-003 §26.1 (05-12-2026): bases de datos cifradas con SQLite3 Multiple Ciphers (licencia MIT).
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

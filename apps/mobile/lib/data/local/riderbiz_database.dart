@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:drift_flutter/drift_flutter.dart';
+import 'data_vault.dart';
 
 part 'riderbiz_database.g.dart';
 
@@ -194,7 +194,7 @@ class RoutePlanDefinitions extends Table {
 )
 class RiderBizDatabase extends _$RiderBizDatabase {
   RiderBizDatabase({String name = 'riderbiz'})
-    : super(driftDatabase(name: name));
+    : super(riderbizDatabaseExecutor(name));
 
   RiderBizDatabase.forTesting(super.executor);
 

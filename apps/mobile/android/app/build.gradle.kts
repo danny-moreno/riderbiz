@@ -1,10 +1,26 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// RB-SIM-003 (Danny, 05-12-2026): the simulated GPS (Maps and Waze follow the
+// simulated workday) only exists in test builds built with
+// --dart-define=SIM_GPS=true. The Google Play build never declares it.
+val simulatedGps = (project.findProperty("dart-defines")?.toString() ?: "").split(",").any { define ->
+    try {
+        String(Base64.getDecoder().decode(define)) == "SIM_GPS=true"
+    } catch (_: IllegalArgumentException) {
+        false
+    }
+}
+
 android {
+    if (simulatedGps) {
+        sourceSets.getByName("release").manifest.srcFile("src/simgps/AndroidManifest.xml")
+    }
     namespace = "com.example.riderbiz.riderbiz_mobile"
     compileSdk = maxOf(flutter.compileSdkVersion, 36)
     ndkVersion = flutter.ndkVersion

@@ -1,0 +1,53 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#1b1b1b;font-family:Roboto,Helvetica,Arial,sans-serif;display:flex;gap:28px;padding:28px}
+.ph{width:360px;height:760px;background:#030D2C;color:#F7F8FC;border-radius:28px;overflow:hidden;position:relative;border:6px solid #000}
+.bar{height:56px;display:flex;align-items:center;padding:0 16px;font-size:20px;font-weight:500;gap:14px}
+.sub{color:#C1CBE0;font-size:13px;padding:0 16px 8px}
+.van{margin:6px auto 0;width:190px;height:250px;border:2px solid #F7F8FC;border-radius:40px 40px 10px 10px;position:relative}
+.cab{position:absolute;top:0;left:0;right:0;height:42px;border-bottom:1px dashed #2F4067;font-size:11px;color:#C1CBE0;text-align:center;line-height:42px}
+.z{position:absolute;border:2px solid #2F4067;background:#091739;border-radius:8px;font-size:13px;padding:5px}
+.z b{font-size:16px}.z small{display:block;color:#C1CBE0;font-size:11px}
+.rec{border:2px dashed #B9F227 !important}
+.tag{display:inline-block;margin-top:3px;border-radius:5px;padding:1px 5px;font-size:10px;background:#B9F227;color:#102D33;font-weight:700}
+.doors{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:#C1CBE0}
+.card{margin:30px 12px 0;background:#091739;border:1px solid #2F4067;border-radius:14px;padding:12px 14px}
+.h{display:flex;gap:8px;align-items:center;font-weight:500;font-size:16px}
+.save{margin:10px 0;background:#303D56;border-radius:10px;padding:10px;font-size:17px;font-weight:700;display:flex;gap:8px;align-items:center}
+.row{font-size:13px;color:#F7F8FC;margin:5px 0;display:flex;gap:6px}.row span{color:#C1CBE0}
+.note{font-size:11.5px;color:#C1CBE0;margin-top:8px}
+.btns{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.tb{color:#F7F8FC;font-size:14px;padding:9px 12px}.fb{background:#B9F227;color:#102D33;font-weight:600;border-radius:20px;padding:9px 16px;font-size:14px}
+.dlg{position:absolute;left:16px;right:16px;top:150px;background:#091739;border-radius:22px;padding:20px;border:1px solid #2F4067}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.cap{color:#ddd;font-size:13px;width:360px;margin-top:8px}
+</style></head><body>
+<div><div class="ph">
+ <div class="bar">← Personalizar zonas</div>
+ <div class="sub">Furgoneta · cabina arriba, puertas abajo</div>
+ <div class="van"><div class="cab">Cabina</div>
+  <div class="z" style="left:10px;top:52px;width:72px;height:70px"><b>B2</b><small>Txantrea</small><span class="tag">Recom.: A1</span></div>
+  <div class="z" style="left:98px;top:52px;width:72px;height:70px"><b>C3</b><small>Burlada</small></div>
+  <div class="z rec" style="left:10px;top:135px;width:160px;height:90px"><b>A1</b><small>Casco Antiguo, Ensanche</small><span class="tag">Recom.: B2</span></div>
+  <div class="doors">Puertas traseras</div></div>
+ <div class="card">
+  <div class="h">🚚 Carga recomendada</div>
+  <div class="save">⏱ Ahorras unos 12 min al día</div>
+  <div class="row">1. <b>B2 Txantrea</b><span>junto a la puerta (ahora: al fondo)</span></div>
+  <div class="row">2. <b>C3 Burlada</b><span>centro (sin cambio)</span></div>
+  <div class="row">3. <b>A1 Casco Antiguo</b><span>al fondo (ahora: puerta)</span></div>
+  <div class="note">Según el orden de reparto desde tu salida, con tu última jornada. Tú cambias las áreas; RiderBiz no mueve nada.</div>
+  <div class="btns"><span class="tb">Ocultar</span></div>
+ </div>
+</div><div class="cap">A. En «Personalizar zonas»: la recomendación con el ahorro destacado. El borde discontinuo marca dónde iría la primera área del reparto.</div></div>
+<div><div class="ph">
+ <div class="bar">Preparar jornada</div><div class="dim"></div>
+ <div class="dlg">
+  <div style="font-size:20px;margin-bottom:10px">¿Deseas optimizar?</div>
+  <div style="font-size:14px;color:#C1CBE0">Terminas hacia las 14:10 · 46 paradas</div>
+  <div style="font-size:14px;margin-top:10px">Ahorras 18 min y 6,2 km frente a repartir por cercanía</div>
+  <div style="font-size:14px;margin-top:10px">▦ Por zonas de la furgoneta: A1 → C3 → B2</div>
+  <div class="save" style="font-size:14px;margin-top:12px">⏱ Con la carga recomendada ahorrarías 12 min más. Revísala en Personalizar zonas</div>
+  <div class="btns"><span class="tb">NO optimizar</span><span class="fb">Optimizar</span></div>
+ </div>
+</div><div class="cap">B. Al terminar la lectura, solo si tu carga no sigue el orden de reparto: una línea más en la pregunta de optimizar. Sin botón nuevo.</div></div>
+</body></html>

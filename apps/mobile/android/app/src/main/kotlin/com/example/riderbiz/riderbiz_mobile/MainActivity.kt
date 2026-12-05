@@ -28,12 +28,17 @@ class MainActivity : FlutterActivity() {
     private var ambientLight: AmbientLight? = null
     private var riderVoice: RiderVoice? = null
     private var bubble: ImageButton? = null
+    private var mapsOverlay: MapsOverlay? = null
+    private var simulatedGps: SimulatedGps? = null
+    private var navigatorAudio: NavigatorAudio? = null
     private val overlays: WindowManager
         get() = checkNotNull(applicationContext.getSystemService(WindowManager::class.java))
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         LabelLayoutChannel.register(flutterEngine.dartExecutor.binaryMessenger)
+        // ADR-003 §26.1: datos de la jornada cifrados con clave del Keystore.
+        DataVault(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         ambientLight = AmbientLight(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         riderVoice = RiderVoice(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "riderbiz/stop-address")
@@ -51,6 +56,15 @@ class MainActivity : FlutterActivity() {
                 }
             }
         expenseDocuments = ExpenseDocuments(this, flutterEngine.dartExecutor.binaryMessenger)
+        // RB-SIM-003: GPS simulado de la jornada simulada (solo builds de pruebas).
+        simulatedGps = SimulatedGps(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        // Danny, 05-12-2026: el aviso de llegada espera a que calle el navegador.
+        navigatorAudio = NavigatorAudio(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        // RB-NAV-002: avisos encima de Maps. Tocar la tarjeta trae RiderBiz al frente.
+        mapsOverlay = MapsOverlay(applicationContext, flutterEngine.dartExecutor.binaryMessenger) {
+            startActivity(Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "riderbiz/bubble")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -246,6 +260,8 @@ class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
         removeBubble()
+        // RiderBiz delante: nada encima de su propia pantalla.
+        mapsOverlay?.hide()
     }
 
     @Suppress("DEPRECATION")
@@ -266,6 +282,12 @@ class MainActivity : FlutterActivity() {
         expenseDocuments?.dispose()
         expenseDocuments = null
         removeBubble()
+        mapsOverlay?.hide()
+        mapsOverlay = null
+        simulatedGps?.stop()
+        simulatedGps = null
+        navigatorAudio?.dispose()
+        navigatorAudio = null
         super.onDestroy()
     }
 }

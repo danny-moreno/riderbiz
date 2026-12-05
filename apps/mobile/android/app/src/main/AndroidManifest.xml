@@ -19,6 +19,9 @@
         android:roundIcon="@mipmap/riderbiz_launcher_white"
         android:label="RiderBiz"
         android:name="${applicationName}"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/riderbiz_launcher_white">
         <activity
             android:name=".MainActivity"

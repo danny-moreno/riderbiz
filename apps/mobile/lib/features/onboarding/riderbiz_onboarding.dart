@@ -301,7 +301,7 @@ class _RiderBizOnboardingState extends State<RiderBizOnboarding> {
       '¿Cómo trabajas?',
       'Tus operadores habituales',
       'Tu zona de trabajo',
-      'Organiza tu furgoneta',
+      '¿Cómo tienes configurada la carga en tu furgoneta?',
       'Elige tu plan',
       'Todo listo para empezar',
     ];
@@ -554,7 +554,7 @@ class _RiderBizOnboardingState extends State<RiderBizOnboarding> {
                 ),
               if (_step == 8) ...[
                 const Text(
-                  'RiderBiz propone una distribución según tus zonas. Puedes cambiarla y dibujar tus espacios, con un pasillo de acceso como referencia.',
+                  'Dibuja tus zonas de carga como las tienes habitualmente, con un pasillo de acceso como referencia. Desde tu segunda jornada, RiderBiz comprobará si siguen el orden de reparto.',
                 ),
                 for (final zone in widget.store.zones)
                   ListTile(

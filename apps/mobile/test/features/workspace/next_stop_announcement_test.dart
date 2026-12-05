@@ -1,6 +1,7 @@
 // RB-RUTA-041 (approved by Danny, 03/12/2026): the next stop is said when the
 // van moves off, without a touch, and never with the address or the name.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:riderbiz_mobile/features/workspace/load_announcement.dart' show RiderVoice;
 import 'package:riderbiz_mobile/features/workspace/next_stop_announcement.dart';
 import 'package:riderbiz_mobile/features/workspace/next_stop_sheet.dart';
 import 'package:riderbiz_mobile/features/workspace/stop_code.dart';
@@ -70,10 +71,24 @@ void main() {
       stopCodeKey: 'A-0$n'};
     final jobs = [p(1), p(3), p(5)];
     expect(nextStopAnnouncement(jobs),
-        'En la próxima parada, á 1, tienes 3 entregas agrupadas. Aparca cerca del 3. A pie: 1, 3 y 5.');
+        'En la próxima parada, á 1, tienes 3 paquetes en portales 1, 3 y 5. Aparca cerca del 3.');
     expect(nextStopAnnouncement(jobs, arrived: true),
-        'Has llegado. En esta parada, á 1, tienes 3 entregas agrupadas. Aparca cerca del 3. A pie: 1, 3 y 5.');
+        'Has llegado. En esta parada, á 1, tienes 3 paquetes en portales 1, 3 y 5. Aparca cerca del 3.');
     expect(NextStopSummary.operationFor(jobs), equals('3 paquetes en portal 1, 3, 5\nAparca cerca del 3 (por numeración)'));
     expect(nextStopAnnouncement(jobs), isNot(contains('Ulzama')));
+  });
+
+  test('Lockito 05-12-2026: the notices of a group fit the voice whole', () {
+    Map<String, dynamic> p(int n) => {'id': n, 'kind': 'delivery', 'status': 'pending',
+      'stop': 'ADDRESS:ES:31610:villava:ULZAMA|$n', 'address': 'Calle Ulzama $n',
+      stopCodeKey: 'A-0$n', 'observationTags': ['bulky', 'fragile'],
+      'observationsEnabled': true, 'observations': 'Dejar en la portería del bloque de enfrente'};
+    final jobs = [p(1), p(1), p(3), p(3), p(5), p(5)];
+    for (final arrived in [false, true]) {
+      final text = nextStopAnnouncement(jobs, arrived: arrived);
+      // Over the old limit of 80, which dropped it in silence.
+      expect(text.length, greaterThan(80));
+      expect(text.length, lessThanOrEqualTo(RiderVoice.maxText));
+    }
   });
 }

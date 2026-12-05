@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:drift_flutter/drift_flutter.dart';
+import 'data_vault.dart';
 
 part 'capture_assignment_database.g.dart';
 
@@ -63,7 +63,7 @@ class CaptureParcels extends Table {
 )
 class CaptureAssignmentDatabase extends _$CaptureAssignmentDatabase {
   CaptureAssignmentDatabase()
-    : super(driftDatabase(name: 'riderbiz_capture_assignments_v1'));
+    : super(riderbizDatabaseExecutor('riderbiz_capture_assignments_v1'));
   CaptureAssignmentDatabase.forTesting(super.executor);
   @override
   int get schemaVersion => 3;

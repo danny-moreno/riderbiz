@@ -70,7 +70,11 @@ const _names = <String, String>{
 PickupNetwork? pickupNetworkFor(String? operatorName) {
   if (operatorName == null) return null;
   // «GLS (Logisfashion)»: the last-mile operator is the part before the origin.
-  final name = _plain(operatorName.split('(').first.split(' · vía ').first);
+  // «GLS · prueba»: the operators of the simulated workday (RB-SIM-001) are
+  // the real ones with a suffix; without it the network never showed there
+  // (Danny, 05-12-2026).
+  final name = _plain(operatorName.split('(').first.split(' · vía ').first
+      .replaceFirst(RegExp(r'\s*·\s*prueba\s*$', caseSensitive: false), ''));
   final id = _names[name];
   return id == null ? null : pickupNetworksByCarrier[id];
 }

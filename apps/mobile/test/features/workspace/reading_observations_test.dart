@@ -55,7 +55,7 @@ void main() {
   });
 
   testWidgets('the «Leído» strip carries a 48 dp note icon; a tag saves in 2 taps', (tester) async {
-    ({List<String> tags, String text})? result;
+    ParcelObservation? result;
     await tester.pumpWidget(MaterialApp(theme: riderBizTheme(brightness: Brightness.dark),
       home: Scaffold(body: Center(child: Builder(builder: (context) => SavedReadingStrip(
         operatorLabel: 'GLS', street: 'Calle Ulzama 23', zoneName: 'A', placement: 'A-01',

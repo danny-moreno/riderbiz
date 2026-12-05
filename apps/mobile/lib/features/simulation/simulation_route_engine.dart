@@ -7,6 +7,10 @@ import '../workspace/workspace_store.dart';
 class SimulationRouteEngine extends NativeRouteEngine {
   SimulationRouteEngine({required super.database});
 
+  /// Rehearsal times are not travel: no saving is shown (RB-RUTA-043).
+  @override
+  bool get measuresOrders => false;
+
   @override
   Future<NativeRouteProposal> propose(WorkspaceStore workspace,
     RouteCoordinate start, RouteOptimizationCancellationSignal signal) {

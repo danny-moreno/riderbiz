@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aceptado con condiciones
+Aceptado con condiciones. Versión 1.4 (05-12-2026): alineado con DEC-2026-008 (sin nombre del destinatario), DEC-2026-009 (código del paquete como huella), RB-OCR-039 y RB-RUTA-040/041/042.
 
 ## Fecha
 
@@ -16,15 +16,14 @@ Aceptado con condiciones
 
 RiderBiz tratará temporalmente los datos personales contenidos en las etiquetas cuando sean necesarios para organizar la carga, localizar paquetes dentro del vehículo, ordenar las entregas activas y registrar el resultado de cada intento.
 
-Los datos personales estructurados se limitarán inicialmente a:
+Los datos de destino estructurados se limitan a lo que el lector necesita para su funcionalidad (sección 5.0):
 
-- Nombre del destinatario.
-- Componentes de la dirección necesarios en el país correspondiente.
-- Código postal, cuando exista en el sistema postal aplicable.
-- Piso, puerta, bloque, portal o unidad de entrega cuando figuren en la etiqueta y sean necesarios.
-- Relación temporal entre destinatario, punto de entrega y cantidad de paquetes.
+- Componentes de la dirección necesarios en el país correspondiente (calle y número de portal).
+- Código postal, cuando exista en el sistema postal aplicable, y localidad.
+- Piso, puerta, bloque o unidad de entrega cuando figuren en la etiqueta.
+- Relación temporal entre punto de entrega y cantidad de paquetes.
 
-El nombre no se utilizará para calcular la ruta. Su finalidad será permitir que el repartidor localice visualmente los paquetes, dado que suele ser el elemento más visible de la etiqueta, y distinguir varias entregas en un mismo portal.
+**El nombre del destinatario no se lee para guardarlo, no se guarda y no se muestra en ningún caso (DEC-2026-008).** Solo se podría tratar en el futuro con acuerdos de API con los operadores, base jurídica, contrato de encargo y actualización del RAT y de la EIPD si procede. Los paquetes se localizan en el vehículo con el ID de parada y el hueco de la zona de carga (RB-RUTA-040 P1 y P2), y se distinguen en un mismo portal por el código del paquete guardado solo como huella (DEC-2026-009).
 
 Los datos se eliminarán inmediatamente cuando:
 
@@ -56,7 +55,7 @@ La experiencia operativa confirma que:
 - Los paquetes se sectorizan por localidades, barrios o zonas del vehículo.
 - El código postal suele ser el dato más útil para una primera clasificación.
 - La dirección permite determinar la localidad, calle, portal y punto de entrega.
-- El nombre facilita localizar visualmente el paquete dentro del vehículo.
+- El ID de parada y la zona de carga, anunciados por voz al leer, permiten localizar el paquete dentro del vehículo sin leer el nombre de la etiqueta.
 - Una dirección puede contener varios destinatarios, pisos y cantidades de paquetes.
 - Una calle corta o varias calles próximas pueden atenderse desde una sola parada del vehículo.
 - El repartidor puede elegir un portal diferente al sugerido por la aplicación debido a accesos, estacionamiento o condiciones que RiderBiz desconoce.
@@ -71,7 +70,7 @@ Los datos personales se utilizarán exclusivamente para:
 
 - Clasificar paquetes durante la carga.
 - Localizar paquetes dentro del vehículo.
-- Agrupar entregas por dirección, portal y destinatario.
+- Agrupar entregas por dirección, portal y piso.
 - Presentar entregas activas.
 - Ordenar portales según la ubicación temporal del repartidor.
 - Gestionar entregas, ausencias y reintentos durante la jornada.
@@ -101,11 +100,31 @@ RiderBiz recomendará un orden de portales mediante geolocalización, pero permi
 
 El OCR se ejecutará localmente en el dispositivo por defecto.
 
-La dirección suele aparecer debajo del nombre y la captura puede contener ambos. En consecuencia:
+### 5.0 Datos que lee el lector (aprobado hasta el 05-12-2026)
+
+Orden de prioridad de RB-OCR-039 y lo que se guarda de cada dato:
+
+| Prioridad | Dato | Para qué | Qué se guarda | Hasta cuándo |
+|---|---|---|---|---|
+| 1 | Dirección: calle, número de portal, piso o puerta | Parada, geocodificación (ADR-011) y tarjeta por piso | Calle, portal, piso y puerta | Hasta resolver el paquete; como máximo, cierre de jornada |
+| 2 | Código postal y localidad | Validar la calle con el callejero (DEC-2026-004) y zona de carga | CP y localidad | Igual que la dirección |
+| 3 | Operador (y origen impreso, por ejemplo «GLS (Logisfashion)») | Recuento y contabilidad | `operator_id` y etiqueta del operador | Se conserva en el histórico agregado (no es dato del destinatario) |
+| 4 | Código del paquete u otra numeración de referencia | Distinguir paquetes de la misma dirección y detectar relecturas (DEC-2026-009) | Solo una huella de 64 bits, nunca el código en claro | Hasta cerrar la carga |
+| — | Nombre del destinatario | No se usa | Nada (DEC-2026-008) | — |
+| — | Teléfono, email, NIF | No se usan | Nada | — |
+
+Datos que añade el repartidor, no el lector:
+
+- Observaciones del paquete (RB-RUTA-041): etiquetas de un toque y texto de hasta 60 caracteres, solo sobre el paquete. La voz no lee un texto con 6 o más cifras seguidas o con «@». Se borran al resolver el paquete y no salen en informes ni CSV.
+- ID de parada y número de pieza (RB-RUTA-040 P1): no contienen datos del destinatario.
+- Orden habitual (F5, 05-12-2026, Danny; ADR-004 §6.1): al cerrar la jornada se guarda la secuencia de calles en que se entregó, como código postal y nombre de calle, sin portal, piso, nombre ni hora, hasta 400 calles, solo en el móvil. Sirve para proponer al día siguiente «Mi orden habitual». No es dato del destinatario: una calle sin portal no identifica a nadie.
+- Punto de carga y carga recomendada (05-12-2026, Danny): el punto donde empieza la ruta del día, que es donde se carga la furgoneta. Es dato del propio repartidor (su lugar de trabajo), base jurídica art. 6.1.b RGPD. Se guarda solo en el móvil, redondeado a unos 100 m, uno por jornada y como máximo las 5 últimas. El análisis de la carga se hace con las paradas del día y solo se conserva su resultado: etiquetas de zona, áreas y minutos de ahorro, sin posiciones ni direcciones de paradas. Debe figurar en el aviso de privacidad.
+
+La dirección suele aparecer junto al nombre y la captura puede contener ambos. En consecuencia:
 
 1. La imagen se mantendrá temporalmente en memoria.
 2. El OCR podrá interpretar el área necesaria de la etiqueta.
-3. RiderBiz estructurará solo los campos autorizados.
+3. RiderBiz estructurará solo los campos de la sección 5.0; el nombre se descarta en memoria.
 4. La imagen, miniaturas, buffers y texto OCR completo se eliminarán inmediatamente.
 5. No se enviarán a servidores propios o de terceros sin una decisión independiente.
 
@@ -295,24 +314,18 @@ ZONA A
 
 La tarjeta completa será pulsable. No habrá confirmaciones de recogida, casillas por paquete ni escaneos adicionales obligatorios.
 
-Al abrirla, cada portal aparecerá por separado con nombres y cantidades:
+Al abrirla, cada portal aparecerá por separado con sus pisos y cantidades, nunca con nombres:
 ```text
-ULZAMA, 5
+PORTAL 5
 2 paquetes
-Juan Moreno · 1
-María López · 1
+1.º A · 1 paquete
+3.º B · 1 paquete
 
-ULZAMA, 7
-1 paquete
-Ana Valdez · 1
-
-ULZAMA, 9
-4 paquetes
-Pedro Ruiz · 2
-Laura Martín · 2
+PORTAL 9 · 4 paquetes
+2.º C · 4 paquetes
 ```
 
-El nombre será visible porque facilita encontrar las etiquetas dentro del vehículo. No aparecerá en notificaciones del sistema, pantalla bloqueada, logs ni histórico.
+El paquete se identifica por su ID de parada, su zona de carga y su operador. Nada de esto aparece en notificaciones del sistema, pantalla bloqueada, logs ni histórico.
 
 ## 9. Orden dinámico de portales
 
@@ -357,24 +370,16 @@ La optimización completa de conducción, estacionamiento y recorridos peatonale
 Al seleccionar un portal se mostrarán las entregas por piso o unidad:
 
 ```text
-ULZAMA, 5
+PORTAL 5
 
-2 ENTREGAS · 3 PAQUETES
+1.º A · 1 paquete
+[ ENTREGADO ] [ NO ENTREGADO ]
 
-1.º A
-JUAN MORENO
-1 paquete
-[ ENTREGADO ] [ AUSENTE ]
-
-3.º B
-MARÍA LÓPEZ
-2 paquetes
-[ ENTREGADOS ] [ AUSENTE ]
+3.º B · 2 paquetes
+[ ENTREGADOS ] [ NO ENTREGADOS ]
 ```
 
-Una sola acción resolverá todos los paquetes del mismo destinatario y unidad. La entrega parcial estará disponible como opción secundaria.
-
-Al completar cada destinatario, RiderBiz avanzará automáticamente. Al resolver el portal, regresará automáticamente a los portales pendientes.
+Una sola tarjeta por piso resuelve todos sus paquetes; cada paquete conserva su lectura y su operador para la contabilidad. «Confirmar todas las entregas (N)» resuelve la parada entera con una confirmación que indica paquetes por portal y piso.
 
 ## 12. Resultado de la entrega
 
@@ -433,7 +438,6 @@ La ausencia utilizará color ámbar, texto e icono. No se presentará como error
 
 Podrá contener durante la jornada:
 
-- Nombre.
 - Dirección y componentes postales.
 - Piso, puerta o unidad.
 - Relación temporal con paquetes.
@@ -441,6 +445,7 @@ Podrá contener durante la jornada:
 - Estado operativo y reintentos.
 - Última ubicación estrictamente necesaria.
 - Etiqueta de operador detectada y nivel de confianza mientras esté pendiente de validación.
+- Huella del código del paquete (DEC-2026-009) y observaciones del paquete (RB-RUTA-041).
 
 ### 14.2 Almacén histórico agregado
 
@@ -483,7 +488,7 @@ El cierre deberá:
 
 1. Comprobar el estado de todas las entregas.
 2. Calcular resultados agregados.
-3. Eliminar nombres, direcciones, códigos postales y unidades.
+3. Eliminar direcciones, códigos postales, unidades, observaciones y huellas de paquete.
 4. Eliminar imágenes, OCR, coordenadas e identificadores.
 5. Limpiar cachés, buffers, WAL, SHM y colas.
 6. Destruir la clave de jornada.
@@ -557,7 +562,8 @@ Hasta entonces solo se utilizarán etiquetas y datos sintéticos.
 - El OCR se ejecuta localmente por defecto.
 - Solo se estructuran los campos autorizados.
 - La imagen y el texto OCR completo se eliminan tras la extracción.
-- El nombre se usa únicamente para localizar paquetes y distinguir entregas.
+- El nombre del destinatario no se guarda ni se muestra; los nombres de versiones anteriores se borran al abrir la app (`recipient_name_erasure_test.dart`).
+- El código del paquete se guarda solo como huella y se borra al cerrar la carga.
 - El operador logístico se identifica mediante reglas deterministas y clasificación controlada.
 - Las identificaciones de baja confianza requieren confirmación manual.
 - Los modelos no aprenden automáticamente de etiquetas reales con datos personales.
@@ -569,7 +575,7 @@ Hasta entonces solo se utilizarán etiquetas y datos sintéticos.
 - Los cambios de precio no alteran los informes históricos cerrados.
 - La aplicación admite perfiles postales por país.
 - La sectorización asigna zonas de forma explicable y corregible.
-- `ENTREGAS ACTIVAS` muestra portales, destinatarios y cantidades sin confirmaciones de recogida.
+- `ENTREGAS ACTIVAS` muestra portales, pisos y cantidades, sin nombres y sin confirmaciones de recogida.
 - Los portales se ordenan dinámicamente, pero siguen siendo seleccionables.
 - Solo `ENTREGADO`, `AUSENTE` y la decisión de reintento requieren interacción habitual.
 - La entrega o el no reintento provocan eliminación inmediata.
@@ -635,6 +641,7 @@ Hasta entonces solo se utilizarán etiquetas y datos sintéticos.
 - `RB-SPIKE-005-flutter-validation.md`.
 - `RB-SPIKE-009-drift-validation.md`.
 - `DEC-2026-002 — Conservación y eliminación de datos personales RGPD.pdf`.
+- DEC-2026-008 (el nombre del destinatario no se guarda), DEC-2026-009 (código de paquete), RB-OCR-039 (prioridad de lectura), RB-RUTA-040, RB-RUTA-041 y RB-RUTA-042.
 
 ## 24. Fuentes oficiales
 
@@ -657,3 +664,14 @@ Hasta entonces solo se utilizarán etiquetas y datos sintéticos.
 - Versión 1.1: alcance europeo, expansión mundial, sectorización, entregas activas, selección dinámica de portales y minimización de interacciones.
 - Versión 1.2: identificación del operador logístico, aprendizaje controlado de modelos de etiquetas y agregación económica por operador y tarifa.
 - Versión 1.3: operador y tarifa obligatorios en la primera configuración, administración posterior y vigencia histórica de precios.
+- Versión 1.4 (05-12-2026, pedida por Danny): el nombre del destinatario deja de tratarse (DEC-2026-008); tabla de datos que lee el lector (5.0); localización del paquete por ID de parada y zona de carga; tarjetas por portal y piso sin nombres; huella del código del paquete y observaciones en el almacén temporal.
+- Versión 1.4.1 (05-12-2026): punto de carga del repartidor, resultado de la carga recomendada y orden habitual por calles (sección 5.0); copia de seguridad desactivada y datos cifrados (sección 26).
+
+## 26. Desviaciones conocidas entre este ADR y la app (05-12-2026)
+
+Detectadas al actualizar este ADR. Deben resolverse antes de usar datos reales fuera del móvil de pruebas (sección 20, DEC-2026-006):
+
+1. **Cifrado (sección 15): CORREGIDO el 05-12-2026, pendiente de confirmar en el móvil.** Clave AES-256 no exportable en el Android Keystore (`DataVault.kt`, alias `riderbiz_vault_v1`). Las tres bases de datos usan SQLite3 Multiple Ciphers (licencia MIT) con una clave aleatoria de 32 bytes envuelta por la del Keystore; las que existían en claro se cifran en su sitio al abrirlas (`PRAGMA hexrekey`). Las preferencias de la jornada se guardan selladas con AES-GCM (prefijo `rbv1:`). Queda fuera la clave por jornada: hoy es una clave por instalación.
+2. **Copia de seguridad de Android: RESUELTA el 05-12-2026.** El manifiesto lleva `allowBackup="false"`, `fullBackupContent="false"` y `dataExtractionRules` (`res/xml/data_extraction_rules.xml`), que excluyen todos los datos de la app de la copia en la nube y de la transferencia entre dispositivos. Comprobado en el Samsung: el paquete ya no tiene la marca ALLOW_BACKUP.
+3. **Borrado inmediato al resolver (sección 13):** se cumple; al resolver un paquete se conservan solo los campos no personales (`WorkdaySummary.withoutRecipient`).
+

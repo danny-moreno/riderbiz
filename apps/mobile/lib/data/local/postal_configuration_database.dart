@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:drift_flutter/drift_flutter.dart';
+import 'data_vault.dart';
 
 part 'postal_configuration_database.g.dart';
 
@@ -46,7 +46,7 @@ class PostalAreaProfiles extends Table {
 )
 class PostalConfigurationDatabase extends _$PostalConfigurationDatabase {
   PostalConfigurationDatabase()
-    : super(driftDatabase(name: 'riderbiz_postal_configuration_v1'));
+    : super(riderbizDatabaseExecutor('riderbiz_postal_configuration_v1'));
 
   PostalConfigurationDatabase.forTesting(super.executor);
 

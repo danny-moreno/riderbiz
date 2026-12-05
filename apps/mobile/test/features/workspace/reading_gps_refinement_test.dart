@@ -488,7 +488,8 @@ void main() {
       expect(find.text('Gestionar'), findsNothing);
       final parcel = find.byKey(const ValueKey('parcel-actions-1'));
       await tester.ensureVisible(parcel);
-      expect(find.descendant(of: parcel, matching: find.text('Entregado')), findsOneWidget);
+      // One package, or one card for a floor (Danny, 05-12-2026).
+      expect(find.descendant(of: parcel, matching: find.textContaining(RegExp(r'^Entregados?$'))), findsOneWidget);
       final close = find.byKey(const Key('parcel-details-close'));
       expect(close.hitTestable(), findsOneWidget);
       final closeBounds = tester.getRect(close);

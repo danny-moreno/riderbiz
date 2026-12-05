@@ -1,3 +1,4 @@
+import '../navigation_handoff/maps_overlay.dart';
 import '../../theme/riderbiz_more_menu.dart';
 import '../simulation/simulation_scope.dart';
 import '../simulation/simulation_team.dart';
@@ -71,6 +72,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       widget.database ??
       RiderBizDatabase(name: SyntheticDailySessionService.databaseName);
   late final WorkspaceStore _store = widget.store ?? WorkspaceStore();
+  final MapsOverlay _mapsOverlay = PlatformMapsOverlay();
   WorkspaceFinance? _finance;
   List<String> _savedStops = const [];
   String? _error;
@@ -112,7 +114,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final result = await WorkspaceFinance.load(_db, _store, _month);
       List<String> order = const [];
       if (_store.shiftStarted && _pendingStops.isNotEmpty) {
-        final engine = widget.routeEngine ?? NativeRouteEngine(database: _db);
+        final engine = widget.routeEngine ?? NativeRouteEngine(database: _db, measureOrders: true);
         try {
           final saved = await engine.load(_store);
           if (saved != null && saved.routeId == engine.routeId(_store)) {
@@ -1083,6 +1085,49 @@ class _DashboardScreenState extends State<DashboardScreen> {
           workNote(
             'Estas preferencias se aplican al abrir el lector integrado.',
           ),
+        ],
+      ),
+    ),
+    // RB-NAV-003 (diseño aprobado por Danny, 05-12-2026): the navigator of
+    // «Empezar reparto» and, on Android, the card over it (RB-NAV-002).
+    WorkPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          workHeading('Reparto'),
+          const SizedBox(height: 4),
+          const Text('Navegador', style: TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<String>(
+              key: const Key('settings-navigator'),
+              segments: const [
+                ButtonSegment(value: 'google_maps', label: Text('Google Maps'),
+                    icon: Icon(Icons.map_outlined)),
+                ButtonSegment(value: 'waze', label: Text('Waze'),
+                    icon: Icon(Icons.navigation_outlined)),
+              ],
+              selected: {_store.navigator},
+              onSelectionChanged: (v) => _save(() => _store.savePreferences(navigatorApp: v.first)),
+            ),
+          ),
+          const SizedBox(height: 6),
+          workNote(_store.navigator == 'waze'
+              ? '«Empezar reparto» abre Waze. Si no está instalado, Google Maps.'
+              : '«Empezar reparto» abre Google Maps. Si no está instalado, Waze.'),
+          if (_mapsOverlay.supported)
+            SwitchListTile(
+              key: const Key('settings-maps-overlay'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Avisos encima del navegador'),
+              subtitle: const Text('Tarjeta al llegar a la parada. Sin calles ni destinatarios.'),
+              value: _store.mapsOverlay == 'on',
+              onChanged: (v) => _save(() async {
+                await _store.savePreferences(overlay: v ? 'on' : 'off');
+                if (v && !await _mapsOverlay.canDraw()) await _mapsOverlay.openSettings();
+              }),
+            ),
         ],
       ),
     ),

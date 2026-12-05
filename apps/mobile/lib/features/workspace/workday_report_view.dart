@@ -27,7 +27,9 @@ String _money(int minor, String currency) {
 
 class WorkdaySummaryScreen extends StatelessWidget {
   const WorkdaySummaryScreen({required this.summary, required this.employee,
-    this.history, this.onFixUnpriced, super.key});
+    this.history, this.onFixUnpriced, this.notice, super.key});
+  /// Carga recomendada: shown under «He guardado tu jornada».
+  final Widget? notice;
   final Map<String, dynamic> summary;
   /// Opens the operator rates so the rider can complete the missing tariff.
   final Future<void> Function(BuildContext reportContext)? onFixUnpriced;
@@ -101,6 +103,7 @@ class WorkdaySummaryScreen extends StatelessWidget {
           const SizedBox(height: 6),
           Row(children: [Icon(Icons.check_circle, color: colors.delivered, size: 18),
             const SizedBox(width: 6), Expanded(child: Text('He guardado tu jornada.', style: bodyStyle))]),
+          ?notice,
           const SizedBox(height: 10),
           _ReportPanel(
             panelKey: const Key('report-result-panel'),

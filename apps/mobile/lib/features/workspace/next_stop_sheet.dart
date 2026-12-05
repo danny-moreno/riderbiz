@@ -81,7 +81,9 @@ class NextStopSummary extends StatelessWidget {
       // RB-RUTA-041: what the voice says is also written («1 voluminoso»).
       '${[for (final e in parcelObservationTags.entries)
           if (jobs.where((j) => observationTagsOf(j).contains(e.key)).length case final n when n > 0)
-            ' · $n ${n == 1 ? e.value.label.toLowerCase() : e.value.many}'].join()}';
+            ' · $n ${n == 1 ? e.value.label.toLowerCase() : e.value.many}'].join()}'
+      // F4: the tightest window of the stop, as the voice says it.
+      '${stopWindowOf(jobs) == null ? '' : ' · ${stopWindowOf(jobs)!.label.toLowerCase()}'}';
   static const titleStyle = TextStyle(
     fontFamily: 'Poppins', fontSize: 12, height: 1.2,
   );

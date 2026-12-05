@@ -1,3 +1,8 @@
+import 'parcel_observations.dart';
+import '../../data/local/data_vault.dart';
+import '../route_optimization/load_advice.dart';
+import '../route_optimization/usual_order.dart';
+import '../route_optimization/route_optimization_models.dart' show RouteCoordinate;
 import 'stop_code.dart';
 import '../postal/street_rule_e.dart' show canonicalStopStreet;
 import 'work_expense.dart';
@@ -58,6 +63,13 @@ class WorkspaceStore extends ChangeNotifier {
       sound = true,
       haptic = true;
   bool shiftStarted = false;
+  /// RB-NAV-002 (Danny, 05-12-2026): avisos encima de Maps. 'ask' hasta el
+  /// primer «Empezar reparto»; 'on' tras «Activar»; 'off' con «Ahora no» o
+  /// desde Ajustes. El permiso del sistema se comprueba siempre al usarlo.
+  String mapsOverlay = 'ask';
+  /// RB-NAV-003 (Danny, 05-12-2026): navegador de «Empezar reparto»,
+  /// 'google_maps' o 'waze'; si no está instalado, se abre el otro.
+  String navigator = 'google_maps';
   static const _previousDefaultModules = ['quick', 'accounts', 'reports'];
   List<String> modules = [..._previousDefaultModules, 'team'];
   static const _previousDefaultShortcuts = [
@@ -76,6 +88,8 @@ class WorkspaceStore extends ChangeNotifier {
   // Scoped to the capture screen. Stored jobs retain their own operation type.
   Object? _pickupCapture;
   Object beginPickupCapture() => _pickupCapture = Object();
+  /// True while reading pickups: the observations ask for a time limit.
+  bool get readingPickups => _pickupCapture != null;
   void endPickupCapture(Object token) {
     if (identical(_pickupCapture, token)) _pickupCapture = null;
   }
@@ -181,7 +195,8 @@ class WorkspaceStore extends ChangeNotifier {
     return note is Map ? Map<String, dynamic>.from(note) : {};
   }
 
-  Future<void> setCaptureObservation(String captureId, List<String> tags, String text) =>
+  Future<void> setCaptureObservation(String captureId, List<String> tags, String text,
+      {ParcelWindow? window}) =>
       _commit(() {
         final clean = text.trim();
         final shortText = clean.length > 60 ? clean.substring(0, 60) : clean;
@@ -189,9 +204,11 @@ class WorkspaceStore extends ChangeNotifier {
           'observationTags': [...tags],
           'observations': shortText,
           'observationsEnabled': shortText.isNotEmpty,
+          // F4: null removes it from the package too.
+          'parcelWindow': window?.toJson(),
         };
         final notes = Map<String, dynamic>.from(setup['captureObservations'] as Map? ?? const {});
-        if (tags.isEmpty && shortText.isEmpty) {
+        if (tags.isEmpty && shortText.isEmpty && window == null) {
           notes.remove(captureId);
         } else {
           notes[captureId] = note;
@@ -253,11 +270,16 @@ class WorkspaceStore extends ChangeNotifier {
 
   Future<void> load() async {
     if (memoryOnly) return;
-    final raw = readData != null
+    var raw = readData != null
         ? await readData!()
         : await _preferences!.getString(persistenceKey);
     if (raw == null) return;
+    // ADR-003 §26.1: sealed with the Keystore key; a plain copy from an
+    // earlier version is sealed at the next save.
+    final sealed = raw.startsWith(DataVault.prefix);
+    if (sealed) raw = await DataVault.open(raw);
     _restore(jsonDecode(raw) as Map<String, dynamic>);
+    if (!sealed && readData == null && DataVault.available) await _commit(() {});
     // DEC-2026-008: RiderBiz never keeps the recipient's name. Names saved
     // by earlier versions are erased from the local data on load.
     if (_eraseRecipientNames()) await _commit(() {});
@@ -317,6 +339,8 @@ class WorkspaceStore extends ChangeNotifier {
     autoLight = d['autoLight'] != false;
     sound = d['sound'] != false;
     haptic = d['haptic'] != false;
+    mapsOverlay = ['on', 'off'].contains(d['mapsOverlay']) ? d['mapsOverlay'] as String : 'ask';
+    navigator = d['navigator'] == 'waze' ? 'waze' : 'google_maps';
     shiftStarted = d['shiftStarted'] == true;
     final m = List<String>.from(d['modules'] as List? ?? modules);
     final s = List<String>.from(d['shortcuts'] as List? ?? shortcuts);
@@ -354,6 +378,8 @@ class WorkspaceStore extends ChangeNotifier {
     'autoLight': autoLight,
     'sound': sound,
     'haptic': haptic,
+    'mapsOverlay': mapsOverlay,
+    'navigator': navigator,
     'shiftStarted': shiftStarted,
     'dashboardLayoutVersion': 2,
     'modules': modules,
@@ -372,7 +398,8 @@ class WorkspaceStore extends ChangeNotifier {
           if (writeData != null) {
             await writeData!(encoded);
           } else {
-            await _preferences!.setString(persistenceKey, encoded);
+            await _preferences!.setString(persistenceKey,
+                DataVault.available ? await DataVault.seal(encoded) : encoded);
           }
         }
         notifyListeners();
@@ -384,6 +411,30 @@ class WorkspaceStore extends ChangeNotifier {
     _writing = next.catchError((Object _) {});
     return next;
   }
+
+  /// Carga recomendada: where the route of the day starts, the place the
+  /// van is loaded (rounded, one per day, the last 5; ADR-003).
+  Future<void> recordLoadPoint(RouteCoordinate at, {DateTime? now}) {
+    final points = LoadAdvice.withPoint(setup['loadPoints'] as List? ?? const [], at, now ?? DateTime.now());
+    if (points.length == (setup['loadPoints'] as List?)?.length) return Future.value();
+    return _commit(() => setup = {...setup, 'loadPoints': points});
+  }
+
+  /// The result of today's analysis (or none), replacing the previous one.
+  Future<void> saveLoadAdvice(LoadAdvice? advice) => _commit(() {
+    setup = {...setup}..remove('loadAdvice');
+    if (advice != null) setup['loadAdvice'] = advice.toJson();
+  });
+
+  /// «Mantener actual»: not shown again for this load point and van.
+  Future<void> keepLoad(LoadAdvice advice) =>
+      _commit(() => setup = {...setup, 'loadAdviceKept': advice.keptKey});
+
+  /// «Aplicar recomendación»: same zones, the areas swapped.
+  Future<void> applyLoadAdvice(LoadAdvice advice) => _commit(() {
+    zones = advice.apply(zones);
+    setup = {...setup}..remove('loadAdvice');
+  });
 
   Future<void> saveSetup(Map<String, dynamic> value) =>
       _commit(() => setup = Map.from(value));
@@ -941,6 +992,10 @@ class WorkspaceStore extends ChangeNotifier {
       setup = {
         ...setup,
         'workdayClosures': [...workdayClosures, closed],
+        // F5: the streets in the order they were delivered (no portal).
+        if (!isSimulation) 'usualStreets': UsualOrder.learn(
+            [for (final s in (setup['usualStreets'] as List? ?? const [])) '$s'],
+            [for (final j in jobs) if (j['fixture'] != true) j]),
       }..remove('captureObservations'); // RB-RUTA-041: never kept past the day
       shiftStarted = false;
     });
@@ -999,7 +1054,11 @@ class WorkspaceStore extends ChangeNotifier {
     bool? light,
     bool? audio,
     bool? vibration,
+    String? overlay,
+    String? navigatorApp,
   }) => _commit(() {
+    if (navigatorApp != null && ['google_maps', 'waze'].contains(navigatorApp)) navigator = navigatorApp;
+    if (overlay != null && ['ask', 'on', 'off'].contains(overlay)) mapsOverlay = overlay;
     if (theme != null) appearance = theme;
     if (text != null) largeText = text;
     if (motion != null) reduceMotion = motion;

@@ -333,7 +333,9 @@ void main() {
     final store = WorkspaceStore(memoryOnly: true)
       ..setup = {'workRouteId': 'FLOW-UI', 'role': 'owner'}
       ..shiftStarted = true
-      ..jobs = [_job(1, 'S1'), _job(2, 'S1'), _job(3, 'S2')];
+      // Two floors of one portal: one card each (Danny, 05-12-2026).
+      ..jobs = [{..._job(1, 'S1'), 'address': 'Calle ficticia 1, 1º A'},
+        {..._job(2, 'S1'), 'address': 'Calle ficticia 1, 2º B'}, _job(3, 'S2')];
     addTearDown(store.dispose);
     await tester.pumpWidget(_app(WorkdayScreen(store: store, database: database,
       engine: _Engine(database), mapTileProvider: _Tiles(), simulation: true), reduced: reduced));
@@ -451,13 +453,26 @@ void main() {
     expect(job['tariffPending'], isTrue);
     expect(job['unitPriceMinorSnapshot'], isNull); // tariff pending: no amount
     expect(find.byKey(const ValueKey('pending-identity-2')), findsNothing);
-    // «Reintentar» puts it back in the route and asks again whether to optimise.
+    // Danny, 05-12-2026: «Reintentar» only marks it (a second touch undoes
+    // it); closing the list puts the marked ones back in the route and asks
+    // once whether to optimise.
     await tester.tap(find.byKey(const ValueKey('retry-job-3')));
+    await tester.pumpAndSettle();
+    expect(find.text('Vuelve a la ruta ✓'), findsOneWidget);
+    expect(find.text('¿Deseas optimizar?'), findsNothing);
+    expect(store.jobs[2]['status'], isNot('pending'));
+    await tester.tap(find.byKey(const ValueKey('retry-job-3')));
+    await tester.pumpAndSettle();
+    expect(find.text('Vuelve a la ruta ✓'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('retry-job-3')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pending-queue-close')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1500));
     await tester.pumpAndSettle();
     expect(store.jobs[2]['status'], 'pending');
     expect(find.text('¿Deseas optimizar?'), findsOneWidget);
+    expect(find.text('1 paquete vuelve a la ruta'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -511,6 +526,120 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.walkOff, hasLength(3));
     expect(tester.widget<NextStopSummary>(find.byType(NextStopSummary)).jobs.length, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Danny 05-12-2026: cards from the parking portal; the last of a group keeps its colour', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final database = RiderBizDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    Map<String, dynamic> portal(int id, int n) => {..._job(id, 'ADDRESS:ES:31610:villava:ULZAMA|$n'),
+      'address': 'Calle Ulzama $n', 'fixture': true};
+    final store = WorkspaceStore(memoryOnly: true)
+      ..setup = {'workRouteId': 'FLOW-WALK-ORDER', 'role': 'owner'}
+      ..shiftStarted = true
+      ..jobs = [portal(1, 1), portal(2, 3), portal(3, 5)];
+    addTearDown(store.dispose);
+    await tester.pumpWidget(_app(WorkdayScreen(store: store, database: database,
+      engine: _Engine(database), mapTileProvider: _Tiles(), simulation: true)));
+    await tester.pumpAndSettle();
+    final prepare = find.byKey(const Key('workday-prepare-route'));
+    await tester.ensureVisible(prepare);
+    await tester.tap(prepare);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('route-accept-optimization')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('next-stop-open-packages')).first);
+    await tester.pumpAndSettle();
+    // Park near the 3 (no position yet): 3 first, then 1 and 5.
+    double top(int id) => tester.getTopLeft(find.byKey(ValueKey('parcel-actions-$id'))).dy;
+    expect(top(2), lessThan(top(1)));
+    expect(top(1), lessThan(top(3)));
+    Color border(int id) {
+      final box = tester.widgetList<Container>(find.descendant(
+          of: find.byKey(ValueKey('parcel-actions-$id')), matching: find.byType(Container)))
+          .map((c) => c.decoration).whereType<BoxDecoration>()
+          .firstWhere((d) => d.border != null);
+      return (box.border! as Border).top.color;
+    }
+    final walk = RiderBizPalette.walk(tester.element(find.byKey(const ValueKey('parcel-actions-3'))));
+    expect(border(3), walk);
+    for (final id in [2, 1]) {
+      tester.widget<ButtonStyleButton>(find.byKey(ValueKey('deliver-job-$id'))).onPressed!();
+      await tester.pumpAndSettle();
+      final confirm = find.text('Confirmar');
+      if (confirm.evaluate().isNotEmpty) {
+        await tester.tap(confirm);
+        await tester.pumpAndSettle();
+      }
+    }
+    expect(store.jobs.where((j) => j['status'] == 'pending'), hasLength(1));
+    // Alone, the 5 keeps the group colour until it is resolved.
+    expect(border(3), walk);
+    expect(tester.takeException(), isNull);
+  });
+
+  Future<WorkspaceStore> openFloors(WidgetTester tester, String route) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final database = RiderBizDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    Map<String, dynamic> at(int id, String floor) => {..._job(id, 'ADDRESS:ES:31610:villava:ULZAMA|3'),
+      'address': 'Calle Ulzama 3, $floor', 'fixture': true};
+    final store = WorkspaceStore(memoryOnly: true)
+      ..setup = {'workRouteId': route, 'role': 'owner'}
+      ..shiftStarted = true
+      ..jobs = [at(1, '3º B'), at(2, '1º A'), at(3, '3º B')];
+    addTearDown(store.dispose);
+    await tester.pumpWidget(_app(WorkdayScreen(store: store, database: database,
+      engine: _Engine(database), mapTileProvider: _Tiles(), simulation: true)));
+    await tester.pumpAndSettle();
+    final prepare = find.byKey(const Key('workday-prepare-route'));
+    await tester.ensureVisible(prepare);
+    await tester.tap(prepare);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('route-accept-optimization')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('next-stop-open-packages')).first);
+    await tester.pumpAndSettle();
+    return store;
+  }
+
+  testWidgets('Danny 05-12-2026: one card per floor and «Confirmar todas las entregas»', (tester) async {
+    final store = await openFloors(tester, 'FLOW-FLOORS');
+    // 3º B: one card for its 2 packages; 1º A: its own card.
+    expect(find.byKey(const ValueKey('parcel-actions-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('parcel-actions-3')), findsNothing);
+    expect(find.byKey(const ValueKey('parcel-actions-2')), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('parcel-place-1'))).data, endsWith('3º B · 2 paquetes'));
+    final all = find.byKey(const Key('deliver-stop-all'));
+    expect(find.descendant(of: all, matching: find.text('Confirmar todas las entregas (3)')), findsOneWidget);
+    tester.widget<ButtonStyleButton>(all).onPressed!();
+    await tester.pumpAndSettle();
+    expect(find.text('¿Confirmar 3 entregas?'), findsOneWidget);
+    expect(find.textContaining('1 en 1º A'), findsOneWidget);
+    await tester.tap(find.text('Confirmar'));
+    await tester.pumpAndSettle();
+    // Each package saved on its own: the three are paid.
+    expect(store.jobs.map((j) => j['status']), everyElement('delivered'));
+    expect(find.byType(ParcelDetailsSheet), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Danny 05-12-2026: «No entregados» on a floor card sends both to pending', (tester) async {
+    final store = await openFloors(tester, 'FLOW-FLOORS-FAIL');
+    tester.widget<ButtonStyleButton>(find.byKey(const ValueKey('fail-job-1'))).onPressed!();
+    await tester.pumpAndSettle();
+    expect(find.text('¿2 entregas no efectuadas?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirm-parcel-result')));
+    await tester.pumpAndSettle();
+    expect([for (final j in store.jobs) j['status']], ['absent', 'pending', 'absent']);
+    expect(find.byKey(const ValueKey('parcel-actions-2')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -50,6 +50,11 @@ void main() {
     expect(pickupNetworkFor('DPD')?.id, 'seur');
     expect(pickupNetworkFor('Citibox / Celeritas')?.name, 'Punto Celeritas');
     expect(pickupNetworkFor('UPS')?.switchLabel, 'Entrego en UPS Access Point');
+    // Danny, 05-12-2026: the simulated workday's operators («GLS · prueba»).
+    expect(pickupNetworkFor('GLS · prueba')?.button, 'ParcelShop');
+    expect(pickupNetworkFor('Correos Express · prueba')?.id, 'correos_express');
+    expect(pickupNetworkFor('DHL · prueba')?.id, 'dhl');
+    expect(pickupNetworkFor('SEUR · prueba')?.id, 'seur');
     for (final none in ['Amazon', 'Amazon Road Transport', 'MRW', 'FedEx', 'Paack', '', null]) {
       expect(pickupNetworkFor(none), isNull, reason: '$none');
     }

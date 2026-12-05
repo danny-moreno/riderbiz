@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RB-SIM-003 (Danny, 05-12-2026): only in test builds
+     (dart-define SIM_GPS=true), never in the Google Play build. Lets the
+     rider pick RiderBiz as «app de ubicación simulada» in Developer options
+     so the simulated workday drives Maps or Waze along the streets. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION"
+        tools:ignore="MockLocation,ProtectedPermissions" />
+</manifest>

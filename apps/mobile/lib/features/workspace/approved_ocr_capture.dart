@@ -237,13 +237,16 @@ class _ApprovedOcrCaptureState extends State<ApprovedOcrCapture> {
                     final note = widget.workspace.captureObservation(parcel.id);
                     final tags = [for (final t in note['observationTags'] as List? ?? const []) '$t'];
                     final text = note['observations'] as String? ?? '';
+                    final window = ParcelWindow.of(note);
                     return ParcelObservationButton(
-                      filled: tags.isNotEmpty || text.isNotEmpty,
+                      filled: tags.isNotEmpty || text.isNotEmpty || window != null,
                       onPressed: () async {
-                        final result = await showParcelObservationSheet(context, tags: tags, text: text);
+                        final result = await showParcelObservationSheet(context, tags: tags, text: text,
+                            window: window, pickup: widget.workspace.readingPickups);
                         if (result == null) return;
                         try {
-                          await widget.workspace.setCaptureObservation(parcel.id, result.tags, result.text);
+                          await widget.workspace.setCaptureObservation(parcel.id, result.tags, result.text,
+                              window: result.window);
                         } catch (_) {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(

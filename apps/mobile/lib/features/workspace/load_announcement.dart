@@ -74,12 +74,18 @@ String spokenPlacement(String code, String? slot, {int piece = 1}) {
   ].join(' ');
 }
 
-/// Android text to speech, on the phone. Only short placement phrases are
-/// sent to it; a missing engine or voice is silent and never blocks reading.
+/// Android text to speech, on the phone: placement phrases and the
+/// next-stop and arrival notices. A missing engine or voice is silent and
+/// never blocks reading.
 class RiderVoice {
   RiderVoice({MethodChannel? channel})
       : _channel = channel ?? const MethodChannel('riderbiz/voice');
   final MethodChannel _channel;
+
+  /// Longest text spoken whole (RiderVoice.kt MAX_TEXT); a longer one is cut
+  /// at its last sentence. Until 05-12-2026 it was 80 and the notices of the
+  /// route were dropped.
+  static const maxText = 400;
 
   /// Starts the engine before the first label so the first phrase is not late.
   Future<void> warmUp() async {

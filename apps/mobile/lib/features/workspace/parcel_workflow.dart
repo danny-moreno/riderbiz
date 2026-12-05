@@ -299,13 +299,17 @@ class _ClosureDecision extends StatelessWidget {
 /// Keep the location prominent and the complete identifier available to
 /// accessibility and long press, without wrapping an OCR hash over the card.
 class ParcelIdentityCard extends StatelessWidget {
-  const ParcelIdentityCard({required this.job, this.onRetry, this.onDelivered,
+  const ParcelIdentityCard({required this.job, this.onRetry, this.retryMarked = false, this.onDelivered,
     this.onNotDelivered, this.network, this.onNetwork, super.key});
   final Map<String, dynamic> job;
   /// RB-PUNTO-001 (Danny, 02/12/2026): «Reintentar» takes the package back
   /// into the route optimiser. It replaces «No entregado · Reintento
   /// pendiente» on the card of a package left for later.
   final VoidCallback? onRetry;
+
+  /// Danny, 05-12-2026: marked with «Reintentar»; it goes back to the route
+  /// when the list closes, all together, with one question to optimise.
+  final bool retryMarked;
   /// One tap each, they only confirm their own result: delivered, left at
   /// the operator's pickup point ([network]) or not delivered (back to the
   /// operator).
@@ -399,14 +403,16 @@ class ParcelIdentityCard extends StatelessWidget {
             if (onRetry == null)
               _ParcelBadge(label: status, color: colors.pending, icon: Icons.schedule_outlined)
             else
-              Semantics(button: true, label: 'Reintentar: vuelve a la ruta',
+              Semantics(button: true, selected: retryMarked,
+                label: retryMarked ? 'Vuelve a la ruta. Toca para deshacer' : 'Reintentar: vuelve a la ruta',
                 child: InkWell(
                   key: ValueKey('retry-job-${job['id']}'),
                   onTap: onRetry,
                   borderRadius: BorderRadius.circular(14),
                   child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48),
-                    child: Center(widthFactor: 1, child: ExcludeSemantics(child: _ParcelBadge(
-                      label: 'Reintentar', color: colors.pending, icon: Icons.replay)))),
+                    child: Center(widthFactor: 1, child: ExcludeSemantics(child: retryMarked
+                        ? _ParcelBadge(label: 'Vuelve a la ruta ✓', color: colors.delivered, icon: Icons.check)
+                        : _ParcelBadge(label: 'Reintentar', color: colors.pending, icon: Icons.replay)))),
                 )),
           ]),
           if (results.isNotEmpty) ...[
@@ -536,7 +542,7 @@ typedef ParcelWalkToggle = ({bool grouped, VoidCallback onPressed});
 class ParcelActionCard extends StatefulWidget {
   const ParcelActionCard({required this.job, required this.observations,
     required this.onResult, required this.onHandled, this.showOperator = true,
-    this.walkToggle, super.key});
+    this.walkToggle, this.walk, this.floor, super.key});
   final Map<String, dynamic> job;
   /// Shown only when the stop has packages of more than one operator.
   final bool showOperator;
@@ -548,6 +554,16 @@ class ParcelActionCard extends StatefulWidget {
   /// on foot («Desagrupar») or puts it back («Agrupar»); null when neither
   /// applies.
   final ParcelWalkToggle? walkToggle;
+
+  /// Danny, 05-12-2026: the group colour stays on the last package of a
+  /// group on foot until it is resolved, though the group no longer counts
+  /// (one portal left). Null: grouped while [walkToggle] says so.
+  final bool? walk;
+
+  /// Danny, 05-12-2026: every pending delivery of the same portal and floor
+  /// in one card ([job] is the first). One touch resolves them all, and each
+  /// package is still saved, and paid, on its own.
+  final List<Map<String, dynamic>>? floor;
 
   @override
   State<ParcelActionCard> createState() => _ParcelActionCardState();
@@ -588,13 +604,22 @@ class _ParcelActionCardState extends State<ParcelActionCard>
   Widget build(BuildContext context) {
     final pickup = widget.job['kind'] == 'pickup';
     final colors = RiderBizColors.of(context);
-    final operator = parcelOperator(widget.job);
+    final all = widget.floor ?? [widget.job];
+    final many = all.length > 1;
+    final operators = <String, int>{};
+    for (final job in all) {
+      operators.update(parcelOperator(job), (n) => n + 1, ifAbsent: () => 1);
+    }
+    // One operator: its name. Several: how many of each («1 GLS · 1 SEUR»).
+    final operator = operators.length == 1 ? operators.keys.single
+        : operators.entries.map((e) => '${e.value} ${e.key}').join(' · ');
+    final codes = [for (final job in all) ?stopCodeLabel(job, all)];
     return SizeTransition(sizeFactor: _removal, alignment: Alignment.topCenter,
       child: FadeTransition(opacity: _removal,
         child: _ParcelActionSurface(
           panelKey: _source,
           pickup: pickup,
-          walk: widget.walkToggle?.grouped == true,
+          walk: widget.walk ?? widget.walkToggle?.grouped == true,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             // Most useful first: what to do (and, top right, the operator
             // when the stop mixes several), where in the building, then where
@@ -614,10 +639,11 @@ class _ParcelActionCardState extends State<ParcelActionCard>
             // below, in the column of «No entregado».
             Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(parcelTitle(widget.job, withOperator: false),
+                Text('${parcelTitle(widget.job, withOperator: false)}'
+                    '${many ? ' · ${all.length} paquetes' : ''}',
                     key: ValueKey('parcel-place-${widget.job['id']}'),
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                Text('${stopCodeLabel(widget.job) == null ? '' : '${stopCodeLabel(widget.job)} · '}Zona ${widget.job['zone'] ?? '—'}', key: ValueKey('parcel-zone-${widget.job['id']}'),
+                Text('${many ? codes.map((c) => '$c · ').join() : stopCodeLabel(widget.job) == null ? '' : '${stopCodeLabel(widget.job)} · '}Zona ${widget.job['zone'] ?? '—'}', key: ValueKey('parcel-zone-${widget.job['id']}'),
                     style: TextStyle(color: RiderBizPalette.of(context).muted)),
               ])),
               if (widget.walkToggle case final toggle?) ...[
@@ -643,7 +669,7 @@ class _ParcelActionCardState extends State<ParcelActionCard>
                 onPressed: _busy ? null : () => _act(pickup ? 'collected' : 'delivered'),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.check_circle_outline, color: colors.delivered),
-                  Text(pickup ? 'Recogido' : 'Entregado', textAlign: TextAlign.center),
+                  Text(pickup ? 'Recogido' : many ? 'Entregados' : 'Entregado', textAlign: TextAlign.center),
                 ]),
               )),
               const SizedBox(width: 10),
@@ -652,17 +678,19 @@ class _ParcelActionCardState extends State<ParcelActionCard>
                 onPressed: _busy ? null : () => _act(pickup ? 'not_collected' : 'absent'),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.highlight_off, color: colors.pending),
-                  Text(pickup ? 'No recogido' : 'No entregado', textAlign: TextAlign.center),
+                  Text(pickup ? 'No recogido' : many ? 'No entregados' : 'No entregado', textAlign: TextAlign.center),
                 ]),
               )),
             ])),
             // RB-RUTA-041 (Danny, 03/12/2026): only what was noted while
             // reading, large and in one line under the title, without opening.
             Builder(builder: (context) {
-              final tags = [for (final tag in observationTagsOf(widget.job)) parcelObservationTags[tag]!.label];
-              final text = widget.job['observationsEnabled'] == true
-                  ? '${widget.job['observations'] ?? ''}'.trim() : '';
-              final summary = [...tags, if (text.isNotEmpty) text].join(' · ');
+              final tags = {for (final job in all) for (final tag in observationTagsOf(job)) parcelObservationTags[tag]!.label};
+              final texts = [for (final job in all)
+                if (job['observationsEnabled'] == true && '${job['observations'] ?? ''}'.trim().isNotEmpty)
+                  '${job['observations']}'.trim()];
+              final window = stopWindowOf(all);
+              final summary = [...tags, ?window?.label, ...texts].join(' · ');
               return ExpansionTile(title: const Text('Observaciones'),
                 key: ValueKey('parcel-observations-${widget.job['id']}'),
                 subtitle: summary.isEmpty ? null : Text(summary,
